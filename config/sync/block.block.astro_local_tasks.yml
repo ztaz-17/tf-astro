@@ -1,0 +1,22 @@
+uuid: 19aa6b6d-4806-4974-83d0-163d75fb9e98
+langcode: en
+status: true
+dependencies:
+  theme:
+    - astro
+_core:
+  default_config_hash: T0wbI6qVdThbbIqXDZFg_1VZ3_ittXBdEoUH7d7ux_E
+id: astro_local_tasks
+theme: astro
+region: content
+weight: -20
+provider: null
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: Вкладки
+  label_display: '0'
+  provider: core
+  primary: true
+  secondary: true
+visibility: {  }

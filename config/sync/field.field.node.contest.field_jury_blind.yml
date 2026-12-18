@@ -1,0 +1,21 @@
+uuid: 57aa5bb1-25f9-4cdb-960c-c3a8b44919b1
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_jury_blind
+    - node.type.contest
+id: node.contest.field_jury_blind
+field_name: field_jury_blind
+entity_type: node
+bundle: contest
+label: 'Слепая оценка'
+description: 'Скрывать автора, возраст и ссылку на профиль от жюри до статуса «Итоги» или «Архив». На публичную галерею не влияет.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Вкл
+  off_label: Выкл
+field_type: boolean

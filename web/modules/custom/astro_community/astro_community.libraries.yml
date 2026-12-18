@@ -1,0 +1,11 @@
+community:
+  version: VERSION
+  css:
+    component:
+      css/community.css: {}
+  js:
+    js/community.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - astro/design

@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Перенос темы в другой форум (/forum/topic/{node}/move).
+ *
+ * Переменные: topic, current_forum, form, cancel_url.
+ */
+#}
+<div class="ast-forum ast-forum--move">
+  <div class="ast-forum-form-page">
+    <header class="ast-forum__head">
+      <p class="ast-eyebrow ast-eyebrow--dot">Форум</p>
+      <h1>Перенести тему</h1>
+      <p class="ast-lead">Тема «{{ topic.title }}»{% if current_forum %} сейчас в форуме «{{ current_forum.title }}»{% endif %}. Выберите новый форум: тема переедет вместе с ответами, а действие попадёт в журнал модерации.</p>
+    </header>
+    {{ form }}
+  </div>
+</div>

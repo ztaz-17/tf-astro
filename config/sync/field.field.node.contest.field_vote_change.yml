@@ -1,0 +1,21 @@
+uuid: d8a03622-9adf-472b-a81c-b0382e1280ac
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_vote_change
+    - node.type.contest
+id: node.contest.field_vote_change
+field_name: field_vote_change
+entity_type: node
+bundle: contest
+label: 'Разрешить менять голос'
+description: 'Если включено, читатель может заменить голос в номинации до конца голосования; если выключено, повторный голос блокируется.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Вкл
+  off_label: Выкл
+field_type: boolean

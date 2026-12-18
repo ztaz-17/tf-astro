@@ -1,0 +1,17 @@
+uuid: b9cc2004-2fc2-44bd-969c-eda4c6ec4101
+langcode: ru
+status: true
+dependencies:
+  module:
+    - astro_contest
+    - comment
+    - system
+id: jury
+label: 'Член жюри'
+weight: 4
+is_admin: false
+permissions:
+  - 'access comments'
+  - 'access content'
+  - 'jury score'
+  - 'post comments'

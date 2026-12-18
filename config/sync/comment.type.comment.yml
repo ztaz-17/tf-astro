@@ -1,0 +1,8 @@
+uuid: c73bfb1f-7cee-42ca-9299-1c895451f74a
+langcode: ru
+status: true
+dependencies: {  }
+id: comment
+label: Комментарии
+target_entity_type_id: node
+description: ''

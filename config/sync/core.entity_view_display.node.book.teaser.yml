@@ -1,0 +1,56 @@
+uuid: 772d92e9-4ab0-4838-8f0f-d9076e013cd8
+langcode: ru
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.book.field_age_rating
+    - field.field.node.book.field_annotation
+    - field.field.node.book.field_author
+    - field.field.node.book.field_characteristics
+    - field.field.node.book.field_cover
+    - field.field.node.book.field_excerpt
+    - field.field.node.book.field_gallery
+    - field.field.node.book.field_price
+    - field.field.node.book.field_shop_link
+    - field.field.node.book.field_sku
+    - field.field.node.book.field_status
+    - image.style.medium
+    - node.type.book
+  module:
+    - image
+    - text
+id: node.book.teaser
+targetEntityType: node
+bundle: book
+mode: teaser
+content:
+  field_annotation:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_cover:
+    type: image
+    label: hidden
+    settings:
+      image_link: content
+      image_style: medium
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  field_age_rating: true
+  field_author: true
+  field_characteristics: true
+  field_excerpt: true
+  field_gallery: true
+  field_price: true
+  field_shop_link: true
+  field_sku: true
+  field_status: true
+  links: true

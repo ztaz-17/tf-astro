@@ -1,0 +1,9 @@
+name: 'Astro Events'
+type: module
+description: 'События: выгрузка в календарь (ICS) и кнопки «Поделиться» для страниц сайта.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:datetime
+  - drupal:node
+  - drupal:text

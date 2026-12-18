@@ -1,0 +1,101 @@
+{#
+/**
+ * @file
+ * Шаблон точки карты (universe_point).
+ *
+ * Тёмная карточка-шапка с типом, описание, изображение, связанные материалы,
+ * «Поделиться» и возврат к карте. Технические координаты X/Y в шапке больше
+ * не выводятся: они нужны только карте /universe. Teaser: карточка
+ * .ast-card--article.
+ *
+ * Переменные astro_universe_type / astro_universe_type_key и ссылку
+ * astro_universe_back_url готовит astro_universe_preprocess_node(); стили
+ * точки и карты подключает он же библиотекой astro_universe/universe.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-universe-point',
+    'ast-node',
+    'ast-node--universe-point',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set type_name = astro_universe_type|default('') %}
+{% set has_type = type_name is not empty %}
+{% set has_description = (content.field_description is defined) and (node.field_description is not empty) %}
+{% set has_related = (content.field_related is defined) and (node.field_related is not empty) %}
+{% set has_image = (content.field_image is defined) and (node.field_image is not empty) %}
+{{ attach_library('astro/node') }}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--article', 'ast-card--interactive') }}>
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ 'Точка карты'|t }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_description %}
+        <div class="ast-card__text ast-prose">{{ content.field_description }}</div>
+      {% endif %}
+      <a class="ast-card__more" href="{{ url }}">{{ 'Открыть точку'|t }} →</a>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <div class="ast-card ast-card--contest ast-node__hero ast-point-hero">
+      <div class="ast-card__body">
+        {{ title_prefix }}
+        <div class="ast-point-hero__top ast-cluster">
+          <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Точка карты'|t }}</p>
+          {% if has_type %}
+            <span class="ast-tag ast-tag--gold">{{ type_name }}</span>
+          {% endif %}
+        </div>
+        <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+        {{ title_suffix }}
+      </div>
+    </div>
+
+    {% if has_description %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Описание'|t }}</h2>
+        <div class="ast-prose">{{ content.field_description }}</div>
+      </section>
+    {% endif %}
+
+    {% if has_image %}
+      <div class="ast-prose ast-node__media">{{ content.field_image }}</div>
+    {% endif %}
+
+    {% if has_related %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Связанные материалы'|t }}</h2>
+        {{ content.field_related }}
+      </section>
+    {% endif %}
+
+    <div class="ast-node__share">
+      {% include ['share.html.twig', '@astro/templates/share.html.twig'] %}
+    </div>
+
+    {% if content.field_comments is defined %}
+      <div class="ast-node__comments">{{ content.field_comments }}</div>
+    {% endif %}
+
+    {% if astro_universe_back_url is defined and astro_universe_back_url %}
+      <div class="ast-cluster ast-universe-back">
+        <a class="ast-btn ast-btn--secondary" href="{{ astro_universe_back_url }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>{{ 'Назад к карте'|t }}</span>
+        </a>
+      </div>
+    {% endif %}
+  </article>
+{% endif %}

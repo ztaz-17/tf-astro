@@ -1,0 +1,110 @@
+
+
+/* ==========================================================================
+   HOME (astro_home/css/home.css)
+   Дополнения к frontpage.css: сетка фич на auto-fit, растянутая ссылка темы
+   форума, мобильные CTA, одиночная колонка сообщества.
+   ========================================================================== */
+
+/* Кнопки hero: длинные подписи из настроек переносятся, на 360 - столбцом. */
+.ast-front-hero__actions .ast-btn {
+  white-space: normal;
+}
+
+@media (max-width: 479px) {
+  .ast-front-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ast-front-hero__actions .ast-btn {
+    width: 100%;
+  }
+}
+
+/* Фичи: auto-fit, чтобы 1-3 включённых пункта не оставляли пустых колонок.
+   1200+ - 4 в ряд, 768 - 2, 360 - 1. */
+.ast-front-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--ast-grid-gap);
+}
+
+.ast-front-feature-grid .ast-card__body {
+  height: 100%;
+}
+
+/* Сообщество без активного конкурса: темы на всю ширину. */
+.ast-front-community--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Тема форума: ссылка заголовка растянута на всю строку, тач-зона - ряд. */
+.ast-front-topic {
+  position: relative;
+  border-radius: var(--ast-radius-sm);
+}
+
+.ast-front-topic__title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ast-radius-sm);
+}
+
+.ast-front-topic:hover .ast-front-topic__title {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.ast-front-topic__title:focus-visible {
+  outline: none;
+}
+
+.ast-front-topic__title:focus-visible::after {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 3px;
+}
+
+/* Квиз-баннер: на узких экранах аватары слева, кнопка справа; подпись
+   кнопки может переноситься. */
+.ast-front-quiz__action {
+  margin-inline-start: auto;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .ast-front-quiz__action {
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .ast-front-quiz__avatars .ast-front-quiz__avatar {
+    --ast-avatar-size: 44px;
+  }
+}
+
+/* Пустое состояние внутри сетки сообщества не должно терять высоту. */
+.ast-front-community > .ast-empty {
+  height: 100%;
+}
+
+
+/* Шапка панели тем: заголовок слева, «Все темы →» справа; на 360 ссылка
+   переносится под заголовок. */
+.ast-front-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3);
+  margin-bottom: var(--ast-space-4);
+}
+
+.ast-front-panel .ast-front-panel__head .ast-front-panel__title {
+  margin-bottom: 0;
+}

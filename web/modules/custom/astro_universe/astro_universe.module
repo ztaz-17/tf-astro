@@ -1,0 +1,91 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля Astro Universe: тема страницы, заголовок и данные точки карты.
+ */
+
+declare(strict_types=1);
+
+use Drupal\astro_universe\UniverseTypes;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\taxonomy\TermInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function astro_universe_theme($existing, $type, $theme, $path): array {
+  return [
+    'astro_universe_page' => [
+      'variables' => [
+        'points' => [],
+        'types' => [],
+        'active_type' => UniverseTypes::ALL_KEY,
+        'visible_count' => 0,
+        'mapped_visible_count' => 0,
+        'has_mapped_points' => FALSE,
+        'read_url' => '',
+        'news_url' => '',
+      ],
+      'template' => 'astro-universe-page',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_page().
+ *
+ * На /universe h1 рисует шаблон модуля (как в макете), поэтому системный
+ * блок page_title из content-региона убираем. На остальных маршрутах
+ * заголовок остаётся за темой.
+ */
+function astro_universe_preprocess_page(array &$variables): void {
+  if (\Drupal::routeMatch()->getRouteName() !== 'astro_universe.page') {
+    return;
+  }
+  unset($variables['page']['content']['astro_page_title']);
+}
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Для точки карты готовит название типа (для тега в шапке), ссылку «Назад
+ * к карте» и подключает стили модуля на полной странице. X/Y в шаблоне
+ * больше не выводятся.
+ */
+function astro_universe_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface || $node->bundle() !== 'universe_point') {
+    return;
+  }
+
+  $typeName = '';
+  $typeKey = 'none';
+  $term = $node->hasField('field_type') ? $node->get('field_type')->entity : NULL;
+  if ($term instanceof TermInterface) {
+    $typeName = trim((string) $term->label());
+    $tid = (int) $term->id();
+    $typeKey = UniverseTypes::filterKeyForTerm($tid, $typeName);
+    $variables['#cache']['tags'][] = 'taxonomy_term:' . $tid;
+  }
+
+  $variables['astro_universe_type'] = $typeName;
+  $variables['astro_universe_type_key'] = $typeKey;
+
+  // Ссылка на карту base-path aware. Если маршрут ещё недоступен (модуль не
+  // включён или реестр маршрутов не пересобран), остаётся запасной путь от
+  // base_path(): страница точки не должна падать из-за ссылки.
+  $backUrl = base_path() . 'universe';
+  try {
+    $backUrl = Url::fromRoute('astro_universe.page')->toString();
+  }
+  catch (\Throwable) {
+    // Оставляем запасной путь.
+  }
+  $variables['astro_universe_back_url'] = $backUrl;
+
+  if (($variables['view_mode'] ?? 'full') !== 'teaser') {
+    $variables['#attached']['library'][] = 'astro_universe/universe';
+  }
+}

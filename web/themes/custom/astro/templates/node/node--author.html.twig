@@ -1,0 +1,125 @@
+{#
+/**
+ * @file
+ * Шаблон автора (author).
+ *
+ * Полная страница: фото, биография, цитаты/интервью, ссылки, книги,
+ * новости, встречи и события (field_events), «Поделиться» и комментарии.
+ * Teaser: карточка .ast-card--book с портретом.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-author',
+    'ast-node',
+    'ast-node--author',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set has_photo = (content.field_photo is defined) and (node.field_photo is not empty) %}
+{% set has_bio = (content.field_bio is defined) and (node.field_bio is not empty) %}
+{% set has_quotes = (content.field_quotes is defined) and (node.field_quotes is not empty) %}
+{% set has_links = (content.field_links is defined) and (node.field_links is not empty) %}
+{% set has_books = (content.field_books is defined) and (node.field_books is not empty) %}
+{% set has_news = (content.field_news is defined) and (node.field_news is not empty) %}
+{% set has_events = (content.field_events is defined) and (node.field_events is not empty) %}
+{% set comments = content.field_comments is defined ? content.field_comments : (astro_comments|default(null)) %}
+{% set show_comments = comments and (astro_comments_visible is defined ? astro_comments_visible : true) %}
+{{ attach_library('astro/node') }}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--book', 'ast-card--interactive') }}>
+    {% if has_photo %}
+      <div class="ast-card__cover">{{ content.field_photo }}</div>
+    {% endif %}
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ 'Автор'|t }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_bio %}
+        <div class="ast-card__text ast-prose">{{ content.field_bio }}</div>
+      {% endif %}
+      <div class="ast-card__footer">
+        <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ url }}">{{ 'Подробнее'|t }}</a>
+      </div>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <div class="ast-grid ast-grid--sidebar">
+      <header class="ast-node__header ast-stack">
+        {{ title_prefix }}
+        <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Автор'|t }}</p>
+        <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+        {% if has_links %}
+          <div class="ast-node__links">{{ content.field_links }}</div>
+        {% endif %}
+        {{ title_suffix }}
+      </header>
+      {% if has_photo %}
+        <aside class="ast-stack">
+          <div class="ast-card ast-card--book">
+            <div class="ast-card__cover">{{ content.field_photo }}</div>
+          </div>
+        </aside>
+      {% endif %}
+    </div>
+
+    {% if has_bio %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Биография'|t }}</h2>
+        <div class="ast-prose">{{ content.field_bio }}</div>
+      </section>
+    {% endif %}
+
+    {% if has_quotes %}
+      <section class="ast-card ast-node__quotes">
+        <div class="ast-card__body">
+          <h2 class="ast-eyebrow ast-eyebrow--dot">{{ 'Цитаты и интервью'|t }}</h2>
+          <div class="ast-prose">{{ content.field_quotes }}</div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if has_books %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Книги'|t }}</h2>
+        {{ content.field_books }}
+      </section>
+    {% endif %}
+
+    {% if has_news %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Новости'|t }}</h2>
+        {{ content.field_news }}
+      </section>
+    {% endif %}
+
+    {% if has_events %}
+      <section class="ast-node__section ast-stack" aria-labelledby="author-events-title">
+        <h2 id="author-events-title">{{ 'Встречи и события'|t }}</h2>
+        <div class="ast-author-events__grid">
+          {{ content.field_events }}
+        </div>
+      </section>
+    {% endif %}
+
+    <div class="ast-node__share">
+      {% include ['share.html.twig', '@astro/templates/share.html.twig'] %}
+    </div>
+
+    {% if show_comments %}
+      <section class="ast-node__comments" aria-labelledby="author-comments-title">
+        <h2 id="author-comments-title" class="ast-node__comments-title">{{ 'Комментарии'|t }}</h2>
+        {{ comments }}
+      </section>
+    {% endif %}
+  </article>
+{% endif %}

@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Хуки начисления баллов за действия пользователя.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+
+/**
+ * Начисляет баллы за создание комментария и темы форума.
+ *
+ * Начисление делает сервис astro_points.manager, который сам проверяет
+ * суточные лимиты и настройки действия. Баллы не начисляются за контент,
+ * который не опубликован (черновик / на модерации).
+ */
+function astro_points_entity_insert(EntityInterface $entity): void {
+  $entityType = $entity->getEntityTypeId();
+
+  // Комментарий: начисляем только за опубликованный (не на модерации).
+  if ($entityType === 'comment') {
+    if ($entity->get('status')->value !== 1) {
+      return;
+    }
+    $uid = (int) ($entity->get('uid')->target_id ?? 0);
+    if ($uid <= 0) {
+      return;
+    }
+    /** @var \Drupal\astro_points\PointsManager $manager */
+    $manager = \Drupal::service('astro_points.manager');
+    $manager->award($uid, 'comment', NULL, 'comment', $entity->id());
+    return;
+  }
+
+  // Тема форума: начисляем за публикацию новой темы.
+  if ($entityType === 'node' && $entity->bundle() === 'forum_topic') {
+    if (!$entity->isPublished()) {
+      return;
+    }
+    $uid = (int) ($entity->get('uid')->target_id ?? 0);
+    if ($uid <= 0) {
+      return;
+    }
+    /** @var \Drupal\astro_points\PointsManager $manager */
+    $manager = \Drupal::service('astro_points.manager');
+    $manager->award($uid, 'forum_topic', NULL, 'node', $entity->id());
+    return;
+  }
+}

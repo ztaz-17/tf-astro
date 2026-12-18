@@ -1,0 +1,21 @@
+name: 'Astro Contest'
+type: module
+description: 'Конкурсы: заявки, модерация работ, голосование, жюри, итоги и настройки.'
+package: Astrovityanka
+core_version_requirement: ^11
+configure: astro_contest.settings
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:user
+  - drupal:file
+  - drupal:link
+  - drupal:image
+  - drupal:options
+  - drupal:comment
+  - drupal:text
+  - drupal:datetime
+  - drupal:datetime_range
+  - astro_community:astro_community
+  - astro_notify:astro_notify
+  - astro_moderation:astro_moderation

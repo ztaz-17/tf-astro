@@ -1,0 +1,21 @@
+uuid: 13061735-c155-4af4-a54b-0320baaf2cd9
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_entry_author_confirm
+    - node.type.contest_entry
+id: node.contest_entry.field_entry_author_confirm
+field_name: field_entry_author_confirm
+entity_type: node
+bundle: contest_entry
+label: 'Подтверждение авторства'
+description: 'Обязательный чекбокс: работа создана автором, чужие материалы не использованы.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Вкл
+  off_label: Выкл
+field_type: boolean

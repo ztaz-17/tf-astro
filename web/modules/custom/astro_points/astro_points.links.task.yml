@@ -1,0 +1,11 @@
+astro_points.settings:
+  route_name: astro_points.settings
+  title: 'Настройки'
+  base_route: astro_points.settings
+  weight: 0
+
+astro_points.transaction.collection:
+  route_name: astro_points.transaction.collection
+  title: 'Транзакции'
+  base_route: astro_points.settings
+  weight: 10

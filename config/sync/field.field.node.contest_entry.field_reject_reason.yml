@@ -1,0 +1,19 @@
+uuid: 572c7ac5-374e-4fa2-8f94-3174e1171ea6
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_reject_reason
+    - node.type.contest_entry
+id: node.contest_entry.field_reject_reason
+field_name: field_reject_reason
+entity_type: node
+bundle: contest_entry
+label: 'Причина отклонения'
+description: 'Заполняет модератор при отклонении или дисквалификации. Автор видит причину в «Моих заявках» и уведомлении.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

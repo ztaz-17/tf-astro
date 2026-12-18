@@ -1,0 +1,21 @@
+uuid: 7b3197b0-4b0a-4d4e-bdc8-7be25e074d36
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_forum_pinned
+    - node.type.forum_topic
+id: node.forum_topic.field_forum_pinned
+field_name: field_forum_pinned
+entity_type: node
+bundle: forum_topic
+label: Закреплена
+description: 'Управляется модератором. Закреплённые темы показываются сверху списка.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Закреплена
+  off_label: 'Не закреплена'
+field_type: boolean

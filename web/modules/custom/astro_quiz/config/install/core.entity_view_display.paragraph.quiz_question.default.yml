@@ -1,0 +1,40 @@
+uuid: 5c6d058d-1e57-492d-ae8e-a0639892ca42
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.quiz_question.field_question_correct
+    - field.field.paragraph.quiz_question.field_question_explanation
+    - field.field.paragraph.quiz_question.field_question_option
+    - field.field.paragraph.quiz_question.field_question_text
+    - field.field.paragraph.quiz_question.field_question_weight
+    - paragraphs.paragraphs_type.quiz_question
+  module:
+    - text
+id: paragraph.quiz_question.default
+targetEntityType: paragraph
+bundle: quiz_question
+mode: default
+content:
+  field_question_option:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_question_text:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  field_question_correct: true
+  field_question_explanation: true
+  field_question_weight: true
+  uid: true

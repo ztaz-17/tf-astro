@@ -1,0 +1,53 @@
+{#
+/**
+ * @file
+ * Блок «Войди во вселенную»: карточки со ссылками.
+ *
+ * Ожидает block: eyebrow, title, text, items (title, text, link). Иконки идут
+ * по порядку: вселенная (звезда), сообщество (чат), конкурсы (медаль),
+ * паспорт. Если карточек нет, блок не выводится (HomeBuilder его отбрасывает).
+ */
+#}
+{% if block.items is not empty %}
+  <section class="ast-section ast-section--light"{% if block.title %} aria-labelledby="ast-home-features-title"{% endif %}>
+    <div class="ast-container">
+      {% if block.eyebrow or block.title or block.text %}
+        <div class="ast-section-head">
+          <div>
+            {% if block.eyebrow %}<p class="ast-eyebrow">{{ block.eyebrow }}</p>{% endif %}
+            {% if block.title %}<h2 id="ast-home-features-title">{{ block.title }}</h2>{% endif %}
+          </div>
+          {% if block.text %}<p>{{ block.text }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      <div class="ast-front-feature-grid">
+        {% for item in block.items %}
+          {% set icon = loop.index0 % 4 %}
+          <article class="ast-card ast-card--interactive ast-front-feature">
+            <div class="ast-card__body">
+              <span class="ast-card__icon" aria-hidden="true">
+                {% if icon == 0 %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.2 5.5L20 10l-5.8 1.5L12 17l-2.2-5.5L4 10l5.8-1.5L12 3z"/><circle cx="18.5" cy="4.5" r="1.3"/></svg>
+                {% elseif icon == 1 %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg>
+                {% elseif icon == 2 %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 13v5M8 21h8M8 21v-2h8v2"/></svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5"/><path d="M8.5 13L7 21l5-2 5 2-1.5-8"/><path d="M10 9l1.5 1.5L14.5 7"/></svg>
+                {% endif %}
+              </span>
+              {% if item.title %}<h3 class="ast-card__title">{{ item.title }}</h3>{% endif %}
+              {% if item.text %}<p class="ast-card__text">{{ item.text }}</p>{% endif %}
+              {% if item.link %}
+                <div class="ast-card__footer">
+                  <a class="ast-card__more" href="{{ item.link.url }}">{{ item.link.label }}</a>
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}

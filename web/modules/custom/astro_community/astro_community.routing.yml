@@ -1,0 +1,33 @@
+astro_community.like:
+  path: '/comment/{comment}/like'
+  defaults:
+    _controller: '\Drupal\astro_community\Controller\LikeController::toggle'
+  requirements:
+    _permission: 'access comments'
+    comment: \d+
+  methods: [POST]
+
+astro_community.subscribe:
+  path: '/comment/subscribe/{node}'
+  defaults:
+    _controller: '\Drupal\astro_community\Controller\SubscriptionController::toggle'
+  requirements:
+    _permission: 'access comments'
+    node: \d+
+  methods: [POST]
+
+astro_community.comment_ajax:
+  path: '/comment/ajax'
+  defaults:
+    _controller: '\Drupal\astro_community\Controller\CommentAjaxController::submit'
+  requirements:
+    _permission: 'post comments'
+  methods: [POST]
+
+astro_community.settings:
+  path: '/admin/config/astro/community'
+  defaults:
+    _form: '\Drupal\astro_community\Form\CommunitySettingsForm'
+    _title: 'Комментарии и обсуждения'
+  requirements:
+    _permission: 'administer site configuration'

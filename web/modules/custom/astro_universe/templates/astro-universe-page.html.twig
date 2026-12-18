@@ -1,0 +1,198 @@
+{#
+/**
+ * @file
+ * Страница «Вселенная» (маршрут /universe, astro_universe.page).
+ *
+ * Данные готовит UniverseController: points (точки с координатами в
+ * процентах), types (фильтры all + типы), active_type, visible_count,
+ * mapped_visible_count, has_mapped_points. Ссылки на точки и фильтры
+ * приходят готовыми (Url::fromRoute, с учётом base path).
+ *
+ * Прогрессивное улучшение: без JS работают и карта, и список, а фильтры
+ * перезагружают страницу с ?type=... (сервер прячет неподходящие точки).
+ * С JS фильтры и переключатель «Карта / Список» работают на месте.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ */
+#}
+{% set is_filtered = active_type != 'all' %}
+<div class="ast-universe" data-astro-universe data-view="map" data-active-type="{{ active_type }}">
+  <header class="ast-universe-head">
+    <div class="ast-universe-head__copy">
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Интерактивная карта'|t }}</p>
+      <h1 class="ast-universe-head__title">{{ 'Вселенная Астровитянки'|t }}</h1>
+      <p class="ast-lead ast-universe-head__lead">{{ '2252 год. Земля, Луна, Марс, пояс астероидов. Выбирай точку на карте и смотри, как связаны герои, открытия и события книг.'|t }}</p>
+    </div>
+    <p class="ast-universe-head__note">{{ 'Карта - навигационный слой. Каждая точка ведёт к статье о герое, месте или научной идее.'|t }}</p>
+  </header>
+
+  {% if points is empty %}
+    {# Точек нет вообще: карту и фильтры не показываем. #}
+    <div class="ast-empty">
+      <div class="ast-empty__icon" aria-hidden="true">✦</div>
+      <h2 class="ast-empty__title">{{ 'Карта пока пустая'|t }}</h2>
+      <p class="ast-empty__text">{{ 'Точки вселенной скоро появятся. Пока можно почитать о книгах и мире 2252 года в разделе «Читать».'|t }}</p>
+      <div class="ast-empty__actions">
+        <a class="ast-btn ast-btn--primary" href="{{ read_url }}">{{ 'Перейти в «Читать»'|t }}</a>
+        <a class="ast-btn ast-btn--secondary" href="{{ news_url }}">{{ 'Новости'|t }}</a>
+        <a class="ast-btn ast-btn--secondary" href="{{ path('<front>') }}">{{ 'На главную'|t }}</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="ast-universe-controls">
+      <nav class="ast-universe-filters" aria-label="{{ 'Фильтр точек по типу'|t }}">
+        <ul class="ast-chips">
+          {% for type in types %}
+            <li>
+              <a class="ast-chip{{ type.key == active_type ? ' is-active' : '' }}"
+                 href="{{ type.url }}"
+                 data-universe-filter="{{ type.key }}"
+                 {% if type.key == active_type %}aria-current="true"{% endif %}>{{ type.label }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+
+      {# Переключатель вида нужен только с JS; без него карта и список видны вместе. #}
+      <div class="ast-universe-views" role="group" aria-label="{{ 'Вид карты'|t }}">
+        <button type="button" class="ast-chip ast-universe-view is-active" data-universe-view="map" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4l6 2 5-2v14l-5 2-6-2-5 2V6l5-2z"/><path d="M9 4v14M15 6v14"/></svg>
+          {{ 'Карта'|t }}
+        </button>
+        <button type="button" class="ast-chip ast-universe-view" data-universe-view="list" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+          {{ 'Список'|t }}
+        </button>
+      </div>
+    </div>
+
+    {% if has_mapped_points %}
+      <div class="ast-universe-mapwrap"{% if visible_count == 0 %} hidden{% endif %}>
+        <section class="ast-map ast-theme-dark ast-starfield" aria-labelledby="ast-map-title">
+          <div class="ast-map__head">
+            <p class="ast-map__sector">{{ 'Сектор 7'|t }}</p>
+            <h2 class="ast-map__title" id="ast-map-title">{{ 'Карта мира «Астровитянки»'|t }}</h2>
+          </div>
+          <div class="ast-map__count">
+            <span class="ast-pill">{{ 'Точек на карте'|t }}: <strong data-universe-count>{{ mapped_visible_count }}</strong></span>
+          </div>
+
+          <div class="ast-map__field">
+            <span class="ast-map__orbit ast-map__orbit--3" aria-hidden="true"></span>
+            <span class="ast-map__orbit ast-map__orbit--1" aria-hidden="true"></span>
+            <span class="ast-map__orbit ast-map__orbit--2" aria-hidden="true"></span>
+            <span class="ast-map__core" aria-hidden="true"></span>
+
+            {% for point in points %}
+              {% if point.has_coords %}
+                {% set point_hidden = is_filtered and point.type_key != active_type %}
+                {% set pin_classes = ['ast-map-point'] %}
+                {% if point.x >= 68 %}
+                  {% set pin_classes = pin_classes|merge(['ast-map-point--right']) %}
+                {% endif %}
+                {% if point.y >= 70 %}
+                  {% set pin_classes = pin_classes|merge(['ast-map-point--up']) %}
+                {% endif %}
+                <a class="{{ pin_classes|join(' ') }}"
+                   href="{{ point.url }}"
+                   style="--x: {{ point.x }}; --y: {{ point.y }};"
+                   data-universe-point
+                   data-type="{{ point.type_key }}"
+                   aria-label="{{ 'Точка'|t }} {{ '%02d'|format(loop.index) }}: {{ point.map_label }}{% if point.type_name %}. {{ point.type_name }}{% endif %}"
+                   {% if point_hidden %}hidden{% endif %}>
+                  <span class="ast-map-point__pin" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                  <span class="ast-map-point__tip" aria-hidden="true">
+                    {% if point.type_name %}
+                      <span class="ast-map-point__type">{{ point.type_name }}</span>
+                    {% endif %}
+                    <span class="ast-map-point__name">{{ point.map_label }}</span>
+                  </span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <p class="ast-map__hint">{{ 'Нажми на точку, чтобы открыть статью'|t }}</p>
+          <p class="ast-map__empty" data-universe-map-empty{% if mapped_visible_count > 0 %} hidden{% endif %}>{{ 'В этом разделе пока нет точек на карте'|t }}</p>
+        </section>
+      </div>
+    {% else %}
+      {# Точки есть, но без координат: карту не рисуем, список работает. #}
+      <div class="ast-universe-mapwrap"{% if visible_count == 0 %} hidden{% endif %}>
+        <div class="ast-empty ast-empty--compact ast-universe-map-empty">
+          <p class="ast-empty__title">{{ 'Точки пока не нанесены на карту'|t }}</p>
+          <p class="ast-empty__text">{{ 'Точка показана в списке: координаты на карте уточняются'|t }}</p>
+        </div>
+      </div>
+    {% endif %}
+
+    <section class="ast-universe-list" data-universe-list aria-labelledby="ast-universe-list-title"{% if visible_count == 0 %} hidden{% endif %}>
+      <div class="ast-section-head ast-universe-list__head">
+        <div>
+          <p class="ast-eyebrow">{{ 'Список точек'|t }}</p>
+          <h2 id="ast-universe-list-title">{{ 'Точки вселенной'|t }}</h2>
+        </div>
+        <p>{{ 'Каждая карточка ведёт к статье о месте, герое или научной идее. Номера на карте совпадают с номерами карточек.'|t }}</p>
+      </div>
+
+      <div class="ast-grid ast-grid--3 ast-universe-cards">
+        {% for point in points %}
+          {% set point_hidden = is_filtered and point.type_key != active_type %}
+          <article class="ast-card ast-card--article ast-card--interactive ast-universe-card"
+                   data-universe-point
+                   data-type="{{ point.type_key }}"
+                   {% if point_hidden %}hidden{% endif %}>
+            {% if point.image_url %}
+              <div class="ast-card__media ast-universe-card__media">
+                <img src="{{ point.image_url }}" alt="{{ point.image_alt }}" loading="lazy" decoding="async">
+              </div>
+            {% else %}
+              <div class="ast-card__media ast-universe-card__media" aria-hidden="true">
+                <span class="ast-universe-card__fallback"></span>
+              </div>
+            {% endif %}
+
+            <div class="ast-card__body">
+              <div class="ast-universe-card__top">
+                <span class="ast-universe-card__num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                {% if point.type_name %}
+                  <span class="ast-tag">{{ point.type_name }}</span>
+                {% endif %}
+              </div>
+
+              <h3 class="ast-card__title">
+                <a href="{{ point.url }}">{{ point.title }}</a>
+              </h3>
+
+              {% if point.description %}
+                <p class="ast-card__text ast-universe-card__text">{{ point.description }}</p>
+              {% endif %}
+
+              {% if not point.has_coords %}
+                <p class="ast-universe-card__note">{{ 'Точка показана в списке: координаты на карте уточняются'|t }}</p>
+              {% endif %}
+
+              <div class="ast-card__footer">
+                <span class="ast-card__more">{{ 'Открыть точку'|t }} →</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# Пусто после фильтра: карта и список прячутся, показываем подсказку. #}
+    <div class="ast-universe-empty" data-universe-empty{% if visible_count > 0 %} hidden{% endif %}>
+      <div class="ast-empty ast-empty--compact">
+        <div class="ast-empty__icon" aria-hidden="true">✦</div>
+        <h2 class="ast-empty__title">{{ 'В этом разделе пока нет точек'|t }}</h2>
+        <p class="ast-empty__text">{{ 'Попробуйте другой фильтр или откройте все точки карты.'|t }}</p>
+        <div class="ast-empty__actions">
+          <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ types[0].url }}" data-universe-filter="all" data-filter-reset>{{ 'Показать все точки'|t }}</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <p class="ast-visually-hidden" role="status" aria-live="polite" data-universe-live></p>
+</div>

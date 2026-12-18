@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля astro_quiz: подготовка виджета и параметров прохождения.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\CsrfRequestHeaderAccessCheck;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Готовит для node--quiz.html.twig данные прохождения: адрес endpoint,
+ * CSRF-токен (только авторизованному пользователю) и ссылку входа.
+ */
+function astro_quiz_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface || $node->bundle() !== 'quiz') {
+    return;
+  }
+  if (($variables['view_mode'] ?? 'full') === 'teaser') {
+    return;
+  }
+  // Данные endpoint и токен нужны только виджету личностного теста.
+  if (($node->get('field_quiz_type')->value ?? '') !== 'personality') {
+    return;
+  }
+
+  $isAuthenticated = \Drupal::currentUser()->isAuthenticated();
+  $token = '';
+  if ($isAuthenticated) {
+    // Тот же ключ, что проверяет _csrf_request_header_token.
+    $token = (string) \Drupal::service('csrf_token')->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY);
+  }
+
+  $variables['astro_quiz'] = [
+    'endpoint' => Url::fromRoute('astro_quiz.personality.submit', ['node' => $node->id()])->toString(),
+    'token' => $token,
+    'authenticated' => $isAuthenticated,
+    'login_url' => Url::fromRoute('user.login', [], [
+      'query' => ['destination' => $node->toUrl()->toString()],
+    ])->toString(),
+  ];
+
+  // Токен и его наличие зависят от пользователя и сессии. Для анонимных
+  // страниц сессию не добавляем, чтобы не ломать страничный кэш.
+  $contexts = ['user'];
+  if ($isAuthenticated) {
+    $contexts[] = 'session';
+  }
+  $variables['#cache']['contexts'] = Cache::mergeContexts($variables['#cache']['contexts'] ?? [], $contexts);
+}

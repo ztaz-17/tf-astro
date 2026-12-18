@@ -1,0 +1,93 @@
+uuid: a0b38491-cf45-4a68-ba66-ca80051cef19
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.poll.field_poll_end
+    - field.field.node.poll.field_poll_option_images
+    - field.field.node.poll.field_poll_options
+    - field.field.node.poll.field_poll_question
+    - field.field.node.poll.field_poll_show_results
+    - field.field.node.poll.field_poll_start
+    - field.field.node.poll.field_poll_type
+    - node.type.poll
+  module:
+    - datetime
+    - image
+    - options
+    - text
+    - user
+id: node.poll.default
+targetEntityType: node
+bundle: poll
+mode: default
+content:
+  field_poll_end:
+    type: datetime_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 50
+    region: content
+  field_poll_option_images:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 25
+    region: content
+  field_poll_options:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_poll_question:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_poll_show_results:
+    type: boolean
+    label: hidden
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 60
+    region: content
+  field_poll_start:
+    type: datetime_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 40
+    region: content
+  field_poll_type:
+    type: list_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 30
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  langcode: true

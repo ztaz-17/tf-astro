@@ -1,0 +1,95 @@
+{#
+/**
+ * @file
+ * Поиск по форуму (/forum/search).
+ *
+ * Переменные: q, forum, forum_options, results, total, error, prompt, pager,
+ * search_action, reset_url, all_forums_url, empty_query_url.
+ */
+#}
+<div class="ast-forum ast-forum--search">
+  <header class="ast-forum__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">Поиск</p>
+    <h1>Поиск по форуму</h1>
+    <p class="ast-lead">Ищем по заголовку и тексту тем. Можно выбрать форум или искать по всему форуму.</p>
+  </header>
+
+  <form class="ast-forum-search" method="get" action="{{ search_action }}" role="search" id="forum-search-form" aria-label="Поиск по темам форума">
+    <label class="ast-label" for="forum-search-q">Что искать</label>
+    <div class="ast-forum-search__row">
+      <input class="ast-input ast-forum-search__input" id="forum-search-q" name="q" type="search" value="{{ q }}" placeholder="Слово или фраза из темы" autocomplete="off">
+      <select class="ast-select ast-forum-search__select" name="forum" aria-label="Форум">
+        <option value="">Все форумы</option>
+        {% for tid, title in forum_options %}
+          <option value="{{ tid }}"{% if forum and forum.tid == tid %} selected{% endif %}>{{ title }}</option>
+        {% endfor %}
+      </select>
+      <button class="ast-btn ast-btn--primary ast-forum-search__submit" type="submit">Найти</button>
+    </div>
+    <p class="ast-forum-search__hint">Минимум 2 символа. Поиск не учитывает регистр; ищем по заголовку и тексту темы.</p>
+  </form>
+
+  {% if error %}
+    <p class="ast-form-errors" role="alert">{{ error }}</p>
+  {% elseif prompt %}
+    <div class="ast-empty ast-empty--compact">
+      <p class="ast-empty__title">Введите слово или фразу</p>
+      <p class="ast-empty__text">Поиск идёт по заголовку и тексту темы. Например, спросите про Школу Эйнштейна или новое издание книги.</p>
+    </div>
+  {% else %}
+    <div class="ast-forum-search-results">
+      {% if results is not empty %}
+        <div class="ast-forum-search-results__head">
+          <h2 class="ast-forum-search-results__title">Результаты поиска: «{{ q }}»</h2>
+          <p class="ast-forum-count">Найдено: {{ total }}{% if forum %} · форум «{{ forum.title }}»{% endif %}</p>
+        </div>
+        <div aria-label="Результаты поиска по форуму">
+          {% for result in results %}
+            <article class="ast-card ast-search-result">
+              <div class="ast-card__body">
+                <div class="ast-card__meta">
+                  {% if result.forum.url %}
+                    <a class="ast-tag" href="{{ result.forum.url }}">{{ result.forum.title }}</a>
+                    <span aria-hidden="true">·</span>
+                  {% endif %}
+                  {% if result.author.url %}
+                    <a href="{{ result.author.url }}">{{ result.author.name }}</a>
+                  {% else %}
+                    <span>{{ result.author.name }}</span>
+                  {% endif %}
+                  <span aria-hidden="true">·</span>
+                  <time datetime="{{ result.created_iso }}">{{ result.created_label }}</time>
+                </div>
+                <h3 class="ast-card__title"><a href="{{ result.url }}">{{ result.title_html }}</a></h3>
+                <p class="ast-card__text">{{ result.excerpt_html }}</p>
+                <div class="ast-card__meta">
+                  <span>Ответов: {{ result.answers }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Просмотров: {{ result.views }}</span>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        {% if pager is not empty %}
+          <div class="ast-forum-pagination">{{ pager }}</div>
+        {% endif %}
+      {% else %}
+        <div class="ast-empty ast-empty--compact">
+          <p class="ast-empty__title">Ничего не нашлось</p>
+          <p class="ast-empty__text">Попробуйте изменить запрос, выбрать другой форум или поискать по всему форуму. Проверьте раскладку и опечатки.</p>
+          <div class="ast-empty__actions">
+            <a class="ast-btn ast-btn--primary ast-btn--sm" href="#forum-search-q">Изменить запрос</a>
+            {% if forum %}
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ all_forums_url }}">Искать по всем форумам</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="ast-forum-links">
+    <a href="{{ path('astro_forum.index') }}">Все форумы</a>
+  </div>
+</div>

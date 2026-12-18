@@ -1,0 +1,11 @@
+uuid: 1e00f160-4417-4c56-9c70-c556206d3f59
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Новость / статья'
+type: article
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

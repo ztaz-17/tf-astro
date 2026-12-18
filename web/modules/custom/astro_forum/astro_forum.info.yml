@@ -1,0 +1,19 @@
+name: 'Astro Forum'
+type: module
+description: 'Форум: категории и форумы, темы, ответы через комментарии, поиск, статистика, антифлуд, правила и модерация тем.'
+package: Astrovityanka
+core_version_requirement: ^11
+configure: astro_forum.settings
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:comment
+  - drupal:text
+  - drupal:image
+  - drupal:file
+  - drupal:options
+  - drupal:user
+  - drupal:views
+  - drupal:path
+  - astro_community:astro_community
+  - astro_notify:astro_notify

@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Astro Public: страница книги
+   ========================================================================== */
+/* ==========================================================================
+   BOOK (astro_public/css/pages.css)
+   Страница книги: существующая разметка node--book + блоки «Вселенная» и
+   «Магазин».
+   ========================================================================== */
+
+/* Боковая колонка с обложкой и покупкой «прилипает» на десктопе. */
+@media (min-width: 1024px) {
+  .ast-book__aside {
+    position: sticky;
+    top: calc(var(--ast-header-h) + var(--ast-space-5));
+  }
+}
+
+.ast-node--book .ast-node__header {
+  gap: var(--ast-space-4);
+}
+
+.ast-node--book .ast-node__annotation {
+  max-width: 62ch;
+  font-size: var(--ast-fs-lg);
+  line-height: 1.65;
+}
+
+.ast-node--book .ast-node__excerpt .ast-card__body {
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.ast-node--book .ast-node__excerpt .ast-prose {
+  max-width: 64ch;
+  font-size: clamp(1rem, 1.1vw, 1.0625rem);
+  line-height: 1.7;
+}
+
+
+/* Пустое состояние блока «Отрывок» на странице книги (F-03): текста ещё нет,
+   поэтому не выдумываем его, а показываем заглушку и ведём в «Читать». */
+.ast-node--book .ast-node__excerpt--pending .ast-card__body {
+  gap: var(--ast-space-3);
+}
+
+.ast-node__excerpt-pending {
+  max-width: 64ch;
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px dashed var(--ast-border-strong);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-node__excerpt-pending-title {
+  margin: 0 0 var(--ast-space-1);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.25;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-node__excerpt-pending-note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.55;
+}
+
+.ast-node__excerpt-pending-actions {
+  margin: var(--ast-space-4) 0 0;
+}
+
+/* Карточка «Магазин». */
+.ast-book-shop .ast-card__body {
+  gap: var(--ast-space-3);
+}
+
+.ast-book-shop__price {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.1;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-book-shop__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-book-shop__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  margin-top: var(--ast-space-1);
+}
+
+.ast-book-shop__actions .ast-btn {
+  width: 100%;
+  white-space: normal;
+}
+
+.ast-book-shop__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-book-shop__legal {
+  margin: var(--ast-space-1) 0 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+/* Блок «Вселенная» на странице книги. */
+.ast-book-universe .ast-section-head {
+  margin-bottom: var(--ast-space-6);
+}
+
+.ast-book-universe .ast-section-head h2 {
+  margin-top: var(--ast-space-2);
+}
+
+.ast-book-universe__all {
+  flex: none;
+}
+
+/* Строка шаринга в конце материала. */
+.ast-node__share {
+  margin-block: var(--ast-space-8) 0;
+  padding-top: var(--ast-space-6);
+  border-top: 1px solid var(--ast-border);
+}
+
+/* --- Книга: карточки блока «Вселенная» ----------------------------------- */
+.ast-book-universe__card {
+  height: 100%;
+}
+
+.ast-book-universe__card .ast-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ast-book-universe__card .ast-card__footer {
+  margin-top: auto;
+}
+
+/* Блок комментариев/отзывов: видимый заголовок и отделение от шаринга. */
+.ast-node__comments {
+  margin-top: var(--ast-space-10);
+  padding-top: var(--ast-space-6);
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-node__comments-title {
+  margin-bottom: var(--ast-space-5);
+}
+
+/* Штатный заголовок формы «Add new comment» скрыт: у секции уже есть
+   заголовок «Отзывы»/«Комментарии», дублировать его не нужно. */
+.ast-node__comments .comment-form__title {
+  display: none;
+}

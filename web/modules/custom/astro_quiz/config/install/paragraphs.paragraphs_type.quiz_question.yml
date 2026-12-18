@@ -1,0 +1,10 @@
+uuid: 744fb1e9-1078-4e76-a027-8ce460a7fc82
+langcode: ru
+status: true
+dependencies: {  }
+id: quiz_question
+label: 'Вопрос квиза'
+icon_uuid: null
+icon_default: null
+description: 'Вопрос, варианты ответа и правила подсчёта баллов.'
+behavior_plugins: {  }

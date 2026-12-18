@@ -1,0 +1,15 @@
+share:
+  version: VERSION
+  css:
+    component:
+      css/share.css: {}
+  js:
+    js/share.js: {}
+  dependencies:
+    - core/drupal
+
+event:
+  version: VERSION
+  css:
+    component:
+      css/events.css: {}

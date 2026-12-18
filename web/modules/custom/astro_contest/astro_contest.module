@@ -1,0 +1,1111 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля Astro Contest: страницы конкурсов, заявки, голосование, жюри.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Entity\EntityFormInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\astro_contest\Form\ContestStageForm;
+use Drupal\astro_contest\Form\ContestVoteForm;
+use Drupal\astro_contest\Form\EntryFormHelper;
+use Drupal\astro_contest\Service\ContestJuryManager;
+use Drupal\astro_contest\Service\ContestManager;
+use Drupal\astro_contest\Service\ContestResults;
+use Drupal\astro_contest\Service\ContestVoteManager;
+use Drupal\node\NodeInterface;
+use Drupal\node\NodeTypeInterface;
+use Drupal\taxonomy\TermInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function astro_contest_theme($existing, $type, $theme, $path): array {
+  return [
+    'astro_contest_my' => [
+      'variables' => [
+        'entries' => [],
+        'active_contests' => [],
+        'has_entries' => FALSE,
+        'contests_url' => NULL,
+      ],
+      'template' => 'contest-my',
+    ],
+    'astro_contest_jury' => [
+      'variables' => [
+        'contest' => [],
+        'entries' => [],
+        'has_entries' => FALSE,
+        'progress' => ['total' => 0, 'evaluated' => 0, 'percent' => 0],
+        'blind' => FALSE,
+        'is_admin' => FALSE,
+        'jury_open' => TRUE,
+        'criteria' => [],
+        'max_total' => 0,
+        'results_url' => '',
+      ],
+      'template' => 'contest-jury',
+    ],
+    'astro_contest_jury_entry' => [
+      'variables' => [
+        'contest' => [],
+        'entry' => [],
+        'blind' => FALSE,
+        'is_admin' => FALSE,
+        'readonly' => FALSE,
+        'jury_open' => TRUE,
+        'criteria_rows' => [],
+        'evaluation' => [],
+        'form' => NULL,
+        'back_url' => NULL,
+        'results_url' => '',
+      ],
+      'template' => 'contest-jury-entry',
+    ],
+    'astro_contest_entries_queue' => [
+      'variables' => [
+        'cards' => [],
+        'filters' => [],
+        'status' => 'moderation',
+        'has_cards' => FALSE,
+        'votes_url' => NULL,
+        'reports_url' => '',
+        'log_url' => '',
+      ],
+      'template' => 'contest-entries-queue',
+    ],
+    'astro_contest_votes' => [
+      'variables' => [
+        'rows' => [],
+        'has_rows' => FALSE,
+        'contest_options' => [],
+        'contest_id' => 0,
+        'contest' => NULL,
+        'filter_action' => NULL,
+        'queue_url' => NULL,
+        'reports_url' => '',
+      ],
+      'template' => 'contest-votes',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * Preprocess страницы добавляем в конец: он должен выполниться после темы,
+ * чтобы поправить хлебные крошки и убрать системный заголовок на наших
+ * страницах.
+ */
+function astro_contest_theme_registry_alter(array &$theme_registry): void {
+  if (isset($theme_registry['page']['preprocess functions']) && is_array($theme_registry['page']['preprocess functions'])) {
+    $function = 'astro_contest_preprocess_page_after';
+    if (!in_array($function, $theme_registry['page']['preprocess functions'], TRUE)) {
+      $theme_registry['page']['preprocess functions'][] = $function;
+    }
+  }
+}
+
+/**
+ * Preprocess страницы: хлебные крошки, заголовок, библиотека, запрет кэша.
+ */
+function astro_contest_preprocess_page_after(array &$variables): void {
+  try {
+    $route_match = \Drupal::routeMatch();
+    $route = (string) ($route_match->getRouteName() ?? '');
+  }
+  catch (\Throwable $e) {
+    return;
+  }
+
+  $home = ['text' => 'Главная', 'url' => _astro_contest_route_url('<front>', [], '/')];
+  $contests = static fn (bool $link): array => [
+    'text' => 'Конкурсы',
+    'url' => $link ? _astro_contest_route_url('view.contests.page_1', [], '/contests') : NULL,
+  ];
+
+  $trail = NULL;
+  $remove_title = FALSE;
+  $attach = FALSE;
+  $kill_cache = FALSE;
+
+  try {
+    if ($route === 'entity.node.canonical') {
+      $candidate = $route_match->getParameter('node');
+      if ($candidate instanceof NodeInterface && $candidate->bundle() === ContestManager::BUNDLE_ENTRY) {
+        $contest = _astro_contest_manager()->entryContest($candidate);
+        $trail = [$home, $contests(TRUE)];
+        if ($contest) {
+          $trail[] = ['text' => (string) $contest->label(), 'url' => _astro_contest_manager()->contestUrl($contest)];
+        }
+        $trail[] = ['text' => (string) $candidate->label(), 'url' => NULL];
+        $kill_cache = TRUE;
+        $attach = TRUE;
+      }
+      elseif ($candidate instanceof NodeInterface && $candidate->bundle() === ContestManager::BUNDLE_CONTEST) {
+        $attach = TRUE;
+        $kill_cache = TRUE;
+      }
+    }
+    elseif ($route === 'node.add') {
+      $nodeType = $route_match->getParameter('node_type');
+      $bundle = $nodeType instanceof NodeTypeInterface ? $nodeType->id() : (string) $nodeType;
+      if ($bundle === ContestManager::BUNDLE_ENTRY) {
+        $trail = [$home, $contests(TRUE)];
+        $contestId = (int) \Drupal::request()->query->get('contest', 0);
+        $contest = $contestId > 0 ? _astro_contest_manager()->loadContest($contestId) : NULL;
+        if ($contest) {
+          $trail[] = ['text' => (string) $contest->label(), 'url' => _astro_contest_manager()->contestUrl($contest)];
+        }
+        $trail[] = ['text' => 'Подать заявку', 'url' => NULL];
+        $remove_title = TRUE;
+        $attach = TRUE;
+        $kill_cache = TRUE;
+      }
+    }
+    elseif ($route === 'entity.node.edit_form') {
+      $candidate = $route_match->getParameter('node');
+      if ($candidate instanceof NodeInterface && $candidate->bundle() === ContestManager::BUNDLE_ENTRY) {
+        $manager = _astro_contest_manager();
+        $contest = $manager->entryContest($candidate);
+        $trail = [$home, $contests(TRUE)];
+        if ($contest) {
+          $trail[] = ['text' => (string) $contest->label(), 'url' => $manager->contestUrl($contest)];
+        }
+        $trail[] = ['text' => (string) $candidate->label(), 'url' => $manager->entryUrl($candidate)];
+        $trail[] = ['text' => 'Редактировать заявку', 'url' => NULL];
+        $remove_title = TRUE;
+        $attach = TRUE;
+        $kill_cache = TRUE;
+      }
+    }
+    elseif ($route === 'astro_contest.my') {
+      $trail = [$home, $contests(TRUE), ['text' => 'Мои заявки', 'url' => NULL]];
+      $remove_title = TRUE;
+      $attach = TRUE;
+      $kill_cache = TRUE;
+    }
+    elseif ($route === 'astro_contest.jury') {
+      $contest = $route_match->getParameter('contest');
+      $trail = [$home, $contests(TRUE)];
+      if ($contest instanceof NodeInterface) {
+        $trail[] = ['text' => (string) $contest->label(), 'url' => _astro_contest_manager()->contestUrl($contest)];
+      }
+      $trail[] = ['text' => 'Кабинет жюри', 'url' => NULL];
+      $remove_title = TRUE;
+      $attach = TRUE;
+      $kill_cache = TRUE;
+    }
+    elseif ($route === 'astro_contest.jury_entry') {
+      $contest = $route_match->getParameter('contest');
+      $entry = $route_match->getParameter('entry');
+      $trail = [$home, $contests(TRUE)];
+      if ($contest instanceof NodeInterface) {
+        $trail[] = ['text' => (string) $contest->label(), 'url' => _astro_contest_manager()->contestUrl($contest)];
+        $trail[] = ['text' => 'Кабинет жюри', 'url' => _astro_contest_manager()->juryCabinetUrl($contest)];
+      }
+      if ($entry instanceof NodeInterface) {
+        $trail[] = ['text' => (string) $entry->label(), 'url' => NULL];
+      }
+      $remove_title = TRUE;
+      $attach = TRUE;
+      $kill_cache = TRUE;
+    }
+    elseif (str_starts_with($route, 'astro_contest.entries_queue') || str_starts_with($route, 'astro_contest.votes')) {
+      // У страниц очереди и голосов свой h1 в шаблоне, штатный заголовок убираем.
+      $remove_title = TRUE;
+      $attach = TRUE;
+      $kill_cache = TRUE;
+    }
+  }
+  catch (\Throwable $e) {
+    return;
+  }
+
+  if ($trail !== NULL) {
+    $variables['astro_breadcrumbs'] = $trail;
+  }
+  if ($remove_title && isset($variables['page']['content']) && is_array($variables['page']['content'])) {
+    unset($variables['page']['content']['astro_page_title']);
+  }
+  if ($attach) {
+    $variables['#attached']['library'][] = 'astro_contest/contest';
+  }
+  if ($kill_cache) {
+    try {
+      \Drupal::service('page_cache_kill_switch')->trigger();
+    }
+    catch (\Throwable $e) {
+      // Сервис есть в ядре; сбой не должен ломать страницу.
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function astro_contest_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  $bundle = $node->bundle();
+  if (!in_array($bundle, [ContestManager::BUNDLE_CONTEST, ContestManager::BUNDLE_ENTRY], TRUE)) {
+    return;
+  }
+
+  try {
+    \Drupal::service('page_cache_kill_switch')->trigger();
+  }
+  catch (\Throwable $e) {
+    // Модуль page_cache может быть отключён.
+  }
+  $variables['#attached']['library'][] = 'astro_contest/contest';
+  $viewMode = (string) ($variables['view_mode'] ?? '');
+  if (!in_array($viewMode, ['full', 'default'], TRUE)) {
+    // Teaser в списках: зависит от времени (статус) и прав; пусть живёт
+    // недолго, но без пользовательских данных.
+    $variables['#cache']['max-age'] = 60;
+    return;
+  }
+
+  $manager = _astro_contest_manager();
+  if ($bundle === ContestManager::BUNDLE_CONTEST && $manager->isContest($node)) {
+    _astro_contest_preprocess_contest($variables, $node, $manager);
+  }
+  elseif ($bundle === ContestManager::BUNDLE_ENTRY && $manager->isEntry($node)) {
+    _astro_contest_preprocess_entry($variables, $node, $manager);
+  }
+
+  $variables['#cache']['contexts'] = Cache::mergeContexts($variables['#cache']['contexts'] ?? [], ['user', 'session']);
+  $variables['#cache']['max-age'] = 0;
+  $variables['#cache']['tags'] = Cache::mergeTags($variables['#cache']['tags'] ?? [], [
+    'node:' . (int) $node->id(),
+    'node_list:contest_entry',
+    'contest_vote_list',
+    'jury_evaluation_list',
+    'config:astro_contest.settings',
+  ]);
+}
+
+/**
+ * Готовит данные страницы конкурса для node--contest.html.twig.
+ */
+function _astro_contest_preprocess_contest(array &$variables, NodeInterface $contest, ContestManager $manager): void {
+  $account = \Drupal::currentUser();
+  $voteManager = _astro_contest_vote_manager();
+  $resultsService = _astro_contest_results();
+  $settings = $manager->settings();
+  $cid = (int) $contest->id();
+  $status = $manager->contestStatus($contest);
+  $accepting = $manager->entryAccepting($contest);
+  $votingState = $manager->votingState($contest);
+  $isModerator = $manager->isModerator($account);
+  $isJury = $manager->isJuryMember($contest, $account);
+  $isAuthenticated = $account->isAuthenticated();
+
+  // Кнопки действий.
+  $applyUrl = '';
+  if ($accepting['open']) {
+    if ($isAuthenticated && $account->hasPermission('submit contest entries')) {
+      $applyUrl = $manager->applyUrl($contest);
+    }
+    elseif (!$isAuthenticated) {
+      $applyUrl = $manager->loginUrl($manager->applyUrl($contest));
+    }
+  }
+  $actionNotice = NULL;
+  if (!$accepting['open']) {
+    $actionNotice = ['type' => 'info', 'text' => $accepting['message']];
+  }
+  $limit = (int) $settings['entry_limit_per_contest'];
+  if ($accepting['open'] && $limit > 0 && $isAuthenticated && $account->hasPermission('submit contest entries')) {
+    $count = $manager->countUserEntries($cid, (int) $account->id());
+    if ($count >= $limit) {
+      $actionNotice = [
+        'type' => 'gold',
+        'text' => str_replace(
+          ['@limit', '@count'],
+          [(string) $limit, (string) $count],
+          'Вы уже отправили @count работ: лимит - @limit работ от одного участника.'
+        ),
+      ];
+    }
+  }
+  $actions = [
+    'apply_url' => $applyUrl,
+    'my_url' => $isAuthenticated ? $manager->myUrl() : '',
+    'jury_url' => $isJury ? $manager->juryCabinetUrl($contest) : '',
+    'notice' => $actionNotice,
+    'contests_url' => $manager->contestsListUrl(),
+  ];
+
+  // Панель модератора.
+  $moderation = ['show' => $isModerator, 'links' => [], 'stage_form' => NULL];
+  if ($isModerator) {
+    $moderation['stage_form'] = _astro_contest_build_form(ContestStageForm::class, 'astro_contest_stage_' . $cid, $contest);
+    $links = [];
+    try {
+      $links[] = ['label' => 'Очередь заявок', 'url' => Url::fromRoute('astro_contest.entries_queue')->toString()];
+      $links[] = ['label' => 'Голоса', 'url' => Url::fromRoute('astro_contest.votes', [], ['query' => ['contest' => $cid]])->toString()];
+    }
+    catch (\Throwable $e) {
+      // Маршруты админки всегда есть; сбой не критичен.
+    }
+    foreach ([
+      ['astro_moderation.contest_reports', 'Жалобы на работы'],
+      ['astro_moderation.log', 'Журнал модерации'],
+      ['astro_contest.settings', 'Настройки конкурсов'],
+    ] as [$routeName, $label]) {
+      $url = _astro_contest_optional_url($routeName, [], [], $account);
+      if ($url !== '') {
+        $links[] = ['label' => $label, 'url' => $url];
+      }
+    }
+    $moderation['links'] = $links;
+  }
+
+  // Работы и фильтры.
+  $nominations = $manager->contestNominations($contest);
+  $ages = $manager->contestAgeCategories($contest);
+  $nominationFilter = (int) \Drupal::request()->query->get('nomination', 0);
+  $ageFilter = (int) \Drupal::request()->query->get('age', 0);
+  if ($nominationFilter > 0 && !isset($nominations[$nominationFilter])) {
+    $nominationFilter = 0;
+  }
+  if ($ageFilter > 0 && !isset($ages[$ageFilter])) {
+    $ageFilter = 0;
+  }
+  $allEntries = $manager->publishedEntries($contest);
+  $filteredEntries = ($nominationFilter > 0 || $ageFilter > 0)
+    ? $manager->publishedEntries($contest, ['nomination' => $nominationFilter, 'age' => $ageFilter])
+    : $allEntries;
+  $voteCounts = $voteManager->publishedVoteCounts($contest);
+  $byEntry = $voteCounts['by_entry'];
+
+  $cards = [];
+  foreach ($filteredEntries as $entry) {
+    $card = $manager->entryData($entry, ['excerpt_length' => 140]);
+    $card['votes'] = (int) ($byEntry[(int) $entry->id()] ?? 0);
+    $cards[] = $card;
+  }
+
+  $nominationLinks = [];
+  $baseQuery = $ageFilter > 0 ? ['age' => $ageFilter] : [];
+  $nominationLinks[] = [
+    'label' => 'Все',
+    'url' => $manager->contestUrl($contest, $baseQuery),
+    'active' => $nominationFilter === 0,
+  ];
+  foreach ($nominations as $tid => $term) {
+    $query = $baseQuery;
+    $query['nomination'] = (int) $tid;
+    $nominationLinks[] = [
+      'label' => (string) $term->label(),
+      'url' => $manager->contestUrl($contest, $query),
+      'active' => $nominationFilter === (int) $tid,
+    ];
+  }
+  $ageLinks = [];
+  $baseQuery = $nominationFilter > 0 ? ['nomination' => $nominationFilter] : [];
+  $ageLinks[] = [
+    'label' => 'Все',
+    'url' => $manager->contestUrl($contest, $baseQuery),
+    'active' => $ageFilter === 0,
+  ];
+  foreach ($ages as $tid => $term) {
+    $query = $baseQuery;
+    $query['age'] = (int) $tid;
+    $ageLinks[] = [
+      'label' => (string) $term->label(),
+      'url' => $manager->contestUrl($contest, $query),
+      'active' => $ageFilter === (int) $tid,
+    ];
+  }
+
+  $works = [
+    'items' => $cards,
+    'total_count' => count($allEntries),
+    'shown_count' => count($cards),
+    'participants' => $manager->countParticipants($contest),
+    'votes' => (int) $voteCounts['total'],
+    'nomination_links' => $nominationLinks,
+    'age_links' => $ageLinks,
+    'nomination_filter' => $nominationFilter,
+    'age_filter' => $ageFilter,
+    'has_filters' => $nominationFilter > 0 || $ageFilter > 0,
+    'has_works' => $allEntries !== [],
+    'has_filtered' => $cards !== [],
+    'reset_url' => $manager->contestUrl($contest),
+    'apply_url' => $applyUrl,
+    'empty_title' => $allEntries === [] ? 'Работ пока нет' : 'По фильтру ничего не нашлось',
+    'empty_text' => $allEntries === []
+      ? ($accepting['open']
+        ? 'Станьте первым участником: отправьте работу, и после проверки она появится здесь.'
+        : 'Работы появятся на странице после проверки модератором.')
+      : 'Попробуйте сбросить фильтр или выбрать другую номинацию.',
+  ];
+
+  // Голосование.
+  $voteContext = $voteManager->votingContext($contest, $account);
+  $allowChange = $contest->hasField('field_vote_change') && (bool) $contest->get('field_vote_change')->value;
+  $votingNotices = [];
+  $voteItems = [];
+  if (!$votingState['allows_voting']) {
+    $votingNotices[] = ['type' => 'info', 'text' => $votingState['message'], 'login_url' => ''];
+  }
+  elseif (!$votingState['active']) {
+    $votingNotices[] = [
+      'type' => $votingState['code'] === 'not_started' ? 'gold' : 'info',
+      'text' => $votingState['message'],
+      'login_url' => '',
+    ];
+  }
+  elseif (!$voteContext['allowed']) {
+    $votingNotices[] = [
+      'type' => $voteContext['code'] === 'too_young' ? 'gold' : 'info',
+      'text' => $voteContext['message'],
+      'login_url' => (string) ($voteContext['login_url'] ?? ''),
+    ];
+  }
+
+  if ($voteContext['allowed'] && $votingState['active']) {
+    $entriesByNomination = [];
+    foreach ($allEntries as $entry) {
+      $tid = (int) ($entry->get('field_nomination')->target_id ?? 0);
+      $entriesByNomination[$tid][] = $entry;
+    }
+    $userVotes = $voteManager->userVotes($contest, (int) $account->id());
+    foreach ($nominations as $tid => $term) {
+      $tid = (int) $tid;
+      $groupEntries = $entriesByNomination[$tid] ?? [];
+      if ($groupEntries === []) {
+        continue;
+      }
+      $existing = $userVotes[$tid] ?? NULL;
+      $existingTitle = '';
+      $existingPublished = FALSE;
+      if ($existing !== NULL) {
+        $existingEntry = $manager->loadEntry($existing->getEntryId());
+        if ($existingEntry !== NULL) {
+          $existingTitle = (string) $existingEntry->label();
+          $existingPublished = $manager->entryStatus($existingEntry) === 'published' && $existingEntry->isPublished();
+        }
+      }
+      $statusInfo = NULL;
+      if ($existing !== NULL) {
+        if ($existingPublished) {
+          $statusInfo = ['type' => 'success', 'text' => 'Ваш голос учтён: «' . $existingTitle . '».'];
+        }
+        else {
+          $statusInfo = ['type' => 'info', 'text' => 'Работа, за которую вы голосовали, снята с конкурса. Голос можно отдать заново.'];
+        }
+      }
+      $showForm = $existing === NULL || $allowChange;
+      if ($existing !== NULL && !$allowChange) {
+        $statusInfo = ['type' => 'info', 'text' => 'Вы уже голосовали в этой номинации: «' . $existingTitle . '». Повторное голосование не предусмотрено.'];
+      }
+      $hint = 'Один голос за номинацию.';
+      if ($allowChange) {
+        $hint .= $votingState['end_label'] !== ''
+          ? ' Голос можно изменить до ' . $votingState['end_label'] . '.'
+          : ' Голос можно изменить до конца голосования.';
+      }
+      else {
+        $hint .= ' Голос изменить будет нельзя.';
+      }
+      $form = NULL;
+      if ($showForm) {
+        $form = _astro_contest_build_form(ContestVoteForm::class, 'astro_contest_vote_' . $cid . '_' . $tid, $contest, $tid, NULL, [
+          'title' => 'Голосование · Номинация «' . (string) $term->label() . '»',
+          'hint' => $hint,
+          'status' => $statusInfo,
+        ]);
+        if ($form === []) {
+          $showForm = FALSE;
+        }
+      }
+      $voteItems[] = [
+        'nomination_id' => $tid,
+        'title' => 'Голосование · Номинация «' . (string) $term->label() . '»',
+        'form' => $form,
+        'hint' => $hint,
+        'status' => $statusInfo,
+        'show_form' => $showForm,
+        'already' => $existing !== NULL,
+        'allow_change' => $allowChange,
+        'entry_count' => count($groupEntries),
+      ];
+    }
+    if ($voteItems === []) {
+      $votingNotices[] = ['type' => 'info', 'text' => 'В номинациях пока нет опубликованных работ для голосования.', 'login_url' => ''];
+    }
+  }
+
+  $voting = [
+    'show_section' => TRUE,
+    'model_zhuri' => !$votingState['allows_voting'],
+    'state' => $votingState,
+    'allowed' => $voteContext['allowed'],
+    'code' => $voteContext['code'],
+    'message' => $voteContext['message'],
+    'login_url' => (string) ($voteContext['login_url'] ?? ''),
+    'notices' => $votingNotices,
+    'items' => $voteItems,
+    'has_items' => $voteItems !== [],
+    'allow_change' => $allowChange,
+  ];
+
+  // Итоги.
+  $results = NULL;
+  if (in_array($status, ['itogi', 'arkhiv'], TRUE)) {
+    $results = $resultsService->compute($contest);
+    $results['results_url'] = $manager->contestUrl($contest, [], 'results');
+  }
+
+  $variables['astro_contest'] = [
+    'contest' => $manager->contestData($contest),
+    'actions' => $actions,
+    'moderation' => $moderation,
+    'works' => $works,
+    'voting' => $voting,
+    'results' => $results,
+    'status' => $status,
+    'is_moderator' => $isModerator,
+    'is_jury' => $isJury,
+  ];
+}
+
+/**
+ * Готовит данные страницы работы для node--contest-entry.html.twig.
+ */
+function _astro_contest_preprocess_entry(array &$variables, NodeInterface $entry, ContestManager $manager): void {
+  $account = \Drupal::currentUser();
+  $voteManager = _astro_contest_vote_manager();
+  $juryManager = _astro_contest_jury_manager();
+  $resultsService = _astro_contest_results();
+  $contest = $manager->entryContest($entry);
+  $status = $manager->entryStatus($entry);
+  $isOwner = $manager->isEntryOwner($entry, $account);
+  $isModerator = $manager->isModerator($account);
+  $isJury = $contest ? $manager->isJuryMember($contest, $account) : FALSE;
+  $isAdmin = $manager->isAdmin($account);
+  $blind = $contest ? $manager->juryBlind($contest) : FALSE;
+  // Слепая оценка: жюри (не модератор, не администратор, не автор) не видит
+  // автора, возраст, профиль и комментарии до итогов.
+  $hideIdentity = $blind && $isJury && !$isModerator && !$isAdmin && !$isOwner;
+
+  $data = $manager->entryData($entry, ['blind' => $hideIdentity, 'excerpt_length' => 0]);
+  $data['votes'] = $data['is_published'] ? $voteManager->entryVoteCount($entry) : 0;
+
+  $canEdit = $manager->canEditEntry($entry, $account);
+  $editUrl = $canEdit ? $manager->entryEditUrl($entry) : '';
+  $reportUrl = $manager->reportUrl($entry);
+
+  $showRejectReason = ($isOwner || $isModerator)
+    && in_array($status, ['rejected', 'disqualified'], TRUE);
+  $statusNotice = NULL;
+  if (($isOwner || $isModerator) && $status === 'moderation') {
+    $statusNotice = [
+      'type' => 'gold',
+      'text' => 'Заявка на модерации. Статус и причина отказа будут видны в разделе «Мои заявки».',
+    ];
+  }
+
+  // Комментарии: только у опубликованной работы и не в слепом режиме жюри.
+  $showComments = $data['is_published'] && !$hideIdentity;
+  if (!$showComments && isset($variables['content']['field_comments'])) {
+    unset($variables['content']['field_comments']);
+  }
+
+  // Итоги работы.
+  $showResult = FALSE;
+  $result = NULL;
+  $resultsUrl = '';
+  if ($contest && $data['is_published'] && in_array($manager->contestStatus($contest), ['itogi', 'arkhiv'], TRUE)) {
+    $resultsData = $resultsService->compute($contest);
+    $result = $resultsService->entryResult($contest, $entry, $resultsData);
+    $showResult = !empty($result['has_result']);
+    $resultsUrl = $manager->contestUrl($contest, [], 'results');
+  }
+
+  // Голосование за работу.
+  $vote = ['show' => FALSE];
+  if ($contest && $data['is_published']) {
+    $state = $manager->votingState($contest);
+    $context = $voteManager->votingContext($contest, $account);
+    $allowChange = $contest->hasField('field_vote_change') && (bool) $contest->get('field_vote_change')->value;
+    $nominationId = (int) $data['nomination']['id'];
+    $existing = NULL;
+    if ($context['authenticated']) {
+      $existing = $voteManager->userVoteInNomination($contest, (int) $account->id(), $nominationId);
+    }
+    $votedThis = $existing !== NULL && $existing->getEntryId() === (int) $entry->id();
+    $votedOther = $existing !== NULL && !$votedThis;
+    $otherTitle = '';
+    if ($votedOther) {
+      $otherEntry = $manager->loadEntry($existing->getEntryId());
+      $otherTitle = $otherEntry ? (string) $otherEntry->label() : '';
+    }
+    $vote = [
+      'show' => TRUE,
+      'state' => $state,
+      'allowed' => $context['allowed'],
+      'code' => $context['code'],
+      'message' => $context['message'],
+      'login_url' => (string) ($context['login_url'] ?? ''),
+      'voted_this' => $votedThis,
+      'voted_other' => $votedOther,
+      'other_title' => $otherTitle,
+      'allow_change' => $allowChange,
+      'status' => NULL,
+      'notice' => NULL,
+      'hint' => '',
+      'show_form' => FALSE,
+      'form' => NULL,
+    ];
+    if (!$state['allows_voting']) {
+      $vote['notice'] = ['type' => 'info', 'text' => $state['message']];
+    }
+    elseif (!$state['active']) {
+      $vote['notice'] = ['type' => $state['code'] === 'not_started' ? 'gold' : 'info', 'text' => $state['message']];
+    }
+    elseif (!$context['allowed']) {
+      $vote['notice'] = ['type' => $context['code'] === 'too_young' ? 'gold' : 'info', 'text' => $context['message']];
+    }
+    else {
+      if ($votedThis) {
+        $vote['status'] = ['type' => 'success', 'text' => 'Ваш голос за эту работу.'];
+      }
+      elseif ($votedOther) {
+        $vote['status'] = [
+          'type' => 'info',
+          'text' => 'Ваш голос в номинации «' . $data['nomination']['name'] . '»: «' . $otherTitle . '».',
+        ];
+        $vote['hint'] = $allowChange
+          ? 'Голос можно изменить: он будет перенесён на эту работу.'
+          : 'Повторное голосование не предусмотрено: один голос на номинацию.';
+        $vote['show_form'] = $allowChange;
+      }
+      else {
+        $vote['hint'] = 'Один голос за номинацию.' . ($allowChange
+          ? ($state['end_label'] !== '' ? ' Голос можно изменить до ' . $state['end_label'] . '.' : ' Голос можно изменить до конца голосования.')
+          : ' Голос изменить будет нельзя.');
+        $vote['show_form'] = TRUE;
+      }
+      if ($vote['show_form']) {
+        $form = _astro_contest_build_form(ContestVoteForm::class, 'astro_contest_vote_entry_' . (int) $entry->id(), $contest, $nominationId, (int) $entry->id());
+        if ($form === []) {
+          $vote['show_form'] = FALSE;
+        }
+        else {
+          $vote['form'] = $form;
+        }
+      }
+    }
+  }
+
+  // Панель жюри (только если работа опубликована - иначе оценка недоступна).
+  $juryPanel = ['show' => FALSE];
+  if ($contest && $isJury && $data['is_published']) {
+    $criteria = $manager->criteria($contest);
+    $evaluation = $juryManager->evaluationFor($entry, (int) $account->id());
+    $normalized = $evaluation ? $juryManager->normalizedScore($evaluation, $criteria) : 0.0;
+    $juryOpen = $manager->juryOpen($contest);
+    $juryPanel = [
+      'show' => TRUE,
+      'evaluated' => $evaluation !== NULL,
+      'normalized' => (int) round($normalized),
+      'total' => $evaluation ? $evaluation->getTotal() : 0,
+      'max_total' => $manager->criteriaMaxTotal($criteria),
+      'open' => $juryOpen,
+      'readonly' => !$juryOpen,
+      'url' => $manager->juryEntryUrl($contest, $entry),
+      'action_label' => $evaluation !== NULL
+        ? ($juryOpen ? 'Изменить оценку' : 'Смотреть оценку')
+        : ($juryOpen ? 'Открыть форму оценки' : 'Открыть'),
+    ];
+  }
+
+  // Панель модератора.
+  $mod = ['show' => $isModerator, 'links' => [], 'edit_url' => $editUrl];
+  if ($isModerator) {
+    $links = [];
+    try {
+      $links[] = [
+        'label' => 'Очередь заявок',
+        'url' => Url::fromRoute('astro_contest.entries_queue', [], ['query' => ['status' => 'all'], 'fragment' => 'entry-' . (int) $entry->id()])->toString(),
+      ];
+    }
+    catch (\Throwable $e) {
+      // Маршрут очереди всегда есть.
+    }
+    $reportsUrl = _astro_contest_optional_url('astro_moderation.contest_reports', [], ['query' => ['status' => 'all']], $account);
+    if ($reportsUrl !== '') {
+      $links[] = ['label' => 'Жалобы на работы', 'url' => $reportsUrl];
+    }
+    if ($editUrl !== '') {
+      $links[] = ['label' => 'Редактировать заявку', 'url' => $editUrl];
+    }
+    if ($contest) {
+      $links[] = ['label' => 'Страница конкурса', 'url' => $manager->contestUrl($contest)];
+    }
+    $mod['links'] = $links;
+  }
+
+  // Кнопка «Пожаловаться» - только если маршрут и право доступны.
+  $variables['astro_entry'] = [
+    'entry' => $data,
+    'contest' => $contest ? $manager->contestData($contest) : NULL,
+    'is_owner' => $isOwner,
+    'is_moderator' => $isModerator,
+    'is_jury' => $isJury,
+    'blind' => $blind,
+    'hide_identity' => $hideIdentity,
+    'can_edit' => $canEdit,
+    'edit_url' => $editUrl,
+    'show_reject_reason' => $showRejectReason,
+    'reject_reason' => $showRejectReason ? $data['reject_reason'] : '',
+    'status_notice' => $statusNotice,
+    'report_url' => $reportUrl,
+    'show_comments' => $showComments,
+    'vote' => $vote,
+    'result' => $result,
+    'show_result' => $showResult,
+    'results_url' => $resultsUrl,
+    'jury_panel' => $juryPanel,
+    'mod' => $mod,
+    'back_url' => $contest ? $manager->contestUrl($contest) : $manager->contestsListUrl(),
+  ];
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function astro_contest_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  $object = $form_state->getFormObject();
+  if (!$object instanceof EntityFormInterface) {
+    return;
+  }
+  $entity = $object->getEntity();
+  if ($entity instanceof NodeInterface && $entity->bundle() === ContestManager::BUNDLE_ENTRY) {
+    EntryFormHelper::alter($form, $form_state, $entity);
+  }
+}
+
+/**
+ * Implements hook_node_create_access().
+ *
+ * Создание заявки разрешено, только когда конкурс в priem и до дедлайна.
+ * Без ?contest - только если есть хотя бы один конкурс с открытым приёмом.
+ */
+function astro_contest_node_create_access(AccountInterface $account, array $context, $entity_bundle): AccessResultInterface {
+  if ($entity_bundle !== ContestManager::BUNDLE_ENTRY) {
+    return AccessResult::neutral();
+  }
+  $manager = _astro_contest_manager();
+  $request = \Drupal::request();
+  $contestParam = $request->query->get('contest');
+
+  if ($contestParam !== NULL && $contestParam !== '') {
+    $contest = $manager->loadContest((int) $contestParam);
+    if ($contest === NULL) {
+      return AccessResult::forbidden('Конкурс не найден.')
+        ->cachePerPermissions()
+        ->setCacheMaxAge(0);
+    }
+    $accepting = $manager->entryAccepting($contest);
+    if (!$accepting['open']) {
+      return AccessResult::forbidden($accepting['message'])
+        ->addCacheableDependency($contest)
+        ->cachePerPermissions()
+        ->setCacheMaxAge(0);
+    }
+    return AccessResult::neutral()
+      ->addCacheableDependency($contest)
+      ->cachePerPermissions()
+      ->setCacheMaxAge(0);
+  }
+
+  if ($manager->activeContests() === []) {
+    return AccessResult::forbidden('Сейчас нет конкурсов с открытым приёмом работ.')
+      ->cachePerPermissions()
+      ->setCacheMaxAge(0);
+  }
+  return AccessResult::neutral()->cachePerPermissions()->setCacheMaxAge(0);
+}
+
+/**
+ * Implements hook_node_access().
+ *
+ * Видимость и правка заявок:
+ * - published (и node.status=1) - всем, кому доступен контент;
+ * - draft/moderation/rejected/disqualified - автору, модераторам и жюри
+ *   этого конкурса, остальным 403;
+ * - автор правит/удаляет, пока заявка не опубликована и не дисквалифицирована;
+ * - модератор правит/удаляет любую;
+ * - создание - только когда конкурс в priem и до дедлайна.
+ */
+function astro_contest_node_access(NodeInterface $node, $op, AccountInterface $account): AccessResultInterface {
+  if ($node->bundle() !== ContestManager::BUNDLE_ENTRY) {
+    return AccessResult::neutral();
+  }
+  $manager = _astro_contest_manager();
+
+  if ($op === 'create') {
+    $request = \Drupal::request();
+    $contestParam = $request->query->get('contest');
+    if ($contestParam !== NULL && $contestParam !== '') {
+      $contest = $manager->loadContest((int) $contestParam);
+      if ($contest === NULL) {
+        return AccessResult::forbidden('Конкурс не найден.')->cachePerPermissions();
+      }
+      $accepting = $manager->entryAccepting($contest);
+      if (!$accepting['open']) {
+        return AccessResult::forbidden($accepting['message'])
+          ->addCacheableDependency($contest)
+          ->cachePerPermissions();
+      }
+      return AccessResult::neutral()
+        ->addCacheableDependency($contest)
+        ->cachePerPermissions();
+    }
+    if ($manager->activeContests() === []) {
+      return AccessResult::forbidden('Сейчас нет конкурсов с открытым приёмом работ.')
+        ->cachePerPermissions();
+    }
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  $status = $manager->entryStatus($node);
+  $contest = $manager->entryContest($node);
+  $base = AccessResult::neutral()->addCacheableDependency($node);
+  if ($contest !== NULL) {
+    $base = $base->addCacheableDependency($contest);
+  }
+
+  if ($op === 'view') {
+    if ($status === 'published' && $node->isPublished()) {
+      return $base;
+    }
+    $isJury = $contest !== NULL && $manager->isJuryMember($contest, $account);
+    if ($manager->isModerator($account) || $manager->isEntryOwner($node, $account) || $isJury) {
+      return AccessResult::allowed()
+        ->addCacheableDependency($node)
+        ->addCacheableDependency($contest)
+        ->cachePerPermissions()
+        ->cachePerUser();
+    }
+    return AccessResult::forbidden('Работа доступна только автору, модераторам и жюри конкурса.')
+      ->addCacheableDependency($node)
+      ->addCacheableDependency($contest)
+      ->cachePerPermissions()
+      ->cachePerUser();
+  }
+
+  if ($op === 'update' || $op === 'delete') {
+    if ($manager->isModerator($account)) {
+      return AccessResult::allowed()
+        ->addCacheableDependency($node)
+        ->addCacheableDependency($contest)
+        ->cachePerPermissions()
+        ->cachePerUser();
+    }
+    if ($manager->isEntryOwner($node, $account)) {
+      if ($manager->canEditEntry($node, $account)) {
+        return AccessResult::allowed()
+          ->addCacheableDependency($node)
+          ->addCacheableDependency($contest)
+          ->cachePerPermissions()
+          ->cachePerUser();
+      }
+      return AccessResult::forbidden('Работа опубликована или дисквалифицирована: редактирование и удаление недоступны.')
+        ->addCacheableDependency($node)
+        ->addCacheableDependency($contest)
+        ->cachePerPermissions()
+        ->cachePerUser();
+    }
+    return $base->cachePerPermissions()->cachePerUser();
+  }
+
+  return $base;
+}
+
+/**
+ * Implements hook_entity_presave().
+ *
+ * Страховка для заявок, созданных в обход формы: node.status = 1, статус
+ * moderation, автор из владельца узла.
+ */
+function astro_contest_entity_presave(EntityInterface $entity): void {
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== ContestManager::BUNDLE_ENTRY) {
+    return;
+  }
+  if (!$entity->isNew()) {
+    return;
+  }
+  if (!$entity->isPublished()) {
+    $entity->setPublished(TRUE);
+  }
+  if ($entity->hasField('field_entry_status') && trim((string) ($entity->get('field_entry_status')->value ?? '')) === '') {
+    $entity->set('field_entry_status', 'moderation');
+  }
+  if ($entity->hasField('field_user_author') && $entity->get('field_user_author')->isEmpty()) {
+    $entity->set('field_user_author', ['target_id' => (int) $entity->getOwnerId()]);
+  }
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function astro_contest_entity_insert(EntityInterface $entity): void {
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== ContestManager::BUNDLE_ENTRY) {
+    return;
+  }
+  $manager = _astro_contest_manager();
+  if ($manager->entryStatus($entity) !== 'moderation') {
+    return;
+  }
+  $authorId = $manager->entryAuthorId($entity);
+  $contest = $manager->entryContest($entity);
+  $contestTitle = $contest ? (string) $contest->label() : 'конкурс';
+  $manager->notify(
+    $authorId,
+    'Заявка отправлена на модерацию',
+    'Работа «' . (string) $entity->label() . '» на конкурсе «' . $contestTitle . '» принята. Статус и причина отказа будут видны в «Моих заявках».',
+    '/contests/my'
+  );
+}
+
+/**
+ * Implements hook_entity_delete().
+ *
+ * Чистит голоса и оценки при удалении работы или конкурса.
+ */
+function astro_contest_entity_delete(EntityInterface $entity): void {
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+  $bundle = $entity->bundle();
+  if (!in_array($bundle, [ContestManager::BUNDLE_ENTRY, ContestManager::BUNDLE_CONTEST], TRUE)) {
+    return;
+  }
+  try {
+    $etm = \Drupal::entityTypeManager();
+    if ($etm->hasDefinition('contest_vote')) {
+      $voteStorage = $etm->getStorage('contest_vote');
+      $field = $bundle === ContestManager::BUNDLE_ENTRY ? 'entry' : 'contest';
+      $ids = $voteStorage->getQuery()->accessCheck(FALSE)->condition($field, (int) $entity->id())->execute();
+      if ($ids !== []) {
+        $voteStorage->delete($voteStorage->loadMultiple($ids));
+      }
+    }
+    if ($etm->hasDefinition('jury_evaluation')) {
+      $evalStorage = $etm->getStorage('jury_evaluation');
+      $field = $bundle === ContestManager::BUNDLE_ENTRY ? 'entry' : 'contest';
+      $ids = $evalStorage->getQuery()->accessCheck(FALSE)->condition($field, (int) $entity->id())->execute();
+      if ($ids !== []) {
+        $evalStorage->delete($evalStorage->loadMultiple($ids));
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('astro_contest')->warning('Не удалось очистить голоса/оценки для @bundle @id: @message', [
+      '@bundle' => $bundle,
+      '@id' => $entity->id(),
+      '@message' => $e->getMessage(),
+    ]);
+  }
+}
+
+/**
+ * Строит форму с уникальным form_id (для нескольких форм на странице).
+ */
+function _astro_contest_build_form(string $class, string $formId, mixed ...$args): array {
+  try {
+    $formObject = $class::create(\Drupal::getContainer());
+    if (method_exists($formObject, 'setFormId')) {
+      $formObject->setFormId($formId);
+    }
+    return \Drupal::formBuilder()->getForm($formObject, ...$args);
+  }
+  catch (\Drupal\Core\Form\EnforcedResponseException $e) {
+    // Формы, встроенные в страницы через preprocess, при успешной отправке
+    // обязаны отдать RedirectResponse наверх, иначе редирект проглотится.
+    throw $e;
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('astro_contest')->error('Не удалось построить форму @form: @message', [
+      '@form' => $formId,
+      '@message' => $e->getMessage(),
+    ]);
+    return [];
+  }
+}
+
+/**
+ * URL необязательного маршрута: пустая строка, если маршрута нет или нет доступа.
+ */
+function _astro_contest_optional_url(string $routeName, array $parameters = [], array $options = [], ?AccountInterface $account = NULL): string {
+  $account ??= \Drupal::currentUser();
+  try {
+    $url = Url::fromRoute($routeName, $parameters, $options);
+    if (!$url->access($account)) {
+      return '';
+    }
+    return $url->toString();
+  }
+  catch (\Throwable $e) {
+    return '';
+  }
+}
+
+/**
+ * URL маршрута с запасным вариантом.
+ */
+function _astro_contest_route_url(string $routeName, array $parameters = [], string $fallback = '/'): string {
+  try {
+    return Url::fromRoute($routeName, $parameters)->toString();
+  }
+  catch (\Throwable $e) {
+    return base_path() . ltrim($fallback, '/');
+  }
+}
+
+/**
+ * Сервис конкурсов.
+ */
+function _astro_contest_manager(): ContestManager {
+  return \Drupal::service('astro_contest.manager');
+}
+
+/**
+ * Сервис голосования.
+ */
+function _astro_contest_vote_manager(): ContestVoteManager {
+  return \Drupal::service('astro_contest.vote_manager');
+}
+
+/**
+ * Сервис оценок жюри.
+ */
+function _astro_contest_jury_manager(): ContestJuryManager {
+  return \Drupal::service('astro_contest.jury_manager');
+}
+
+/**
+ * Сервис итогов.
+ */
+function _astro_contest_results(): ContestResults {
+  return \Drupal::service('astro_contest.results');
+}

@@ -1,0 +1,19 @@
+uuid: e0bcf90f-5ab5-401e-a81b-8a9ffcd1f7b3
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - text
+id: node.field_forum_body
+field_name: field_forum_body
+entity_type: node
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * Хуки модуля Astro Notify: счётчик непрочитанных для шаблонов.
+ */
+
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_preprocess_page().
+ *
+ * Передаёт в шаблон страницы число непрочитанных уведомлений текущего
+ * пользователя. Для анонимов всегда 0.
+ */
+function astro_notify_preprocess_page(array &$variables): void {
+  $variables['unread_notifications_count'] = _astro_notify_get_unread_count((int) \Drupal::currentUser()->id());
+}
+
+/**
+ * Implements hook_preprocess_user().
+ *
+ * Передаёт число непрочитанных уведомлений в шаблоны профиля. Считаем только
+ * для собственного профиля: чужое число непрочитанных показывать не нужно.
+ */
+function astro_notify_preprocess_user(array &$variables): void {
+  $count = 0;
+  $user = $variables['user'] ?? ($variables['elements']['#user'] ?? NULL);
+  if ($user instanceof UserInterface) {
+    $current = \Drupal::currentUser();
+    if ($current->isAuthenticated() && (int) $current->id() === (int) $user->id()) {
+      $count = _astro_notify_get_unread_count((int) $user->id());
+    }
+  }
+  $variables['unread_notifications_count'] = $count;
+}
+
+/**
+ * Возвращает число непрочитанных уведомлений пользователя.
+ *
+ * Вспомогательная функция для хуков и шаблонов; сама логика — в сервисе.
+ */
+function _astro_notify_get_unread_count(int $uid): int {
+  if ($uid <= 0) {
+    return 0;
+  }
+
+  /** @var \Drupal\astro_notify\NotificationManagerInterface $manager */
+  $manager = \Drupal::service('astro_notify.manager');
+
+  return $manager->getUnreadCount($uid);
+}

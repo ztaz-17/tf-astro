@@ -1,0 +1,8 @@
+uuid: 20c03fe1-3d08-449a-b066-6dc69e4affe0
+langcode: ru
+status: true
+dependencies: {  }
+id: node__contest
+label: Конкурс
+tags:
+  description: '[node:field_rules:value]'

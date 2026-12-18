@@ -1,0 +1,21 @@
+uuid: 061269c1-6ece-4084-97d5-4792ad4d420f
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_poll_end
+    - node.type.poll
+  module:
+    - datetime
+id: node.poll.field_poll_end
+field_name: field_poll_end
+entity_type: node
+bundle: poll
+label: Окончание
+description: 'Необязательно. После этого времени форма скрыта, показываются результаты и статус «Голосование завершено». Время указывайте по Москве.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

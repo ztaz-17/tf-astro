@@ -1,0 +1,17 @@
+services:
+  logger.channel.astro_poll:
+    parent: logger.channel_base
+    arguments: ['astro_poll']
+
+  astro_poll.manager:
+    class: Drupal\astro_poll\PollManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@file_url_generator'
+      - '@datetime.time'
+      - '@request_stack'
+      - '@current_user'
+      - '@database'
+      - '@logger.channel.astro_poll'

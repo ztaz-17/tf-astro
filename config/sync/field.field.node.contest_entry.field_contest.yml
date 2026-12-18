@@ -1,0 +1,24 @@
+uuid: edd69896-4a33-401d-adb3-298bf2aebd35
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_contest
+    - node.type.contest
+    - node.type.contest_entry
+id: node.contest_entry.field_contest
+field_name: field_contest
+entity_type: node
+bundle: contest_entry
+label: Конкурс
+description: 'Скрыто в форме, заполняется из ?contest={nid}; при редактировании не меняется.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      contest: contest
+field_type: entity_reference

@@ -1,0 +1,127 @@
+{#
+/**
+ * @file
+ * Шаблон поля комментариев: заголовок, сортировка, подписка, дерево, форма.
+ *
+ * Дополнительные переменные (модуль astro_community):
+ * - community: дерево комментариев, сортировка, «Показать ещё», подписка,
+ *   пустое состояние, приглашение для гостя и настройки.
+ * Если модуль отключён, используется базовый вывод ядра (comments/comment_form).
+ *
+ * @see \Drupal\comment\CommentThemeHooks::preprocessField()
+ */
+#}
+{% if community is defined %}
+  {% if community.show %}
+    {%
+      set ast_classes = [
+        'field',
+        'field--name-' ~ field_name|clean_class,
+        'field--type-' ~ field_type|clean_class,
+        'field--label-' ~ label_display,
+        'comment-wrapper',
+        'ast-comments',
+      ]
+    %}
+    <section{{ attributes.addClass(ast_classes).setAttribute('id', 'comments').setAttribute('aria-labelledby', 'comments-title') }} data-astro-comments>
+      <header class="ast-comments__head">
+        <div class="ast-comments__heading">
+          <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Обсуждение'|t }}</p>
+          <h2 class="ast-comments__title" id="comments-title">
+            {{ community.title }}
+            {% if community.count > 0 %}
+              <span class="ast-comments__count">{{ community.count }}</span>
+            {% endif %}
+          </h2>
+        </div>
+        <div class="ast-comments__controls">
+          {% if community.has_comments %}
+            <div class="ast-sort" role="group" aria-label="{{ community.sort_aria }}">
+              {% for link in community.sort_links %}
+                <a class="ast-chip{% if link.active %} is-active{% endif %}" href="{{ link.url }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.label }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if community.subscribe is not empty %}
+            {{ community.subscribe }}
+          {% endif %}
+          {% if community.settings_url %}
+            <a class="ast-comments__settings" href="{{ community.settings_url }}">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 4.2A3.8 3.8 0 1 0 8 11.8 3.8 3.8 0 0 0 8 4.2Zm0 5.6a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6Zm5.2-1.4.2-.4-1.2-1.2.2-.7-.9-.9-.7.2-1.2-1.2-.4.2H7.3l-.4-.2-1.2 1.2-.7-.2-.9.9.2.7-1.2 1.2.2.4v1.6l-.2.4 1.2 1.2-.2.7.9.9.7-.2 1.2 1.2.4-.2h1.6l.4.2 1.2-1.2.7.2.9-.9-.2-.7 1.2-1.2-.2-.4V9Z" fill="currentColor" opacity=".35"/><path d="M8 5.2A3 3 0 1 0 8 11.2 3 3 0 0 0 8 5.2Zm0 4.6a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Z" fill="currentColor"/></svg>
+              <span>{{ community.settings_label }}</span>
+            </a>
+          {% endif %}
+        </div>
+      </header>
+
+      {% if community.has_comments %}
+        {{ community.tree }}
+        {% if community.more is not empty %}
+          <div class="ast-comments__more-wrap">
+            <a class="ast-btn ast-btn--secondary ast-comments__more" href="{{ community.more.url }}" data-astro-more>{{ community.more.label }}</a>
+          </div>
+        {% endif %}
+      {% elseif community.can_post %}
+        <div class="ast-comments__empty">
+          <div class="ast-empty ast-empty--compact">
+            <p class="ast-empty__title">{{ community.empty_title }}</p>
+            <p class="ast-empty__text">{{ community.empty_text }}</p>
+            <div class="ast-empty__actions">
+              <a class="ast-btn ast-btn--primary ast-btn--sm" href="#comment-form">{{ community.empty_cta }}</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if community.guest %}
+        <div class="ast-comments__guest">
+          <p class="ast-comments__guest-text">{{ community.guest_text }}</p>
+          <div class="ast-comments__guest-actions">
+            {% if community.login_url %}
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ community.login_url }}">{{ community.login_label }}</a>
+            {% endif %}
+            {% if community.register_url %}
+              <a class="ast-btn ast-btn--ghost ast-btn--sm" href="{{ community.register_url }}">{{ community.register_label }}</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if comment_form %}
+        <h2 class="title comment-form__title ast-comment-form__title">{{ community.comment_form_title }}</h2>
+        {{ comment_form }}
+      {% endif %}
+    </section>
+  {% endif %}
+{% else %}
+  {# Запасной вывод без модуля сообщества: как в ядре. #}
+  {%
+    set classes = [
+      'field',
+      'field--name-' ~ field_name|clean_class,
+      'field--type-' ~ field_type|clean_class,
+      'field--label-' ~ label_display,
+      'comment-wrapper',
+    ]
+  %}
+  {%
+    set title_classes = [
+      'title',
+      label_display == 'visually_hidden' ? 'visually-hidden',
+    ]
+  %}
+  <section{{ attributes.addClass(classes) }}>
+    {% if comments and not label_hidden %}
+      {{ title_prefix }}
+      <h2{{ title_attributes.addClass(title_classes) }}>{{ label }}</h2>
+      {{ title_suffix }}
+    {% endif %}
+
+    {{ comments }}
+
+    {% if comment_form %}
+      <h2 class="title comment-form__title">{{ 'Add new comment'|t }}</h2>
+      {{ comment_form }}
+    {% endif %}
+  </section>
+{% endif %}

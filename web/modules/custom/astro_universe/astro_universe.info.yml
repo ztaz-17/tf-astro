@@ -1,0 +1,11 @@
+name: 'Astro Universe'
+type: module
+description: 'Вселенная: интерактивная карта точек, фильтры по типу и списочный вид.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:field
+  - drupal:file
+  - drupal:image
+  - drupal:node
+  - drupal:taxonomy

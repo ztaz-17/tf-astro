@@ -1,0 +1,14 @@
+services:
+  logger.channel.astro_points:
+    parent: logger.channel_base
+    arguments: ['astro_points']
+
+  astro_points.manager:
+    class: Drupal\astro_points\PointsManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@database'
+      - '@logger.channel.astro_points'

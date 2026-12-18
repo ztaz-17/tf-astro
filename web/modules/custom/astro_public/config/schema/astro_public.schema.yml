@@ -1,0 +1,369 @@
+astro_public.settings:
+  type: config_object
+  label: Настройки публичных страниц
+  mapping:
+    shop_base_url:
+      type: string
+      label: Базовый URL магазина
+    utm_source:
+      type: string
+      label: UTM source
+    utm_medium:
+      type: string
+      label: UTM medium
+    utm_campaign:
+      type: string
+      label: UTM campaign
+    utm_content:
+      type: string
+      label: UTM content для общих ссылок
+    offer_url:
+      type: string
+      label: Ссылка на оферту
+    privacy_url:
+      type: string
+      label: Ссылка на политику конфиденциальности
+    package:
+      type: mapping
+      label: Комплект
+      mapping:
+        enabled:
+          type: boolean
+          label: Показывать комплект
+        title:
+          type: label
+          label: Название комплекта
+        description:
+          type: text
+          label: Описание комплекта
+        price:
+          type: float
+          label: Цена комплекта
+        sku:
+          type: string
+          label: Артикул комплекта
+        status:
+          type: string
+          label: Статус комплекта
+        url:
+          type: string
+          label: Ссылка на комплект в магазине
+    read_intro:
+      type: text
+      label: Вступление раздела «Читать»
+    read_quotes:
+      type: sequence
+      label: Цитаты
+      sequence:
+        type: mapping
+        label: Цитата
+        mapping:
+          text:
+            type: text
+            label: Текст цитаты
+          source:
+            type: label
+            label: Источник
+    read_cta_label:
+      type: label
+      label: Подпись кнопки перехода в магазин
+    read_page:
+      type: mapping
+      label: Тексты страницы «Читать»
+      mapping:
+        eyebrow:
+          type: label
+          label: Надзаголовок
+        title:
+          type: label
+          label: Заголовок h1
+        head_note:
+          type: text
+          label: Примечание справа от заголовка
+        books_eyebrow:
+          type: label
+          label: Надзаголовок секции книг
+        books_title:
+          type: label
+          label: Заголовок секции книг
+        books_intro:
+          type: text
+          label: Вступление к книгам
+        quotes_eyebrow:
+          type: label
+          label: Надзаголовок цитат
+        quotes_title:
+          type: label
+          label: Заголовок цитат
+        quotes_note:
+          type: text
+          label: Примечание к цитатам
+        quote_share_title:
+          type: label
+          label: Заголовок для шаринга цитаты
+        excerpt_eyebrow:
+          type: label
+          label: Подпись блока отрывка
+        excerpts_pending_title:
+          type: label
+          label: Заголовок плашки «отрывок готовится»
+        excerpts_pending_note:
+          type: text
+          label: Текст плашки «отрывок готовится»
+        cta_eyebrow:
+          type: label
+          label: Надзаголовок CTA
+        cta_title:
+          type: label
+          label: Заголовок CTA
+        cta_note:
+          type: text
+          label: Текст CTA
+        cta_all_label:
+          type: label
+          label: Подпись кнопки «Все издания»
+        card_labels:
+          type: mapping
+          label: Подписи карточек
+          mapping:
+            annotation:
+              type: label
+              label: Подпись «Аннотация»
+            buy:
+              type: label
+              label: Подпись кнопки покупки
+            details:
+              type: label
+              label: Подпись кнопки «Подробнее о книге»
+            share:
+              type: label
+              label: Подпись шаринга
+            read:
+              type: label
+              label: Подпись ссылки на страницу «Читать» на странице книги
+    read_empty:
+      type: mapping
+      label: Пустые состояния страницы «Читать»
+      mapping:
+        quotes:
+          type: mapping
+          label: Пустое состояние цитат
+          mapping:
+            title:
+              type: label
+              label: Заголовок
+            text:
+              type: text
+              label: Текст
+            action_label:
+              type: label
+              label: Подпись кнопки
+            action_url:
+              type: string
+              label: URL кнопки
+        books:
+          type: mapping
+          label: Пустое состояние книг
+          mapping:
+            title:
+              type: label
+              label: Заголовок
+            text:
+              type: text
+              label: Текст
+            action_label:
+              type: label
+              label: Подпись кнопки
+            action_url:
+              type: string
+              label: URL кнопки
+    shop_page:
+      type: mapping
+      label: Тексты страницы «Магазин»
+      mapping:
+        eyebrow:
+          type: label
+          label: Надзаголовок
+        title:
+          type: label
+          label: Заголовок h1
+        intro:
+          type: text
+          label: Вступление
+        note:
+          type: text
+          label: Примечание справа от заголовка
+        package_eyebrow:
+          type: label
+          label: Надзаголовок комплекта
+        package_button_label:
+          type: label
+          label: Подпись кнопки предзаказа
+        package_fallback_button_label:
+          type: label
+          label: Подпись запасной кнопки
+        package_note:
+          type: text
+          label: Примечание комплекта
+        books_eyebrow:
+          type: label
+          label: Надзаголовок изданий
+        books_title:
+          type: label
+          label: Заголовок изданий
+        books_intro:
+          type: text
+          label: Вступление к изданиям
+        how_eyebrow:
+          type: label
+          label: Надзаголовок «Как заказать»
+        how_title:
+          type: label
+          label: Заголовок «Как заказать»
+        how_note:
+          type: text
+          label: Примечание «Как заказать»
+        steps:
+          type: sequence
+          label: Шаги «Как заказать»
+          sequence:
+            type: mapping
+            label: Шаг
+            mapping:
+              title:
+                type: label
+                label: Название шага
+              text:
+                type: text
+                label: Текст шага
+        faq_eyebrow:
+          type: label
+          label: Надзаголовок вопросов
+        faq_title:
+          type: label
+          label: Заголовок вопросов
+        faq_note:
+          type: text
+          label: Примечание к вопросам
+        faq:
+          type: sequence
+          label: Вопросы и ответы
+          sequence:
+            type: mapping
+            label: Вопрос
+            mapping:
+              question:
+                type: label
+                label: Вопрос
+              answer:
+                type: text
+                label: Ответ
+        legal_title:
+          type: label
+          label: Заголовок документов
+        legal_note:
+          type: text
+          label: Примечание к документам
+        legal_offer_label:
+          type: label
+          label: Подпись оферты
+        legal_privacy_label:
+          type: label
+          label: Подпись политики
+        legal_help_label:
+          type: label
+          label: Подпись помощи
+        labels:
+          type: mapping
+          label: Подписи витрины
+          mapping:
+            buy:
+              type: label
+            preorder:
+              type: label
+            details:
+              type: label
+            open_shop:
+              type: label
+            price_pending:
+              type: label
+            link_pending:
+              type: label
+            status_pending:
+              type: label
+            price_label:
+              type: label
+            status_label:
+              type: label
+            sku_label:
+              type: label
+            package_title_fallback:
+              type: label
+    shop_empty:
+      type: mapping
+      label: Пустые состояния страницы «Магазин»
+      mapping:
+        no_price:
+          type: mapping
+          label: Нет цены
+          mapping:
+            title:
+              type: label
+              label: Заголовок
+            text:
+              type: text
+              label: Текст
+            action_label:
+              type: label
+              label: Подпись кнопки
+            action_url:
+              type: string
+              label: URL кнопки
+        no_link:
+          type: mapping
+          label: Нет ссылки
+          mapping:
+            title:
+              type: label
+              label: Заголовок
+            text:
+              type: text
+              label: Текст
+            action_label:
+              type: label
+              label: Подпись кнопки
+            action_url:
+              type: string
+              label: URL кнопки
+        no_package:
+          type: mapping
+          label: Нет комплекта
+          mapping:
+            title:
+              type: label
+              label: Заголовок
+            text:
+              type: text
+              label: Текст
+            action_label:
+              type: label
+              label: Подпись кнопки
+            action_url:
+              type: string
+              label: URL кнопки
+        no_books:
+          type: mapping
+          label: Нет книг
+          mapping:
+            title:
+              type: label
+              label: Заголовок
+            text:
+              type: text
+              label: Текст
+            action_label:
+              type: label
+              label: Подпись кнопки
+            action_url:
+              type: string
+              label: URL кнопки

@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Астровитянка - шапка, мобильное меню, крошки и страницы ошибок (astro/nav)
+   ==========================================================================
+   Секции Header, Breadcrumbs, Errors перенесены из эталона
+   astro-site-local/stage4-mockups/stage4.css. Правила только на токенах
+   --ast-*; mobile-first 360 -> 480 -> 768 -> 1200.
+
+   Раскладка шапки:
+   - 360-479: бренд, «Купить», бургер. Поиск, колокольчик, вход - в меню.
+   - 480-767: + «Войти»/«Профиль».
+   - 768-1199: + поиск и колокольчик, бургер остаётся.
+   - 1200+: основное меню, бургер скрыт.
+   Фон: .ast-header--light на внутренних страницах, .ast-header--dark на
+   главной и ошибках. Шапка sticky на всех страницах.
+   ========================================================================== */
+
+/* ---- Шапка: sticky и плотность на мобильном ----------------------------- */
+.ast-header.ast-header--sticky {
+  position: sticky;
+  top: 0;
+}
+
+/* Плотнее на мобильном, чтобы бренд + «Купить» + бургер влезли в 360. */
+.ast-header__inner {
+  gap: clamp(10px, 2vw, 20px);
+}
+
+.ast-header__actions {
+  gap: var(--ast-space-2);
+}
+
+/* «Купить» - главное действие шапки, видно всегда, в том числе на 360.
+   Селектор сильнее, чем .ast-header__actions .ast-btn из base.css. */
+.ast-header__actions .ast-btn.ast-header__buy {
+  display: inline-flex;
+}
+
+/* Меню в шапке и запасная навигация: только с 1200px. До 1200 пустой блок
+   меню (без .ast-nav) не должен занимать место в строке шапки. */
+.ast-header .ast-header__menu,
+.ast-header .ast-header__fallback {
+  display: none;
+}
+
+/* Меню и бургер: десктопное меню с 1200px (перебиваем base.css, где 1024). */
+@media (min-width: 1024px) {
+  .ast-header .ast-burger {
+    display: inline-flex;
+  }
+
+  .ast-header .ast-nav {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ast-header .ast-header__menu {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .ast-header .ast-header__fallback {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .ast-header .ast-nav {
+    display: flex;
+    gap: clamp(12px, 1.4vw, 20px);
+  }
+
+  .ast-header .ast-burger {
+    display: none;
+  }
+
+  .ast-header .ast-mobile-menu {
+    display: none;
+  }
+}
+
+/* Бургер: три полосы складываются в крестик. */
+.ast-burger span {
+  transition:
+    transform var(--ast-dur) var(--ast-ease),
+    opacity var(--ast-dur) ease;
+}
+
+.ast-burger[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(5.5px) rotate(45deg);
+}
+
+.ast-burger[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.ast-burger[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-5.5px) rotate(-45deg);
+}
+
+/* Колокольчик: счётчик непрочитанных - золотой бейдж поверх кнопки. */
+.ast-header__bell {
+  position: relative;
+}
+
+.ast-header__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--ast-header-bg);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-gold);
+  color: var(--ast-space);
+  font-family: var(--ast-font-display);
+  font-size: 10px;
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+/* Мобильное меню: панель под шапкой. На тёмной шапке тёмная (токены
+   наследуются от .ast-header--dark), на светлой - белая. */
+.ast-mobile-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: calc(var(--ast-z-header) - 1);
+  max-height: calc(100vh - var(--ast-header-h));
+  max-height: calc(100svh - var(--ast-header-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ast-space-4) var(--ast-gutter) var(--ast-space-6);
+  border-bottom: 1px solid var(--ast-border);
+  background-color: var(--ast-bg);
+  color: var(--ast-fg);
+  box-shadow: var(--ast-shadow-deep);
+}
+
+.ast-mobile-menu__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  width: 100%;
+  max-width: var(--ast-container);
+  margin-inline: auto;
+}
+
+.ast-mobile-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-mobile-menu__item {
+  border-bottom: 1px solid var(--ast-border);
+}
+
+.ast-mobile-menu__item:first-child {
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-mobile-menu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3);
+  min-height: 52px;
+  padding: var(--ast-space-3) var(--ast-space-1);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color var(--ast-dur) ease;
+}
+
+.ast-mobile-menu__link svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ast-fg-muted);
+  transition: transform var(--ast-dur) var(--ast-ease);
+}
+
+.ast-mobile-menu__link:hover {
+  color: var(--ast-link);
+  text-decoration: none;
+}
+
+.ast-mobile-menu__link:hover svg {
+  transform: translateX(2px);
+}
+
+.ast-mobile-menu__link.is-active,
+.ast-mobile-menu__link[aria-current='page'] {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-mobile-menu__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ast-mobile-menu__action {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-3);
+  min-height: var(--ast-tap-min);
+  padding: var(--ast-space-2);
+  border-radius: var(--ast-radius-xs);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color var(--ast-dur) ease;
+}
+
+.ast-mobile-menu__action svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ast-fg-muted);
+}
+
+.ast-mobile-menu__action:hover {
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-mobile-menu__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-inline-start: auto;
+  padding: 0 6px;
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-gold);
+  color: var(--ast-space);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1;
+}
+
+.ast-mobile-menu__buy {
+  width: 100%;
+  margin-top: var(--ast-space-1);
+}
+
+/* Якорь #main-content не должен уезжать под sticky-шапку. */
+#main-content {
+  scroll-margin-top: calc(var(--ast-header-h) + var(--ast-space-4));
+}
+
+/* ==========================================================================
+   BREADCRUMBS
+   Разметка и стили уже в base.css (.ast-breadcrumbs). Здесь только
+   страховка для длинных заголовков и отступы.
+   ========================================================================== */
+
+.ast-page .ast-breadcrumbs {
+  margin-bottom: var(--ast-space-6);
+}
+
+.ast-breadcrumbs__current {
+  overflow-wrap: anywhere;
+}
+
+.ast-breadcrumbs__link {
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   ERRORS
+   403 / 404 / 500: тёмный полноэкранный блок под тёмной шапкой.
+   ========================================================================== */
+
+.ast-error-page {
+  display: flex;
+  align-items: center;
+}
+
+.ast-error-page > .ast-container {
+  width: 100%;
+}
+
+.ast-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ast-space-4);
+  width: 100%;
+  padding-block: clamp(24px, 5vw, 48px) clamp(40px, 7vw, 80px);
+  text-align: center;
+}
+
+.ast-error__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 460px);
+  aspect-ratio: 16 / 9;
+  margin: 0 0 var(--ast-space-2);
+}
+
+.ast-error__art::before {
+  content: '';
+  position: absolute;
+  inset: 16% 2%;
+  border: 1px solid rgba(219, 233, 255, 0.22);
+  border-radius: 50%;
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+.ast-error__art::after {
+  content: '';
+  position: absolute;
+  top: 6%;
+  right: 4%;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--ast-ink-200) 0%, var(--ast-blue) 40%, var(--ast-space-mid) 78%);
+  box-shadow: var(--ast-glow-blue);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.ast-error__code {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--ast-text-bright);
+  font-family: var(--ast-font-display);
+  font-size: clamp(4.5rem, 17vw, 9.5rem);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 0.85;
+  letter-spacing: var(--ast-ls-display);
+  text-shadow: 0 0 60px rgba(47, 107, 255, 0.45);
+}
+
+.ast-error__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ast-space-3);
+  max-width: 56ch;
+}
+
+.ast-error h1 {
+  color: var(--ast-text-bright);
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+}
+
+.ast-error__text {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-3);
+}
+
+.ast-error__actions .ast-btn {
+  white-space: normal;
+}
+
+.ast-error__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ast-tap-min);
+  color: var(--ast-link-dark);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-medium);
+}
+
+.ast-error__link svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ast-error__link:hover {
+  color: var(--ast-white);
+}
+
+@media (max-width: 479px) {
+  .ast-error__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .ast-error__actions .ast-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   FOOTER: блоки из региона footer (если появятся) над постоянными ссылками
+   ========================================================================== */
+
+.ast-footer__blocks {
+  margin-bottom: var(--ast-space-10);
+}

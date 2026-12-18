@@ -1,0 +1,21 @@
+services:
+  logger.channel.astro_public:
+    parent: logger.channel_base
+    arguments: ['astro_public']
+
+  astro_public.links:
+    class: Drupal\astro_public\LinkBuilder
+    public: true
+    arguments:
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@path_alias.manager'
+
+  astro_public.content:
+    class: Drupal\astro_public\PublicContentBuilder
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@astro_public.links'
+      - '@logger.channel.astro_public'

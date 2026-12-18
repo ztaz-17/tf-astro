@@ -1,0 +1,94 @@
+{#
+/**
+ * @file
+ * «Мои заявки» (/contests/my): работы пользователя на все конкурсы, статусы,
+ * причины отказа/дисквалификации, кнопки правки и подачи заявки.
+ */
+#}
+{% set status_modifiers = {
+  'moderation': 'ast-badge--gold',
+  'published': 'ast-badge--success',
+  'rejected': 'ast-badge--danger',
+  'disqualified': 'ast-badge--danger',
+  'draft': 'ast-badge--neutral'
+} %}
+<div class="ast-my-entries-page">
+  <header class="ast-forum__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Кабинет участника'|t }}</p>
+    <h1>{{ 'Мои заявки'|t }}</h1>
+    <p class="ast-lead">{{ 'Здесь собраны ваши работы на все конкурсы: статус, причина отказа и возможность исправить заявку. Опубликованные работы открываются на странице конкурса.'|t }}</p>
+    <div class="ast-contest-actions">
+      {% for contest in active_contests %}
+        <a class="ast-btn ast-btn--primary" href="{{ contest.apply_url }}">{{ 'Подать заявку'|t }}{% if active_contests|length > 1 %} · {{ contest.title }}{% endif %}</a>
+      {% endfor %}
+      <a class="ast-btn ast-btn--secondary" href="{{ contests_url }}">{{ 'К конкурсам'|t }}</a>
+    </div>
+  </header>
+
+  {% if has_entries %}
+    <ul class="ast-my-entries">
+      {% for entry in entries %}
+        <li>
+          <article class="ast-my-entry ast-my-entry--{{ entry.status }}" id="entry-{{ entry.id }}">
+            <div class="ast-my-entry__head">
+              {% if entry.nomination.name %}<span class="ast-tag">{{ entry.nomination.name }}</span>{% endif %}
+              {% if entry.age %}<span class="ast-tag ast-tag--neutral">{{ entry.age.name }}</span>{% endif %}
+              <span class="ast-badge {{ status_modifiers[entry.status]|default('ast-badge--neutral') }}">{{ entry.status_label }}</span>
+              {% if entry.created_label %}<span class="ast-my-entry__date">{{ entry.created_label }}</span>{% endif %}
+            </div>
+            <h2 class="ast-my-entry__title">
+              {% if entry.is_published %}
+                <a href="{{ entry.view_url }}">{{ entry.title }}</a>
+              {% else %}
+                {{ entry.title }}
+              {% endif %}
+            </h2>
+            <p class="ast-my-entry__meta">
+              {% if entry.contest %}
+                <a href="{{ entry.contest.url }}">{{ entry.contest.title }}</a>
+                <span aria-hidden="true">·</span>
+              {% endif %}
+              {% if entry.status == 'moderation' %}
+                <span>{{ 'На проверке у модератора'|t }}</span>
+              {% elseif entry.status == 'published' %}
+                <span>{{ 'Голосов'|t }}: {{ entry.votes }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ 'Опубликована'|t }}{% if entry.created_label %} {{ entry.created_label }}{% endif %}</span>
+              {% elseif entry.status == 'draft' %}
+                <span>{{ 'Черновик'|t }}</span>
+              {% else %}
+                <span>{{ entry.status_label }}</span>
+              {% endif %}
+            </p>
+            {% if entry.reject_reason and (entry.status == 'rejected' or entry.status == 'disqualified') %}
+              <p class="ast-my-entry__reason"><strong>{{ 'Причина'|t }}:</strong> {{ entry.reject_reason }}</p>
+            {% endif %}
+            <div class="ast-my-entry__actions">
+              {% if entry.can_edit %}
+                <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ entry.edit_url }}">{{ 'Редактировать заявку'|t }}</a>
+              {% endif %}
+              {% if entry.is_published %}
+                <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ entry.view_url }}">{{ 'Открыть работу'|t }}</a>
+              {% elseif entry.status in ['rejected', 'disqualified'] %}
+                <a class="ast-btn ast-btn--ghost ast-btn--sm" href="{{ entry.view_url }}">{{ 'Открыть заявку'|t }}</a>
+              {% endif %}
+              {% if entry.contest %}
+                <a class="ast-btn ast-btn--ghost ast-btn--sm" href="{{ entry.contest.url }}">{{ 'Смотреть конкурс'|t }}</a>
+              {% endif %}
+            </div>
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="ast-empty">
+      <h2 class="ast-empty__title">{{ 'Вы ещё не подавали заявок'|t }}</h2>
+      <p class="ast-empty__text">{{ 'Выберите конкурс с открытым приёмом работ и отправьте работу: она появится здесь после проверки.'|t }}</p>
+      {% if active_contests %}
+        <a class="ast-btn ast-btn--primary" href="{{ active_contests|first.apply_url }}">{{ 'Подать заявку'|t }}</a>
+      {% else %}
+        <a class="ast-btn ast-btn--secondary" href="{{ contests_url }}">{{ 'К конкурсам'|t }}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>

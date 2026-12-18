@@ -1,0 +1,9 @@
+name: 'Astro Notify'
+type: module
+description: 'Центр уведомлений: список, счётчик непрочитанных и отметки о прочтении.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:field
+  - drupal:text
+  - drupal:user

@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Кнопка «Нравится» для комментария.
+ *
+ * Работает как обычная POST-форма без JavaScript; JS перехватывает отправку
+ * и обновляет aria-pressed, счётчик и подпись без перезагрузки.
+ *
+ * Доступные переменные:
+ * - like: контекст лайка (cid, count, liked, action, token, redirect, ...).
+ */
+#}
+{% set like = like|default({}) %}
+{% if like is not empty %}
+  <form class="ast-like-form" method="post" action="{{ like.action }}" data-astro-like data-cid="{{ like.cid }}" data-label-pressed="{{ like.aria_pressed }}" data-label-unpressed="{{ like.aria_unpressed }}" data-message-added="{{ like.message_added }}" data-message-removed="{{ like.message_removed }}" data-message-error="{{ like.message_error }}">
+    <input type="hidden" name="_csrf_token" value="{{ like.token }}">
+    <input type="hidden" name="redirect" value="{{ like.redirect }}">
+    <button type="submit" class="ast-like" aria-pressed="{{ like.liked ? 'true' : 'false' }}" aria-label="{{ like.aria_label }}" data-astro-like-button>
+      <span class="ast-like__icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" focusable="false"><path d="M8 13.6 2.9 8.7a3.2 3.2 0 0 1 4.5-4.5L8 4.7l.6-.5a3.2 3.2 0 0 1 4.5 4.5L8 13.6Z" fill="currentColor"/></svg>
+      </span>
+      <span class="ast-like__label">{{ like.label }}</span>
+      <span class="ast-like__count" data-astro-like-count aria-live="polite">{{ like.count }}</span>
+    </button>
+    <span class="visually-hidden" role="status" data-astro-like-status></span>
+  </form>
+{% endif %}

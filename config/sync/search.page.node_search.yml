@@ -1,0 +1,13 @@
+uuid: 55ed05d5-bf94-43e5-a10d-c882e5bc927a
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+id: node_search
+label: Содержимое
+path: node
+weight: -10
+plugin: node_search
+configuration:
+  rankings: {  }

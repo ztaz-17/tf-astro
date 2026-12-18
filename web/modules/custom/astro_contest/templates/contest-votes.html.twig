@@ -1,0 +1,92 @@
+{#
+/**
+ * @file
+ * Голоса на конкурсах (/admin/community/contest-votes): список голосов,
+ * фильтр по конкурсу, действия «Изменить голос» и «Аннулировать».
+ * Изменение и аннулирование - отдельные страницы с Form API и CSRF.
+ */
+#}
+<div class="ast-admin-page ast-admin-page--votes">
+  <header class="ast-forum__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Модерация конкурсов'|t }}</p>
+    <h1>{{ 'Голоса на конкурсах'|t }}</h1>
+    <p class="ast-lead">{{ 'Голоса читателей по номинациям. Голос можно перенести на другую опубликованную работу той же номинации или аннулировать; каждое действие подтверждается и попадает в журнал модерации.'|t }}</p>
+    <div class="ast-contest-actions">
+      <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ queue_url }}">{{ 'Очередь заявок'|t }}</a>
+      {% if reports_url %}<a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ reports_url }}">{{ 'Жалобы на работы'|t }}</a>{% endif %}
+    </div>
+  </header>
+
+  <form class="ast-admin-filter" method="get" action="{{ filter_action }}">
+    <label class="ast-label" for="contest-filter">{{ 'Конкурс'|t }}</label>
+    <select class="ast-select ast-admin-table__select" id="contest-filter" name="contest">
+      {% for id, label in contest_options %}
+        <option value="{{ id }}"{% if id == contest_id %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="ast-btn ast-btn--secondary ast-btn--sm" type="submit">{{ 'Показать'|t }}</button>
+    {% if contest %}
+      <a class="ast-btn ast-btn--ghost ast-btn--sm" href="{{ contest.url }}">{{ 'На страницу конкурса'|t }}</a>
+    {% endif %}
+  </form>
+
+  {% if has_rows %}
+    <div class="ast-admin-table-wrap">
+      <table class="ast-admin-table">
+        <caption class="visually-hidden">{{ 'Голоса участников конкурса'|t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Кто'|t }}</th>
+            <th scope="col">{{ 'Номинация'|t }}</th>
+            <th scope="col">{{ 'Работа'|t }}</th>
+            <th scope="col">{{ 'Когда'|t }}</th>
+            <th scope="col">{{ 'Действия'|t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                {% if row.voter.url %}<a class="ast-admin-table__link" href="{{ row.voter.url }}">{{ row.voter.name }}</a>{% else %}{{ row.voter.name }}{% endif %}
+                <div class="ast-admin-table__muted">{{ 'пользователь'|t }}</div>
+              </td>
+              <td><span class="ast-tag">{{ row.nomination }}</span></td>
+              <td>
+                {% if row.entry.url %}<a class="ast-admin-table__link" href="{{ row.entry.url }}">{{ row.entry.title }}</a>{% else %}{{ row.entry.title }}{% endif %}
+                <div class="ast-admin-table__muted">
+                  {% if row.contest.url %}<a class="ast-admin-table__link" href="{{ row.contest.url }}">{{ row.contest.title }}</a>{% else %}{{ row.contest.title }}{% endif %}
+                </div>
+              </td>
+              <td>
+                <time>{{ row.created_label }}</time>
+                {% if row.updated_label and row.updated_label != row.created_label %}
+                  <div class="ast-admin-table__muted">{{ 'изменён'|t }} {{ row.updated_label }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="ast-admin-table__actions">
+                  <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ row.change_url }}">{{ 'Изменить голос'|t }}</a>
+                  <a class="ast-btn ast-btn--danger ast-btn--sm" href="{{ row.annul_url }}">{{ 'Аннулировать'|t }}</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="ast-empty">
+      <h2 class="ast-empty__title">{{ 'Голосов пока нет'|t }}</h2>
+      <p class="ast-empty__text">
+        {% if contest_id %}
+          {{ 'На этом конкурсе ещё не голосовали. Голоса появятся здесь, когда читатели выберут работы в номинациях.'|t }}
+        {% else %}
+          {{ 'Голоса появятся здесь после начала голосования на конкурсах.'|t }}
+        {% endif %}
+      </p>
+      {% if contest_id %}
+        <a class="ast-btn ast-btn--secondary" href="{{ filter_action }}">{{ 'Показать все конкурсы'|t }}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>

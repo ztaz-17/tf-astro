@@ -1,0 +1,24 @@
+uuid: c55d8963-352f-4c00-b496-c2ccacbb1c99
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_news
+    - node.type.article
+    - node.type.author
+id: node.author.field_news
+field_name: field_news
+entity_type: node
+bundle: author
+label: Новости
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      article: article
+field_type: entity_reference

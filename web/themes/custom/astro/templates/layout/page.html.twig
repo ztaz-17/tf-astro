@@ -1,0 +1,347 @@
+{#
+/**
+ * @file
+ * Theme override to display a single page.
+ *
+ * Каркас темы «Астровитянка»: шапка (.ast-header), main и футер (.ast-footer).
+ * Внешние секции и контейнеры страницы - здесь; шаблоны контента (node и т.д.)
+ * несут только внутренности без .ast-section / .ast-container.
+ *
+ * Что готовит preprocess_page (src/Hook/AstroHooks.php):
+ * - astro_urls: front, search, shop, login, profile, notifications;
+ * - astro_nav: пункты меню main (или запасной статичный список) для мобильной
+ *   панели и запасной навигации;
+ * - astro_menu_source: 'menu' (дерево main наполнено) или 'fallback';
+ * - astro_footer: ссылки футера (разделы, помощь, юридическая строка);
+ * - astro_breadcrumbs: трейлы «Главная / раздел / текущая страница»;
+ * - astro_error: данные брендированной 403/404/500 (status, eyebrow, title,
+ *   text, actions, link). Для ошибок page.content очищается;
+ * - astro_is_home: маршрут astro_home.front (главная из блоков);
+ * - unread_notifications_count / astro_unread_count / astro_unread_badge;
+ * - astro_notifications_label.
+ *
+ * Регионы:
+ * - page.header: бренд (astro_branding) и дополнительные блоки шапки.
+ * - page.primary_menu: меню в шапке (блок main-menu; в Drupal 11.5 блоки
+ *   приходят lazy-builder плейсхолдером, поэтому выводим регион без разбора
+ *   HTML). Если блок не размещён или меню main пустое - запасная навигация
+ *   из astro_nav. Мобильная панель .ast-mobile-menu внутри header всегда
+ *   строится из astro_nav.
+ * - page.highlighted, page.help, page.breadcrumb: служебные полосы.
+ * - page.content: контент. На astro_home.front печатается напрямую (модуль
+ *   отдаёт полноширинные секции); старый скелет главной не используется.
+ * - page.sidebar_first / page.sidebar_second: сайдбары, только если после
+ *   рендера в них есть содержимое (иначе пустая колонка не появляется).
+ * - page.footer: блоки футера; футер со ссылками выводится всегда.
+ *
+ * На node-маршрутах (когда есть переменная node) блок astro_page_title из
+ * content-региона не выводится: h1 рисует node-шаблон в своём hero.
+ *
+ * Available variables:
+ * - base_path: The base URL path of the Drupal installation.
+ * - is_front: A flag indicating if the current page is the front page.
+ * - logged_in: A flag indicating if the user is registered and signed in.
+ * - is_admin: A flag indicating if the user has permission to access
+ *   administration pages.
+ * - front_page: The URL of the front page.
+ * - node: Fully loaded node, if there is an automatically-loaded node
+ *   associated with the page.
+ * - page.header, page.primary_menu, page.highlighted, page.help,
+ *   page.breadcrumb, page.content, page.sidebar_first, page.sidebar_second,
+ *   page.footer: Regions.
+ *
+ * @see \Drupal\Core\Theme\ThemePreprocess::preprocessPage()
+ * @see html.html.twig
+ */
+#}
+{% set astro_is_home = astro_is_home|default(false) %}
+{% set astro_error = astro_error|default(null) %}
+{% set is_error = astro_error|default(false) %}
+{% set is_front_page = ((is_front|default(false)) or astro_is_home) and not is_error %}
+{% set is_node_page = node is defined and node and not is_error %}
+{% set astro_breadcrumbs = astro_breadcrumbs|default([]) %}
+{% set astro_nav = astro_nav|default([]) %}
+{% set astro_urls = astro_urls|default({}) %}
+{% set astro_footer = astro_footer|default({'sections': [], 'help': [], 'legal': []}) %}
+{% set unread_count = astro_unread_count|default(unread_notifications_count|default(0)) %}
+{% set astro_notifications_label = astro_notifications_label|default('Уведомления') %}
+{% set content_region = page.content %}
+{% if is_node_page %}
+  {# node-шаблоны рисуют h1 сами; системный page_title на них не дублируем.
+     Исключение - служебные формы узла (правка, удаление, список и
+     revert/delete ревизий, переводы): там node-шаблон не выводится, и
+     заголовок страницы должен дать page_title. Сравниваем по суффиксу
+     пути, чтобы не зависеть от языкового префикса. #}
+  {% set current_path = path('<current>') %}
+  {% set node_base = '/node/' ~ node.id %}
+  {% set is_node_form = current_path ends with (node_base ~ '/edit')
+    or current_path ends with (node_base ~ '/delete')
+    or current_path ends with (node_base ~ '/revisions')
+    or current_path ends with (node_base ~ '/translations')
+    or (node_base ~ '/translations/') in current_path
+    or ((node_base ~ '/revisions/') in current_path and (current_path ends with '/revert' or current_path ends with '/delete')) %}
+  {% if not is_node_form %}
+    {% set content_region = content_region|without('astro_page_title') %}
+  {% endif %}
+{% endif %}
+
+{{ attach_library('astro/nav') }}
+{% if is_front_page %}
+  {# На главной остаются стили .ast-front-* из frontpage.css: ими пользуются
+     и модуль astro_home, и старые блоки. #}
+  {{ attach_library('astro/frontpage') }}
+{% endif %}
+
+<div class="ast-page{{ is_error ? ' ast-page--error' : (is_front_page ? ' ast-page--front' : ' ast-page--inner') }}" data-ast-page="{{ is_error ? 'error' : (is_front_page ? 'front' : (is_node_page ? 'node' : 'page')) }}">
+
+  {% block header %}
+    <header class="ast-header ast-header--sticky{{ (is_front_page or is_error) ? ' ast-header--dark' : ' ast-header--light' }}">
+      <div class="ast-container ast-header__inner">
+        {# Бренд: блок astro_branding из header-региона, иначе статичный. #}
+        {% set branding = page.header.astro_branding|default(null) %}
+        {% if branding %}
+          <div class="ast-header__brand">{{ branding }}</div>
+        {% else %}
+          <a class="ast-brand" href="{{ path('<front>') }}" rel="home">
+            <span class="ast-brand__mark" aria-hidden="true"></span>
+            <span>Астровитянка</span>
+          </a>
+        {% endif %}
+
+        {# Прочие блоки header-региона (если появятся): брендинг уже выведен
+           выше, остальное печатаем в .ast-header__extra. #}
+        {% set header_extra_has_blocks = false %}
+        {% for key, child in page.header %}
+          {% if key != 'astro_branding' and key|slice(0, 1) != '#' %}
+            {% set header_extra_has_blocks = true %}
+          {% endif %}
+        {% endfor %}
+        {% set header_extra_rendered = null %}
+        {% if header_extra_has_blocks %}
+          {% set header_extra_rendered = page.header|without('astro_branding')|render %}
+        {% endif %}
+
+        {# Навигация: блок main-menu из primary_menu. В Drupal 11.5 блоки
+           рендерятся через lazy builder и приходят плейсхолдером, поэтому
+           искать <a> в выводе нельзя. Если меню main наполнено
+           (astro_menu_source == 'menu') и блок размещён - выводим блок;
+           иначе запасной список astro_nav. Мобильная панель всегда
+           использует astro_nav; одновременно блок и fallback не выводятся. #}
+        {% set use_primary_menu = page.primary_menu is not empty and astro_menu_source|default('fallback') == 'menu' %}
+        {% if use_primary_menu %}
+          <div class="ast-header__menu">{{ page.primary_menu }}</div>
+        {% elseif astro_nav is not empty %}
+          <nav class="ast-header__fallback" aria-label="Основная навигация">
+            <ul class="ast-nav">
+              {% for item in astro_nav %}
+                <li class="ast-nav__item">
+                  <a class="ast-nav__link{{ item.active ? ' is-active' }}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+
+        {% if header_extra_rendered is not null and (header_extra_rendered|striptags|trim) is not empty %}
+          <div class="ast-header__extra">{{ header_extra_rendered }}</div>
+        {% endif %}
+
+        <div class="ast-header__actions">
+          <a class="ast-icon-btn ast-header__search" href="{{ astro_urls.search }}" aria-label="Поиск по сайту">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+          </a>
+          <a class="ast-icon-btn ast-header__bell{{ unread_count > 0 ? ' has-unread' }}" href="{{ astro_urls.notifications }}" aria-label="{{ astro_notifications_label }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            {% if unread_count > 0 %}
+              <span class="ast-header__count" aria-hidden="true">{{ astro_unread_badge }}</span>
+            {% endif %}
+          </a>
+          <a class="ast-btn ast-btn--secondary ast-btn--sm ast-header__auth" href="{{ logged_in ? astro_urls.profile : astro_urls.login }}">{{ logged_in ? 'Профиль' : 'Войти' }}</a>
+          <a class="ast-btn ast-btn--primary ast-btn--sm ast-header__buy" href="{{ astro_urls.shop }}">Купить</a>
+          <button class="ast-burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="ast-mobile-menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+
+      {# Мобильное меню: панель под шапкой; открывается бургером (js/nav.js).
+         Содержит те же 7 ссылок, что и основное меню, утилиты и «Купить». #}
+      <div class="ast-mobile-menu" id="ast-mobile-menu" hidden>
+        <div class="ast-mobile-menu__inner">
+          <nav aria-label="Меню сайта">
+            <ul class="ast-mobile-menu__list">
+              {% for item in astro_nav %}
+                <li class="ast-mobile-menu__item">
+                  <a class="ast-mobile-menu__link{{ item.active ? ' is-active' }}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+                    <span>{{ item.title }}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+          <div class="ast-mobile-menu__actions">
+            <a class="ast-mobile-menu__action" href="{{ astro_urls.search }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+              <span>Поиск по сайту</span>
+            </a>
+            {% if logged_in %}
+              <a class="ast-mobile-menu__action" href="{{ astro_urls.notifications }}" aria-label="{{ astro_notifications_label }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                <span>Уведомления</span>
+                {% if unread_count > 0 %}
+                  <span class="ast-mobile-menu__count" aria-hidden="true">{{ astro_unread_badge }}</span>
+                {% endif %}
+              </a>
+            {% endif %}
+            <a class="ast-mobile-menu__action" href="{{ logged_in ? astro_urls.profile : astro_urls.login }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+              <span>{{ logged_in ? 'Профиль' : 'Войти' }}</span>
+            </a>
+            <a class="ast-btn ast-btn--primary ast-btn--block ast-mobile-menu__buy" href="{{ astro_urls.shop }}">Купить</a>
+          </div>
+        </div>
+      </div>
+    </header>
+  {% endblock %}
+
+  <main id="main-content" class="ast-main{{ is_error ? ' ast-section ast-section--dark ast-starfield ast-error-page' : (is_front_page ? ' ast-main--front' : ' ast-section ast-section--light') }}" tabindex="-1">
+    {% block content %}
+      {% if is_error %}
+        {# Брендированная ошибка: тёмный экран, шапка и футер сохраняются,
+           системный контент и крошки не дублируются. #}
+        <div class="ast-container">
+          {# Сообщения печатаем напрямую: в Drupal 11.5 регион приходит
+             lazy-builder плейсхолдером, и проверка текста после |render
+             сообщений не видит. Пустую обёртку скрывает CSS. #}
+          <div class="ast-page__messages">{{ page.highlighted }}</div>
+          <div class="ast-error">
+            <div class="ast-error__art" aria-hidden="true">
+              <p class="ast-error__code">{{ astro_error.status }}</p>
+            </div>
+            <div class="ast-error__body">
+              {% if astro_error.eyebrow %}
+                <p class="ast-eyebrow ast-eyebrow--dot">{{ astro_error.eyebrow }}</p>
+              {% endif %}
+              <h1>{{ astro_error.title }}</h1>
+              <p class="ast-error__text">{{ astro_error.text }}</p>
+              <div class="ast-error__actions">
+                {% for action in astro_error.actions %}
+                  <a class="ast-btn ast-btn--{{ action.style|default('light') }}" href="{{ action.url }}">{{ action.label }}</a>
+                {% endfor %}
+              </div>
+              {% if astro_error.link %}
+                <a class="ast-error__link" href="{{ astro_error.link.url }}">
+                  {{ astro_error.link.label }}
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% elseif is_front_page %}
+        {# Сообщения печатаем напрямую, без проверки после |render: в Drupal
+           11.5 регион приходит lazy-builder плейсхолдером. Пустую обёртку
+           скрывает CSS (.ast-page__messages:not(:has(.messages))). #}
+        <div class="ast-container ast-page__messages">{{ page.highlighted }}</div>
+        {% if astro_is_home %}
+          {# astro_home.front: модуль отдаёт полноширинные секции со своими
+             контейнерами, внешний .ast-container / .ast-section не нужен. #}
+          {{ content_region }}
+        {% else %}
+          {# Запасной вариант, если front ещё не переключён на /home:
+             показываем content-регион (промо-материалы), без старого
+             статического скелета с мёртвыми ссылками-заглушками. #}
+          <div class="ast-section ast-section--light">
+            <div class="ast-container">{{ content_region }}</div>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="ast-container">
+          {# Сообщения - напрямую, без |render: см. ветку фронта выше. #}
+          <div class="ast-page__messages">{{ page.highlighted }}</div>
+          {{ page.help }}
+
+          {# Крошки: свои трейлы из preprocess_page; штатный блок breadcrumb
+             остаётся запасным (админ-маршруты и страницы без трейла). #}
+          {% if astro_breadcrumbs is not empty %}
+            {% include 'breadcrumb.html.twig' with {'breadcrumb': astro_breadcrumbs} %}
+          {% else %}
+            {{ page.breadcrumb }}
+          {% endif %}
+
+          {# Сайдбары уровня страницы: только не на node-страницах. У node-
+             шаблонов своя раскладка (например, .ast-grid--sidebar на странице
+             книги), поэтому внешний сайдбар там дал бы третью колонку.
+             Пустые сайдбары не выводим: рендерим и проверяем, есть ли текст. #}
+          {% set has_sidebar_first = false %}
+          {% set has_sidebar_second = false %}
+          {% if not is_node_page %}
+            {% set sidebar_first = page.sidebar_first|render %}
+            {% set sidebar_second = page.sidebar_second|render %}
+            {% set has_sidebar_first = (sidebar_first|striptags|trim) is not empty %}
+            {% set has_sidebar_second = (sidebar_second|striptags|trim) is not empty %}
+          {% endif %}
+
+          {% if has_sidebar_first or has_sidebar_second %}
+            <div class="ast-grid ast-grid--sidebar ast-page__grid">
+              <div class="ast-page__main">
+                {{ content_region }}
+              </div>
+              <aside class="ast-page__aside">
+                {% if has_sidebar_first %}{{ sidebar_first }}{% endif %}
+                {% if has_sidebar_second %}{{ sidebar_second }}{% endif %}
+              </aside>
+            </div>
+          {% else %}
+            {{ content_region }}
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endblock %}
+  </main>
+
+  {% block footer %}
+    <footer class="ast-footer">
+      <div class="ast-container">
+        {% if page.footer %}
+          <div class="ast-footer__blocks">{{ page.footer }}</div>
+        {% endif %}
+        <div class="ast-footer__grid">
+          <div class="ast-footer__brand">
+            <a class="ast-brand" href="{{ path('<front>') }}" rel="home">
+              <span class="ast-brand__mark" aria-hidden="true"></span>
+              <span>Астровитянка</span>
+            </a>
+            <p class="ast-footer__note">Космическая станция с библиотекой: книги, карта мира, сообщество и конкурсы для тех, кто не перестаёт смотреть на звёзды.</p>
+          </div>
+          <nav class="ast-footer__nav" aria-label="Разделы сайта">
+            <h2 class="ast-footer__title">Разделы</h2>
+            <ul class="ast-footer__list">
+              {% for link in astro_footer.sections %}
+                <li><a class="ast-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+          <nav class="ast-footer__nav" aria-label="Помощь и документы">
+            <h2 class="ast-footer__title">Помощь</h2>
+            <ul class="ast-footer__list">
+              {% for link in astro_footer.help %}
+                <li><a class="ast-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        </div>
+        <div class="ast-footer__bottom">
+          <p>© {{ 'now'|date('Y') }} Астровитянка. Книжный проект Terra Fantastica</p>
+          <ul class="ast-footer__legal">
+            {% for link in astro_footer.legal %}
+              <li><a class="ast-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </footer>
+  {% endblock %}
+
+</div>

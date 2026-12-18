@@ -1,0 +1,24 @@
+uuid: 611a8c9f-24ad-4715-9dd0-cf10e7bb085a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_age_category
+    - node.type.contest_entry
+    - taxonomy.vocabulary.age_category
+id: node.contest_entry.field_age_category
+field_name: field_age_category
+entity_type: node
+bundle: contest_entry
+label: 'Возрастная категория'
+description: 'Обязательное поле. В списке только категории этого конкурса.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      age_category: age_category
+field_type: entity_reference

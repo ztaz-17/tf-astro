@@ -1,0 +1,21 @@
+uuid: cb6ad285-7cd2-41af-92e0-cacc8bb87097
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_entry_status
+    - node.type.contest_entry
+  module:
+    - options
+id: node.contest_entry.field_entry_status
+field_name: field_entry_status
+entity_type: node
+bundle: contest_entry
+label: 'Статус модерации'
+description: 'Скрыто в форме. Новая заявка получает moderation; после правки автором - снова moderation; модератор статус не сбрасывает.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

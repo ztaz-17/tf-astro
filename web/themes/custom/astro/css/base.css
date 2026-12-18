@@ -1,0 +1,2684 @@
+/* ==========================================================================
+   Астровитянка - базовая система темы (astro)
+   ==========================================================================
+   Слой поверх tokens.css: reset, типографика, layout, компоненты.
+   JS не требуется. Все цвета/размеры - через семантические токены из
+   tokens.css, поэтому один и тот же компонент работает и на светлом
+   "читальном зале", и на тёмном "борту станции".
+
+   Содержание:
+   0. Шрифты (локальные woff2)
+   1. Reset и основы
+   2. Доступность: фокус, выделение, sr-only, skip-link, reduced-motion
+   3. Типографика: h1–h4, p, ссылки, списки, цитаты, .ast-prose
+   4. Layout: контейнер 1240, секции, сетки, .ast-section-head, звёзды
+   5. Компоненты:
+      5.1  Кнопки (.ast-btn, .ast-icon-btn)
+      5.2  Поля ввода (.ast-field, .ast-label, .ast-input и т.д.)
+      5.3  Чипы и теги (.ast-chip, .ast-tag)
+      5.4  Бейджи, статусы, пилюли (.ast-badge, .ast-status, .ast-pill)
+      5.5  Аватары (.ast-avatar)
+      5.6  Карточки (.ast-card + book/article/contest/topic/user)
+      5.7  Шапка (.ast-header, .ast-brand, .ast-nav, .ast-burger)
+      5.8  Футер (.ast-footer)
+      5.9  Пагинация (.ast-pagination)
+      5.10 Хлебные крошки (.ast-breadcrumbs)
+      5.11 Табы (.ast-tabs, .ast-tab)
+      5.12 Пустые состояния (.ast-empty)
+      5.13 Тосты (.ast-toasts, .ast-toast)
+   6. Reduced-motion
+
+   Контракт для шаблонов:
+   - Контентная типографика (статьи, описания, тексты книг) оборачивается
+     в .ast-prose; компоненты списки/отступы сбрасывают сами.
+   - Иконки-стрелки, крестики и т.п. вставляются в разметку (без шрифтовых
+     иконочных наборов); стили принимают svg 1.25em.
+   - Ошибки/успех полей дублируются текстом (.ast-field__error /
+     .ast-field__success) + aria-invalid/aria-describedby; цвет не единственный
+     носитель смысла.
+   - В тёмную тему попадают: .ast-section--dark, .ast-header--dark,
+     .ast-header--overlay, .ast-footer, .ast-card--contest, .ast-toast,
+     .ast-theme-dark и <html data-ast-theme="dark">.
+   ========================================================================== */
+
+/* ==========================================================================
+   0. ШРИФТЫ (локальные, без CDN; файлы лежат в ../fonts/)
+   Unbounded - заголовки, бренд, числа. Golos Text - текст и интерфейс.
+   Вариативные (400–700), только кириллица + латиница.
+   ========================================================================== */
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/Yq6W-LOTXCb04q32xlpwu8Zf.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/q5uCsoe9Lv5t7Meb31EcExd8hLxR.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/q5uCsoe9Lv5t7Meb31EcExN8hA.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+   1. RESET И ОСНОВЫ
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+/* Тёмная тема всей страницы: <html data-ast-theme="dark"> */
+html[data-ast-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Нативные контролы и скроллбары следуют сценарию секции. */
+.ast-section--light,
+.ast-section--white,
+.ast-header--light,
+.ast-theme-light,
+[data-ast-theme='light'] {
+  color-scheme: light;
+}
+
+.ast-section--dark,
+.ast-header--dark,
+.ast-header--overlay,
+.ast-footer,
+.ast-card--contest,
+.ast-toast,
+.ast-theme-dark,
+[data-ast-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--ast-bg);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-base);
+  font-weight: var(--ast-fw-regular);
+  line-height: var(--ast-lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd, fieldset {
+  margin: 0;
+}
+
+img,
+picture,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+svg {
+  max-width: 100%;
+}
+
+input,
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+ul,
+ol {
+  margin-block: 0 1rem;
+  padding-inline-start: 1.3em;
+}
+
+ul {
+  list-style: disc;
+}
+
+ol {
+  list-style: decimal;
+}
+
+li {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   2. ДОСТУПНОСТЬ
+   ========================================================================== */
+
+/* Единый видимый фокус. На светлом - синий #2A62F0, на тёмном - лёд #DBE9FF.
+   Компоненты могут менять только offset/радиус, но не цвет. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: var(--ast-focus-offset);
+}
+
+/* Мышиный фокус без клавиатурного кольца; поля ввода сохраняют свой ring. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+::selection {
+  background-color: var(--ast-selection-bg);
+  color: var(--ast-selection-fg);
+}
+
+.ast-sr-only,
+.ast-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+}
+
+/* Переход к контенту: видим только при фокусе с клавиатуры. */
+.ast-skip-link {
+  position: fixed;
+  top: var(--ast-space-3);
+  left: var(--ast-space-3);
+  z-index: calc(var(--ast-z-toast) + 100);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ast-tap-min);
+  padding: var(--ast-space-3) var(--ast-space-5);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-blue-text);
+  color: var(--ast-white);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--ast-dur) var(--ast-ease);
+}
+
+.ast-skip-link:focus {
+  color: var(--ast-white);
+  text-decoration: underline;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   3. ТИПОГРАФИКА
+   Заголовки h1–h2 - Unbounded (крупные, плотные). h3–h4 - Golos Semibold,
+   как в макетах для карточек и подзаголовков. Все заголовки наследуют
+   контекстный цвет (на тёмном - белый).
+   ========================================================================== */
+h1,
+h2 {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-weight: var(--ast-fw-medium);
+  line-height: var(--ast-lh-heading);
+  letter-spacing: var(--ast-ls-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--ast-fs-h1);
+}
+
+h2 {
+  font-size: var(--ast-fs-h2);
+}
+
+h3,
+h4 {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-weight: var(--ast-fw-semibold);
+  line-height: var(--ast-lh-snug);
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--ast-fs-h3);
+}
+
+h4 {
+  font-size: var(--ast-fs-h4);
+}
+
+/* Hero-заголовок: Unbounded 600, как на первых экранах-обложках. */
+.ast-display {
+  margin: 0;
+  color: inherit;
+  font-family: var(--ast-font-display);
+  font-weight: var(--ast-fw-semibold);
+  font-size: var(--ast-fs-display);
+  line-height: var(--ast-lh-tight);
+  letter-spacing: var(--ast-ls-display);
+  text-wrap: balance;
+}
+
+.ast-lead {
+  margin: 0;
+  max-width: 56ch;
+  font-size: var(--ast-fs-lead);
+  line-height: 1.55;
+  color: var(--ast-fg-muted);
+  text-wrap: pretty;
+}
+
+.ast-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ast-eyebrow);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-eyebrow);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.5;
+  letter-spacing: var(--ast-ls-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Золотая точка-сигнал перед надзаголовком: .ast-eyebrow.ast-eyebrow--dot */
+.ast-eyebrow--dot::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--ast-gold);
+  box-shadow: var(--ast-glow-gold);
+}
+
+.ast-eyebrow--gold {
+  color: var(--ast-gold-fg);
+}
+
+.ast-eyebrow--muted {
+  color: var(--ast-fg-muted);
+}
+
+p {
+  margin-block: 0 1rem;
+}
+
+strong,
+b {
+  font-weight: var(--ast-fw-semibold);
+}
+
+small {
+  font-size: 0.875em;
+}
+
+a {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+  transition: color var(--ast-dur) ease;
+}
+
+a:hover {
+  color: var(--ast-link-hover);
+  text-decoration-thickness: 0.12em;
+}
+
+blockquote {
+  margin-block: 1.5rem;
+  padding: 0.15rem 0 0.15rem 1.25rem;
+  border-inline-start: 3px solid var(--ast-link);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-lg);
+  line-height: 1.55;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+blockquote cite {
+  display: block;
+  margin-top: var(--ast-space-3);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  font-style: normal;
+}
+
+hr {
+  margin-block: var(--ast-space-8);
+  border: 0;
+  border-top: 1px solid var(--ast-border);
+}
+
+/* Контентная типографика: статьи, описания книг, тексты страниц. */
+.ast-prose {
+  max-width: var(--ast-prose-width);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-prose > :first-child {
+  margin-block-start: 0;
+}
+
+.ast-prose > :last-child {
+  margin-block-end: 0;
+}
+
+.ast-prose h1,
+.ast-prose h2,
+.ast-prose h3,
+.ast-prose h4 {
+  margin-block: 1.6em 0.55em;
+}
+
+.ast-prose h2 {
+  letter-spacing: var(--ast-ls-heading);
+}
+
+.ast-prose p {
+  margin-block: 0 1.1em;
+}
+
+.ast-prose ul,
+.ast-prose ol {
+  margin-block: 0 1.1em;
+  padding-inline-start: 1.35em;
+}
+
+.ast-prose li + li {
+  margin-top: 0.4em;
+}
+
+.ast-prose li::marker {
+  color: var(--ast-link);
+}
+
+.ast-prose blockquote {
+  margin-block: 1.8em;
+}
+
+.ast-prose figure {
+  margin-block: 2em;
+}
+
+.ast-prose img {
+  border-radius: var(--ast-radius-media);
+}
+
+.ast-prose figcaption {
+  margin-top: var(--ast-space-3);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   4. LAYOUT
+   ========================================================================== */
+.ast-container {
+  width: 100%;
+  max-width: var(--ast-container);
+  margin-inline: auto;
+  padding-inline: var(--ast-gutter);
+}
+
+.ast-container--narrow {
+  max-width: var(--ast-container-narrow);
+}
+
+.ast-container--wide {
+  max-width: var(--ast-container-wide);
+}
+
+.ast-section {
+  position: relative;
+  padding-block: var(--ast-section-y);
+}
+
+/* Светлые секции: бумага и белый. Токены сбрасываются на светлые, поэтому
+   светлую секцию можно вложить в тёмную. */
+.ast-section--light {
+  background-color: var(--ast-paper);
+  color: var(--ast-text);
+}
+
+.ast-section--white {
+  background-color: var(--ast-white);
+  color: var(--ast-text);
+}
+
+/* Тёмная секция: глубокий индиго, мягкое свечение справа-сверху
+   (свет сверху-справа - правило 8). Токены переключаются в tokens.css. */
+.ast-section--dark {
+  background-color: var(--ast-space);
+  background-image: var(--ast-gradient-dark);
+  color: var(--ast-fg);
+}
+
+/* Декоративное звёздное небо: чистый CSS, без картинок и сети.
+   Вешается на тёмную секцию/hero; содержимое остаётся выше (z-index). */
+.ast-starfield {
+  position: relative;
+  isolation: isolate;
+}
+
+.ast-starfield::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(219, 233, 255, 0.9) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 72% 14%, rgba(219, 233, 255, 0.7) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 44% 62%, rgba(219, 233, 255, 0.8) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 86% 74%, rgba(219, 233, 255, 0.6) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 10% 82%, rgba(219, 233, 255, 0.65) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 60% 42%, rgba(219, 233, 255, 0.5) 0 1.2px, transparent 1.8px);
+  background-size: 560px 560px;
+  opacity: 0.85;
+}
+
+/* Заголовок секции: слева eyebrow + h2, справа пояснение. */
+.ast-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  margin-bottom: var(--ast-space-10);
+}
+
+.ast-section-head h2 {
+  margin: 0;
+}
+
+.ast-section-head p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-section-head .ast-eyebrow {
+  margin-bottom: var(--ast-space-3);
+}
+
+@media (min-width: 768px) {
+  .ast-section-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--ast-space-10);
+  }
+
+  .ast-section-head > * {
+    min-width: 0;
+  }
+}
+
+/* Сетки: mobile-first, 360 → 768 → 1024 → 1200. */
+.ast-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-grid-gap);
+}
+
+.ast-grid--2,
+.ast-grid--3,
+.ast-grid--4,
+.ast-grid--sidebar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .ast-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ast-grid--3,
+  .ast-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ast-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ast-grid--sidebar {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ast-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Простые ритм-утилиты для шаблонов. */
+.ast-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-stack-gap, var(--ast-space-5));
+}
+
+.ast-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-cluster-gap, var(--ast-space-3));
+}
+
+/* ==========================================================================
+   5.1 КНОПКИ
+   primary - главное действие (доступный синий #2A62F0, белый текст 5.1:1);
+   secondary - обводка + белый фон; ghost - без фона; link - текстовая ссылка;
+   danger - удаление/опасное действие (#C63D2A); light - белая для тёмных
+   секций. Все размеры - минимум 44px по высоте (sm - 40px, на touch 44px).
+   ========================================================================== */
+.ast-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ast-space-2);
+  min-height: var(--ast-tap-min);
+  padding: var(--ast-space-3) var(--ast-space-6);
+  border: 1px solid transparent;
+  border-radius: var(--ast-btn-radius);
+  background-color: transparent;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease,
+    box-shadow var(--ast-dur) ease,
+    transform var(--ast-dur-fast) ease;
+}
+
+.ast-btn:hover {
+  text-decoration: none;
+}
+
+.ast-btn:active {
+  transform: translateY(1px);
+}
+
+.ast-btn svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* Размеры */
+.ast-btn--sm {
+  min-height: 40px;
+  padding: var(--ast-space-2) var(--ast-space-4);
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-btn--lg {
+  min-height: 52px;
+  padding: var(--ast-space-4) var(--ast-space-8);
+  font-size: var(--ast-fs-base);
+}
+
+.ast-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* Варианты */
+.ast-btn--primary {
+  background-color: var(--ast-btn-primary-bg);
+  border-color: var(--ast-btn-primary-bg);
+  color: var(--ast-btn-primary-fg);
+  box-shadow: var(--ast-btn-primary-shadow);
+}
+
+.ast-btn--primary:hover {
+  background-color: var(--ast-btn-primary-bg-hover);
+  border-color: var(--ast-btn-primary-bg-hover);
+  color: var(--ast-btn-primary-fg);
+}
+
+.ast-btn--primary:active {
+  background-color: var(--ast-btn-primary-bg-active);
+  border-color: var(--ast-btn-primary-bg-active);
+  color: var(--ast-btn-primary-fg);
+}
+
+.ast-btn--secondary {
+  background-color: var(--ast-btn-secondary-bg);
+  border-color: var(--ast-btn-secondary-border);
+  color: var(--ast-btn-secondary-fg);
+}
+
+.ast-btn--secondary:hover {
+  background-color: var(--ast-btn-secondary-bg-hover);
+  border-color: var(--ast-btn-secondary-border-hover);
+  color: var(--ast-btn-secondary-fg);
+}
+
+.ast-btn--secondary:active {
+  background-color: var(--ast-btn-secondary-bg-active);
+  border-color: var(--ast-btn-secondary-border-hover);
+  color: var(--ast-btn-secondary-fg);
+}
+
+.ast-btn--ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ast-btn-ghost-fg);
+}
+
+.ast-btn--ghost:hover {
+  background-color: var(--ast-btn-ghost-bg-hover);
+  color: var(--ast-btn-ghost-fg-hover);
+}
+
+.ast-btn--ghost:active {
+  background-color: var(--ast-btn-ghost-bg-hover);
+  color: var(--ast-btn-ghost-fg-hover);
+}
+
+.ast-btn--link {
+  padding-inline: var(--ast-space-2);
+  border-radius: var(--ast-radius-xs);
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ast-btn-link-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.ast-btn--link:hover {
+  background-color: transparent;
+  color: var(--ast-btn-link-fg-hover);
+  text-decoration-thickness: 0.12em;
+}
+
+.ast-btn--link:active {
+  background-color: transparent;
+  color: var(--ast-btn-link-fg-hover);
+}
+
+.ast-btn--danger {
+  background-color: var(--ast-btn-danger-bg);
+  border-color: var(--ast-btn-danger-bg);
+  color: var(--ast-btn-danger-fg);
+}
+
+.ast-btn--danger:hover {
+  background-color: var(--ast-btn-danger-bg-hover);
+  border-color: var(--ast-btn-danger-bg-hover);
+  color: var(--ast-btn-danger-fg);
+}
+
+.ast-btn--danger:active {
+  background-color: var(--ast-btn-danger-bg-active);
+  border-color: var(--ast-btn-danger-bg-active);
+  color: var(--ast-btn-danger-fg);
+}
+
+/* Белая кнопка для тёмных секций и баннеров. */
+.ast-btn--light {
+  background-color: var(--ast-btn-light-bg);
+  border-color: var(--ast-btn-light-bg);
+  color: var(--ast-btn-light-fg);
+}
+
+.ast-btn--light:hover {
+  background-color: var(--ast-btn-light-bg-hover);
+  border-color: var(--ast-btn-light-bg-hover);
+  color: var(--ast-btn-light-fg);
+}
+
+.ast-btn--light:active {
+  background-color: var(--ast-btn-light-bg-active);
+  border-color: var(--ast-btn-light-bg-active);
+  color: var(--ast-btn-light-fg);
+}
+
+/* Недоступное состояние: читаемо, но явно неактивно. */
+.ast-btn:disabled,
+.ast-btn[aria-disabled='true'] {
+  background-color: var(--ast-btn-disabled-bg);
+  border-color: transparent;
+  color: var(--ast-btn-disabled-fg);
+  box-shadow: none;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+
+@media (pointer: coarse) {
+  .ast-btn--sm {
+    min-height: var(--ast-tap-min);
+  }
+}
+
+/* Круглая иконочная кнопка (поиск, уведомления, закрыть). */
+.ast-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--ast-tap-min);
+  height: var(--ast-tap-min);
+  border: 1px solid var(--ast-border-strong);
+  border-radius: var(--ast-radius-round);
+  background-color: transparent;
+  color: var(--ast-fg-muted);
+  text-decoration: none;
+  transition:
+    color var(--ast-dur) ease,
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease;
+}
+
+.ast-icon-btn:hover {
+  background-color: var(--ast-bg-subtle);
+  border-color: var(--ast-border-strong);
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-icon-btn svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.ast-icon-btn:disabled,
+.ast-icon-btn[aria-disabled='true'] {
+  color: var(--ast-fg-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   5.2 ПОЛЯ ВВОДА
+   Разметка:
+   <div class="ast-field [ast-field--error|ast-field--success]">
+     <label class="ast-label" for="x">Название <span class="ast-label__req">*</span></label>
+     <input class="ast-input" id="x" aria-describedby="x-hint x-err" aria-invalid="true">
+     <p class="ast-field__hint" id="x-hint">…</p>
+     <p class="ast-field__error" id="x-err" role="alert">…</p>
+   </div>
+   Фокус: рамка + outline 2px (не только цвет). Шрифт 16px - чтобы iOS
+   не зумил страницу при фокусе.
+   ========================================================================== */
+.ast-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  min-width: 0;
+}
+
+.ast-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-label__req {
+  color: var(--ast-danger-fg);
+}
+
+.ast-field__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-field__error,
+.ast-field__success {
+  margin: 0;
+  padding-inline-start: var(--ast-space-3);
+  border-inline-start: 2px solid currentColor;
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-field__error {
+  color: var(--ast-danger-fg);
+}
+
+.ast-field__success {
+  color: var(--ast-success-fg);
+}
+
+.ast-input,
+.ast-select,
+.ast-textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--ast-tap-min);
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-field-border);
+  border-radius: var(--ast-field-radius);
+  background-color: var(--ast-field-bg);
+  color: var(--ast-field-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-base);
+  line-height: 1.4;
+  transition:
+    border-color var(--ast-dur) ease,
+    background-color var(--ast-dur) ease;
+}
+
+.ast-input::placeholder,
+.ast-textarea::placeholder {
+  color: var(--ast-field-placeholder);
+  opacity: 1;
+}
+
+.ast-input:hover,
+.ast-select:hover,
+.ast-textarea:hover {
+  border-color: var(--ast-field-border-hover);
+}
+
+.ast-input:focus,
+.ast-select:focus,
+.ast-textarea:focus {
+  border-color: var(--ast-field-border-focus);
+  background-color: var(--ast-field-bg-focus);
+}
+
+.ast-input:focus-visible,
+.ast-select:focus-visible,
+.ast-textarea:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+/* Ошибка: по aria-invalid (без класса) или по классу на обёртке. */
+.ast-input[aria-invalid='true'],
+.ast-select[aria-invalid='true'],
+.ast-textarea[aria-invalid='true'],
+.ast-field--error .ast-input,
+.ast-field--error .ast-select,
+.ast-field--error .ast-textarea {
+  border-color: var(--ast-field-border-error);
+}
+
+/* Успех: зелёная рамка + текст .ast-field__success. */
+.ast-field--success .ast-input,
+.ast-field--success .ast-select,
+.ast-field--success .ast-textarea {
+  border-color: var(--ast-field-border-success);
+}
+
+.ast-input:disabled,
+.ast-select:disabled,
+.ast-textarea:disabled {
+  border-color: var(--ast-border);
+  background-color: var(--ast-field-disabled-bg);
+  color: var(--ast-field-disabled-fg);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.ast-input[readonly],
+.ast-textarea[readonly] {
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-select {
+  padding-inline-end: var(--ast-space-10);
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--ast-select-arrow);
+  background-repeat: no-repeat;
+  background-position: right var(--ast-space-4) center;
+  background-size: 16px 16px;
+  cursor: pointer;
+}
+
+/* Нативный список опций в тёмной теме оставляем светлым - так читаемо. */
+.ast-select option {
+  background-color: var(--ast-white);
+  color: var(--ast-text);
+}
+
+.ast-textarea {
+  min-height: 132px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Чекбоксы и радиокнопки: крупная зона нажатия, акцентный цвет. */
+.ast-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  min-height: var(--ast-tap-min);
+  padding-block: var(--ast-space-1);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.ast-choice input[type='checkbox'],
+.ast-choice input[type='radio'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ast-blue-text);
+  cursor: pointer;
+}
+
+.ast-choice:has(input:disabled) {
+  color: var(--ast-fg-muted);
+  cursor: not-allowed;
+}
+
+.ast-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+}
+
+.ast-legend {
+  padding-inline: var(--ast-space-2);
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* ==========================================================================
+   5.3 ЧИПЫ И ТЕГИ
+   .ast-chip - интерактивный фильтр (кнопка/ссылка, активное состояние через
+   .is-active / aria-pressed / aria-current). .ast-tag - статичная метка.
+   ========================================================================== */
+.ast-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: var(--ast-space-2) var(--ast-space-4);
+  border: 1px solid var(--ast-chip-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-chip-bg);
+  color: var(--ast-chip-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease,
+    transform var(--ast-dur-fast) ease;
+}
+
+.ast-chip:hover {
+  background-color: var(--ast-chip-bg-hover);
+  border-color: var(--ast-chip-border-hover);
+  color: var(--ast-chip-fg);
+  text-decoration: none;
+}
+
+.ast-chip:active {
+  transform: translateY(1px);
+}
+
+.ast-chip.is-active,
+.ast-chip[aria-pressed='true'],
+.ast-chip[aria-current='page'] {
+  background-color: var(--ast-selected-bg);
+  border-color: var(--ast-selected-border);
+  color: var(--ast-selected-fg);
+}
+
+.ast-chip.is-active:hover,
+.ast-chip[aria-pressed='true']:hover,
+.ast-chip[aria-current='page']:hover {
+  background-color: var(--ast-selected-bg);
+  border-color: var(--ast-selected-border);
+  color: var(--ast-selected-fg);
+}
+
+@media (pointer: coarse) {
+  .ast-chip {
+    min-height: var(--ast-tap-min);
+  }
+}
+
+.ast-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--ast-radius-xs);
+  background-color: var(--ast-tag-bg);
+  color: var(--ast-tag-fg);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.5;
+  letter-spacing: var(--ast-ls-tag);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ast-tag--gold {
+  background-color: var(--ast-gold-bg);
+  color: var(--ast-gold-fg);
+}
+
+.ast-tag--success {
+  background-color: var(--ast-success-bg);
+  color: var(--ast-success-fg);
+}
+
+.ast-tag--danger {
+  background-color: var(--ast-danger-bg);
+  color: var(--ast-danger-fg);
+}
+
+.ast-tag--neutral {
+  background-color: var(--ast-neutral-bg);
+  color: var(--ast-neutral-fg);
+}
+
+/* ==========================================================================
+   5.4 БЕЙДЖИ, СТАТУСЫ, ПИЛЮЛИ
+   .ast-badge - компактная статусная метка с подложкой; модификатор
+   --dot добавляет точку. .ast-status - строка "точка + статус" (например,
+   "на станции 148"), --pulse даёт одно медленное дыхание. .ast-pill -
+   полупрозрачная мета-пилюля (даты, номинации, дедлайны).
+   ========================================================================== */
+.ast-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: var(--ast-space-1) var(--ast-space-3);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-neutral-bg);
+  color: var(--ast-neutral-fg);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ast-badge--neutral {
+  background-color: var(--ast-neutral-bg);
+  color: var(--ast-neutral-fg);
+}
+
+.ast-badge--info {
+  background-color: var(--ast-info-bg);
+  color: var(--ast-info-fg);
+}
+
+.ast-badge--gold {
+  background-color: var(--ast-gold-bg);
+  color: var(--ast-gold-fg);
+}
+
+.ast-badge--success {
+  background-color: var(--ast-success-bg);
+  color: var(--ast-success-fg);
+}
+
+.ast-badge--danger {
+  background-color: var(--ast-danger-bg);
+  color: var(--ast-danger-fg);
+}
+
+.ast-badge--dot::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.ast-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  color: var(--ast-gold-fg);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+  letter-spacing: var(--ast-ls-tag);
+  text-transform: uppercase;
+}
+
+.ast-status__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--ast-gold);
+  box-shadow: var(--ast-glow-gold);
+}
+
+.ast-status--success {
+  color: var(--ast-success-fg);
+}
+
+.ast-status--danger {
+  color: var(--ast-danger-fg);
+}
+
+.ast-status--info {
+  color: var(--ast-info-fg);
+}
+
+.ast-status--muted {
+  color: var(--ast-fg-muted);
+}
+
+.ast-status--success .ast-status__dot,
+.ast-status--danger .ast-status__dot,
+.ast-status--info .ast-status__dot,
+.ast-status--muted .ast-status__dot {
+  background-color: currentColor;
+  box-shadow: none;
+}
+
+.ast-status--pulse .ast-status__dot {
+  animation: ast-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes ast-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.ast-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ast-pill strong,
+.ast-pill b {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* ==========================================================================
+   5.5 АВАТАРЫ
+   Круг с инициалами (Unbounded) или фото. Размеры: xs 28, sm 36, md 44,
+   lg 64, xl 96. Группа - наложение с кольцом цвета фона.
+   ========================================================================== */
+.ast-avatar {
+  --ast-avatar-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--ast-avatar-size);
+  height: var(--ast-avatar-size);
+  overflow: hidden;
+  border: 1px solid var(--ast-avatar-border);
+  border-radius: var(--ast-radius-round);
+  background-color: var(--ast-avatar-bg);
+  color: var(--ast-avatar-fg);
+  font-family: var(--ast-font-display);
+  font-size: calc(var(--ast-avatar-size) * 0.32);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1;
+  user-select: none;
+}
+
+.ast-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ast-avatar--xs {
+  --ast-avatar-size: 28px;
+}
+
+.ast-avatar--sm {
+  --ast-avatar-size: 36px;
+}
+
+.ast-avatar--lg {
+  --ast-avatar-size: 64px;
+}
+
+.ast-avatar--xl {
+  --ast-avatar-size: 96px;
+}
+
+.ast-avatar-group {
+  display: flex;
+  align-items: center;
+}
+
+.ast-avatar-group .ast-avatar {
+  border: 2px solid var(--ast-bg);
+}
+
+.ast-avatar-group .ast-avatar + .ast-avatar {
+  margin-inline-start: -10px;
+}
+
+/* ==========================================================================
+   5.6 КАРТОЧКИ
+   База .ast-card - белая карточка с обводкой 20px и без тени (на светлом
+   теней нет). Модификаторы: --book (обложка), --article (медиа + текст),
+   --contest (тёмная cinematic 28px с орбитами), --topic (тема форума),
+   --user (пользователь). --interactive добавляет hover/focus-within.
+   ========================================================================== */
+.ast-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--ast-card-bg);
+  border: 1px solid var(--ast-card-border);
+  border-radius: var(--ast-card-radius);
+  color: var(--ast-fg);
+  box-shadow: var(--ast-card-shadow);
+  transition:
+    border-color var(--ast-dur) ease,
+    box-shadow var(--ast-dur) ease,
+    transform var(--ast-dur) ease;
+}
+
+.ast-card__media,
+.ast-card__cover {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-card__media {
+  aspect-ratio: 16 / 10;
+}
+
+.ast-card__media img,
+.ast-card__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--ast-dur-slow) var(--ast-ease);
+}
+
+.ast-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  min-width: 0;
+  padding: var(--ast-card-pad);
+}
+
+.ast-card__eyebrow {
+  color: var(--ast-link);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.5;
+  letter-spacing: var(--ast-ls-tag);
+  text-transform: uppercase;
+}
+
+.ast-card__title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-semibold);
+  line-height: var(--ast-lh-snug);
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+.ast-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ast-card__title a:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.ast-card__text {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1) var(--ast-space-3);
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+.ast-card__meta > * {
+  min-width: 0;
+}
+
+.ast-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3);
+  margin-top: auto;
+}
+
+.ast-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  margin-bottom: var(--ast-space-2);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-link);
+}
+
+.ast-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ast-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ast-space-1);
+  color: var(--ast-link);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.ast-card__more:hover {
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.ast-card__price {
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-card__aside {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ast-link);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-sm);
+}
+
+/* Кликабельная карточка: подъём на 2px, без тени на светлом. */
+.ast-card--interactive:hover {
+  border-color: var(--ast-card-border-hover);
+  box-shadow: var(--ast-card-shadow);
+  transform: translateY(-2px);
+}
+
+.ast-card--interactive:focus-within {
+  border-color: var(--ast-card-border-hover);
+}
+
+.ast-card--interactive:hover .ast-card__media img,
+.ast-card--interactive:focus-within .ast-card__media img {
+  transform: scale(1.03);
+}
+
+/* --- Карточка книги ----------------------------------------------------
+   <article class="ast-card ast-card--book">
+     <div class="ast-card__cover"><img …></div>
+     <div class="ast-card__body">
+       <span class="ast-card__eyebrow">Книга 1</span>
+       <h3 class="ast-card__title"><a …>Космический Маугли</a></h3>
+       <p class="ast-card__meta">Ник Горькавый · 2026</p>
+       <div class="ast-card__footer">
+         <span class="ast-card__price">4 000 ₽</span>
+         <a class="ast-btn ast-btn--secondary ast-btn--sm" …>Подробнее</a>
+       </div>
+     </div>
+   </article>
+   ---------------------------------------------------------------------- */
+.ast-card--book {
+  gap: var(--ast-space-4);
+  padding: var(--ast-space-4);
+}
+
+.ast-card--book .ast-card__cover {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--ast-radius-media);
+  box-shadow: var(--ast-book-shadow);
+}
+
+.ast-card--book .ast-card__body {
+  gap: var(--ast-space-2);
+  padding: 0;
+}
+
+.ast-card--book .ast-card__title {
+  font-family: var(--ast-font-display);
+  font-weight: var(--ast-fw-medium);
+  font-size: var(--ast-fs-lg);
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-card--book .ast-card__footer {
+  margin-top: var(--ast-space-3);
+  padding-top: var(--ast-space-3);
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-card--book:hover .ast-card__cover img {
+  transform: scale(1.03);
+}
+
+/* --- Карточка статьи ---------------------------------------------------
+   .ast-card--article: медиа сверху, затем eyebrow → title → text → more.
+   ---------------------------------------------------------------------- */
+.ast-card--article .ast-card__media {
+  aspect-ratio: 16 / 10;
+}
+
+.ast-card--article .ast-card__body {
+  gap: var(--ast-space-3);
+}
+
+/* --- Карточка конкурса (тёмная, cinematic) ------------------------------
+   <article class="ast-card ast-card--contest">
+     <div class="ast-card__body">
+       <span class="ast-card__eyebrow">Конкурс</span>
+       <h3 class="ast-card__title">Мой космический дом</h3>
+       <p class="ast-card__text">…</p>
+       <div class="ast-card__footer">
+         <span class="ast-pill">Приём работ до 10 февраля</span>
+         <a class="ast-btn ast-btn--light ast-btn--sm" …>Участвовать</a>
+       </div>
+     </div>
+   </article>
+   ---------------------------------------------------------------------- */
+.ast-card--contest {
+  isolation: isolate;
+  background-color: var(--ast-space-mid);
+  background-image: var(--ast-gradient-contest);
+  border-color: transparent;
+  border-radius: var(--ast-radius-cinematic);
+  /* На самом светлом участке градиента (#1D4C9E) #D7E8FF даёт 6.5:1. */
+  --ast-fg-muted: var(--ast-text-soft);
+  color: var(--ast-fg);
+}
+
+.ast-card--contest::before,
+.ast-card--contest::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  border: 1px solid rgba(219, 233, 255, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ast-card--contest::before {
+  top: -120px;
+  right: -110px;
+  width: 300px;
+  height: 300px;
+}
+
+.ast-card--contest::after {
+  top: -44px;
+  right: -44px;
+  width: 190px;
+  height: 190px;
+  border-color: rgba(219, 233, 255, 0.1);
+}
+
+.ast-card--contest > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ast-card--contest .ast-card__body {
+  gap: var(--ast-space-4);
+}
+
+.ast-card--contest .ast-card__eyebrow {
+  color: var(--ast-gold-fg);
+}
+
+.ast-card--contest .ast-card__title {
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-card--contest .ast-card__text {
+  color: var(--ast-fg-muted);
+}
+
+.ast-card--contest .ast-card__footer {
+  margin-top: var(--ast-space-2);
+}
+
+/* --- Карточка темы форума ----------------------------------------------
+   <article class="ast-card ast-card--topic">
+     <span class="ast-avatar ast-avatar--sm" aria-hidden="true">М</span>
+     <div class="ast-card__body">
+       <h3 class="ast-card__title"><a …>Школа Эйнштейна: …</a></h3>
+       <p class="ast-card__meta"><span class="ast-tag">Книги и герои</span> Марина · 2 часа назад</p>
+     </div>
+     <div class="ast-card__stats">
+       <span class="ast-card__stat"><b>17</b> ответов</span>
+       <span class="ast-card__stat"><b>сегодня, 18:42</b> Никки_2252</span>
+     </div>
+   </article>
+   ---------------------------------------------------------------------- */
+.ast-card--topic {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ast-space-3) var(--ast-space-4);
+  padding: var(--ast-space-4);
+}
+
+.ast-card--topic .ast-avatar {
+  margin-top: 2px;
+}
+
+.ast-card--topic .ast-card__body {
+  flex: 1 1 200px;
+  gap: 4px;
+  padding: 0;
+}
+
+.ast-card--topic .ast-card__title {
+  font-size: var(--ast-fs-md);
+  line-height: 1.4;
+}
+
+.ast-card--topic .ast-card__meta {
+  font-size: var(--ast-fs-xs);
+}
+
+.ast-card--topic .ast-card__stats {
+  display: flex;
+  flex: 1 0 100%;
+  flex-flow: row wrap;
+  gap: 6px 16px;
+  padding-top: var(--ast-space-3);
+  border-top: 1px solid var(--ast-border);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+.ast-card--topic .ast-card__stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ast-card--topic .ast-card__stat b {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+@media (min-width: 768px) {
+  .ast-card--topic {
+    align-items: center;
+    padding: var(--ast-space-4) var(--ast-space-5);
+  }
+
+  .ast-card--topic .ast-card__stats {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding-top: 0;
+    border-top: 0;
+    text-align: right;
+  }
+}
+
+/* --- Карточка пользователя ---------------------------------------------
+   <article class="ast-card ast-card--user">
+     <span class="ast-avatar ast-avatar--lg">КН</span>
+     <div class="ast-card__body">
+       <h3 class="ast-card__title"><a …>Капитан Нова</a></h3>
+       <p class="ast-card__meta">Пилот II · 2 840 баллов</p>
+     </div>
+     <span class="ast-card__aside">1</span>
+   </article>
+   ---------------------------------------------------------------------- */
+.ast-card--user {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ast-space-4);
+  padding: var(--ast-space-4);
+}
+
+.ast-card--user .ast-card__body {
+  gap: 2px;
+  padding: 0;
+}
+
+.ast-card--user .ast-card__title {
+  font-size: var(--ast-fs-md);
+  line-height: 1.35;
+}
+
+.ast-card--user .ast-card__meta {
+  font-size: var(--ast-fs-xs);
+}
+
+.ast-card--user .ast-card__aside {
+  margin-inline-start: auto;
+}
+
+/* ==========================================================================
+   5.7 ШАПКА
+   .ast-header - светлая по умолчанию; .ast-header--dark - тёмная;
+   .ast-header--overlay - поверх тёмного hero (absolute + blur, родитель
+   должен быть position: relative, контенту hero нужен padding-top больше
+   высоты шапки). .ast-nav скрыта до 1024px, там же появляется .ast-burger
+   (визуальный триггер; логика меню - позже).
+   ========================================================================== */
+.ast-header {
+  position: relative;
+  z-index: var(--ast-z-header);
+  background-color: var(--ast-header-bg);
+  color: var(--ast-fg);
+  border-bottom: 1px solid var(--ast-header-border);
+}
+
+.ast-header--sticky {
+  position: sticky;
+  top: 0;
+}
+
+.ast-header--overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  background-color: rgba(6, 20, 47, 0.72);
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ast-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-5);
+  min-height: var(--ast-header-h);
+}
+
+.ast-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1;
+  letter-spacing: var(--ast-ls-wide);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ast-brand:hover {
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+/* Знак-планета с кольцом: чистый CSS, как на макетах. */
+.ast-brand__mark {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.95;
+}
+
+.ast-brand__mark::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.9;
+}
+
+.ast-brand__mark::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: -5px;
+  width: 40px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+  transform: rotate(-18deg);
+}
+
+.ast-nav {
+  display: none;
+  align-items: center;
+  gap: var(--ast-space-5);
+  margin: 0 0 0 var(--ast-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.ast-nav > li {
+  display: inline-flex;
+  margin: 0;
+}
+
+.ast-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ast-tap-min);
+  padding-block: 6px;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.88;
+  transition:
+    color var(--ast-dur) ease,
+    opacity var(--ast-dur) ease;
+}
+
+.ast-nav__link:hover {
+  color: var(--ast-link);
+  text-decoration: none;
+  opacity: 1;
+}
+
+.ast-nav__link.is-active,
+.ast-nav__link[aria-current='page'] {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  opacity: 1;
+}
+
+.ast-nav__link.is-active::after,
+.ast-nav__link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: currentColor;
+}
+
+.ast-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  margin-inline-start: auto;
+}
+
+/* Мобильная шапка: на 360px остаются бренд и бургер; "Войти" появляется
+   с 480px, иконочные кнопки - с 768px, навигация - с 1024px. */
+.ast-header__actions .ast-icon-btn,
+.ast-header__actions .ast-btn {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .ast-header__actions .ast-btn {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .ast-header__actions .ast-icon-btn {
+    display: inline-flex;
+  }
+}
+
+/* Бургер: показывается до 1024px. */
+.ast-burger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  width: var(--ast-tap-min);
+  height: var(--ast-tap-min);
+  padding-inline: 11px;
+  border: 1px solid var(--ast-border-strong);
+  border-radius: var(--ast-radius-sm);
+  background-color: transparent;
+  color: var(--ast-fg);
+}
+
+.ast-burger span {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 2px;
+  background-color: currentColor;
+}
+
+.ast-burger:hover {
+  background-color: var(--ast-bg-subtle);
+}
+
+@media (min-width: 1024px) {
+  .ast-nav {
+    display: flex;
+  }
+
+  .ast-burger {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   5.8 ФУТЕР
+   Всегда тёмный (#050F23), контекстные токены тёмные. Сетка: бренд +
+   колонки ссылок; снизу - копирайт и юридические ссылки.
+   ========================================================================== */
+.ast-footer {
+  padding-block: clamp(40px, 6vw, 64px) var(--ast-space-8);
+  background-color: var(--ast-space-deep);
+  color: var(--ast-fg-muted);
+  border-top: 1px solid var(--ast-line-dark-soft);
+  font-size: var(--ast-fs-sm);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-8);
+}
+
+@media (min-width: 768px) {
+  .ast-footer__grid {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: var(--ast-space-10);
+  }
+}
+
+.ast-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ast-space-4);
+}
+
+.ast-footer .ast-brand {
+  color: var(--ast-fg);
+}
+
+.ast-footer__note {
+  margin: 0;
+  max-width: 36ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-footer__nav {
+  min-width: 0;
+}
+
+.ast-footer__title {
+  margin: 0 0 var(--ast-space-4);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ast-footer__list,
+.ast-footer__legal {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ast-footer__list li {
+  margin: 0;
+}
+
+.ast-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-sm);
+  text-decoration: none;
+  transition: color var(--ast-dur) ease;
+}
+
+.ast-footer__link:hover {
+  color: var(--ast-white);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+@media (pointer: coarse) {
+  .ast-footer__link {
+    min-height: var(--ast-tap-min);
+  }
+}
+
+.ast-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-10);
+  padding-top: var(--ast-space-5);
+  border-top: 1px solid var(--ast-border);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+.ast-footer__bottom p {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .ast-footer__bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ast-space-6);
+  }
+}
+
+.ast-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.ast-footer__legal .ast-footer__link {
+  font-size: var(--ast-fs-xs);
+}
+
+/* ==========================================================================
+   5.9 ПАГИНАЦИЯ
+   Ссылки/кнопки 44×44, активная - инверсная пилюля. Работает и на светлом,
+   и на тёмном (через --ast-selected-*). Для Drupal pager - навесить классы
+   на пункты позже.
+   ========================================================================== */
+.ast-pagination {
+  display: flex;
+  justify-content: center;
+}
+
+.ast-pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-pagination__list li {
+  margin: 0;
+}
+
+.ast-pagination__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ast-tap-min);
+  min-height: var(--ast-tap-min);
+  padding: 0 var(--ast-space-3);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease;
+}
+
+.ast-pagination__link:hover {
+  background-color: var(--ast-bg-subtle);
+  border-color: var(--ast-border-strong);
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-pagination__link.is-active,
+.ast-pagination__link[aria-current='page'] {
+  background-color: var(--ast-selected-bg);
+  border-color: var(--ast-selected-border);
+  color: var(--ast-selected-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-pagination__link.is-active:hover,
+.ast-pagination__link[aria-current='page']:hover {
+  background-color: var(--ast-selected-bg);
+  border-color: var(--ast-selected-border);
+  color: var(--ast-selected-fg);
+}
+
+.ast-pagination__link:disabled,
+.ast-pagination__link[aria-disabled='true'],
+.ast-pagination__link.is-disabled {
+  background-color: transparent;
+  border-color: var(--ast-border);
+  color: var(--ast-fg-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ast-pagination__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: var(--ast-tap-min);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1;
+}
+
+/* ==========================================================================
+   5.10 ХЛЕБНЫЕ КРОШКИ
+   Разметка - <nav class="ast-breadcrumbs"><ol class="ast-breadcrumbs__list">…
+   Разделитель "/" рисуется через ::before, в разметке его не дублировать.
+   ========================================================================== */
+.ast-breadcrumbs {
+  font-size: var(--ast-fs-sm);
+  line-height: 1.4;
+}
+
+.ast-breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+.ast-breadcrumbs__item + .ast-breadcrumbs__item::before {
+  content: '/';
+  margin-inline: var(--ast-space-2);
+  color: var(--ast-fg-muted);
+  opacity: 0.7;
+}
+
+.ast-breadcrumbs__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ast-tap-min);
+  padding: 2px;
+  color: var(--ast-fg-muted);
+  text-decoration: none;
+  transition: color var(--ast-dur) ease;
+}
+
+.ast-breadcrumbs__link:hover {
+  color: var(--ast-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.ast-breadcrumbs__current {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-medium);
+}
+
+/* ==========================================================================
+   5.11 ТАБЫ
+   .ast-tabs - ряд ссылок/кнопок; активный таб: .is-active, aria-current="page"
+   или aria-selected="true". На мобильном ряд скроллится по горизонтали.
+   ========================================================================== */
+.ast-tabs {
+  display: flex;
+  gap: clamp(16px, 3vw, 26px);
+  margin: 0 0 var(--ast-space-6);
+  padding: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ast-border);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ast-border-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ast-tabs > li {
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+}
+
+.ast-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  flex: none;
+  min-height: var(--ast-tap-min);
+  margin-bottom: -1px;
+  padding: 6px 2px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ast-fg-muted);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease;
+}
+
+.ast-tab:hover {
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-tab.is-active,
+.ast-tab[aria-current='page'],
+.ast-tab[aria-selected='true'] {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+  border-bottom-color: var(--ast-link);
+}
+
+.ast-tab.is-active:hover,
+.ast-tab[aria-current='page']:hover,
+.ast-tab[aria-selected='true']:hover {
+  color: var(--ast-fg);
+}
+
+/* Внутренний фокус, чтобы кольцо не обрезалось горизонтальным скроллом. */
+.ast-tab:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--ast-radius-xs);
+}
+
+.ast-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1;
+}
+
+/* ==========================================================================
+   5.12 ПУСТЫЕ СОСТОЯНИЯ
+   <div class="ast-empty">
+     <div class="ast-empty__icon" aria-hidden="true">✦</div>
+     <h2 class="ast-empty__title">Пока пусто</h2>
+     <p class="ast-empty__text">…</p>
+     <div class="ast-empty__actions"><a class="ast-btn ast-btn--primary" …>…</a></div>
+   </div>
+   --compact - для колонок и сайдбаров, --error - для сбоев загрузки.
+   ========================================================================== */
+.ast-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ast-space-3);
+  padding: clamp(32px, 6vw, 56px) var(--ast-space-5);
+  border: 1px dashed var(--ast-border-strong);
+  border-radius: var(--ast-card-radius);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg);
+  text-align: center;
+}
+
+.ast-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--ast-space-1);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-round);
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-link);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.ast-empty__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ast-empty__title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+.ast-empty__text {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-2);
+}
+
+.ast-empty--compact {
+  gap: var(--ast-space-2);
+  padding: var(--ast-space-7) var(--ast-space-4);
+  border-radius: var(--ast-radius-lg);
+}
+
+.ast-empty--compact .ast-empty__icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+.ast-empty--compact .ast-empty__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ast-empty--compact .ast-empty__title {
+  font-size: var(--ast-fs-lg);
+}
+
+.ast-empty--compact .ast-empty__text {
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-empty--error {
+  border-color: var(--ast-danger-fg);
+}
+
+.ast-empty--error .ast-empty__icon {
+  color: var(--ast-danger-fg);
+}
+
+/* ==========================================================================
+   5.13 ТОСТЫ
+   Контейнер фиксирован внизу справа (на мобильном - по ширине экрана).
+   Тост всегда тёмный, чтобы читаться на любой поверхности; акцент слева -
+   по смыслу. role="status" для успеха/инфо, role="alert" для ошибок;
+   закрытие - кнопка .ast-toast__close (JS навешивается позже).
+   ========================================================================== */
+.ast-toasts {
+  position: fixed;
+  z-index: var(--ast-z-toast);
+  right: var(--ast-space-4);
+  bottom: var(--ast-space-4);
+  left: var(--ast-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .ast-toasts {
+    right: var(--ast-space-6);
+    bottom: var(--ast-space-6);
+    left: auto;
+    width: min(380px, calc(100vw - 48px));
+  }
+}
+
+.ast-toast {
+  --ast-toast-accent: var(--ast-info-fg);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-left: 3px solid var(--ast-toast-accent);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-fg);
+  box-shadow: var(--ast-shadow-toast);
+  pointer-events: auto;
+  animation: ast-toast-in var(--ast-dur-slow) var(--ast-ease) both;
+}
+
+.ast-toast--info {
+  --ast-toast-accent: var(--ast-info-fg);
+}
+
+.ast-toast--success {
+  --ast-toast-accent: var(--ast-success-fg);
+}
+
+.ast-toast--danger,
+.ast-toast--error {
+  --ast-toast-accent: var(--ast-danger-fg);
+}
+
+.ast-toast--warning {
+  --ast-toast-accent: var(--ast-gold-fg);
+}
+
+.ast-toast__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--ast-toast-accent);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ast-toast__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ast-toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ast-toast__title {
+  margin: 0 0 2px;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-toast__text {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-toast__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--ast-tap-min);
+  height: var(--ast-tap-min);
+  margin: -10px -10px -10px 0;
+  border-radius: var(--ast-radius-round);
+  background-color: transparent;
+  color: var(--ast-fg-muted);
+  font-size: 20px;
+  line-height: 1;
+  transition:
+    background-color var(--ast-dur) ease,
+    color var(--ast-dur) ease;
+}
+
+.ast-toast__close:hover {
+  background-color: rgba(219, 233, 255, 0.1);
+  color: var(--ast-fg);
+}
+
+@keyframes ast-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   6. REDUCED-MOTION
+   Убираем движение, сохраняя мгновенную смену состояний.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ast-btn:active,
+  .ast-chip:active {
+    transform: none;
+  }
+
+  .ast-card--interactive:hover,
+  .ast-card--book:hover .ast-card__cover img,
+  .ast-card--interactive:hover .ast-card__media img,
+  .ast-card--interactive:focus-within .ast-card__media img {
+    transform: none;
+  }
+}

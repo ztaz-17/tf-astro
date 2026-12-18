@@ -1,0 +1,63 @@
+{#
+/**
+ * @file
+ * Блок hero главной: тёмный первый экран с обложками книг.
+ *
+ * Ожидает block: eyebrow, title, subtitle, text, primary, secondary, meta,
+ * images. Ссылки и изображения уже подготовлены HomeBuilder; пустые поля
+ * не выводятся. Если обложек нет, остаются планета и орбита.
+ */
+#}
+{% set has_media = block.images is not empty %}
+<section class="ast-front-hero ast-section--dark ast-starfield"{% if block.title %} aria-labelledby="ast-home-hero-title"{% endif %}>
+  <div class="ast-container ast-front-hero__inner">
+    <div class="ast-front-hero__copy">
+      {% if block.eyebrow %}
+        <p class="ast-eyebrow ast-eyebrow--dot">{{ block.eyebrow }}</p>
+      {% endif %}
+      {% if block.title %}
+        <h1 id="ast-home-hero-title" class="ast-display ast-front-hero__title">{{ block.title }}</h1>
+      {% endif %}
+      {% if block.subtitle %}
+        <p class="ast-front-hero__sub">{{ block.subtitle }}</p>
+      {% endif %}
+      {% if block.text %}
+        <p class="ast-front-hero__text">{{ block.text }}</p>
+      {% endif %}
+      {% if block.primary or block.secondary %}
+        <div class="ast-front-hero__actions">
+          {% if block.primary %}
+            <a class="ast-btn ast-btn--primary" href="{{ block.primary.url }}">{{ block.primary.label }}</a>
+          {% endif %}
+          {% if block.secondary %}
+            <a class="ast-btn ast-btn--secondary" href="{{ block.secondary.url }}">{{ block.secondary.label }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if block.meta is not empty %}
+        <div class="ast-front-hero__meta">
+          {% for item in block.meta %}
+            <div class="ast-front-hero__meta-item">
+              {% if item.value %}<strong>{{ item.value }}</strong>{% endif %}
+              {% if item.label %}<span>{{ item.label }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ast-front-hero__art">
+      <span class="ast-front-hero__planet" aria-hidden="true"></span>
+      <span class="ast-front-hero__orbit" aria-hidden="true"></span>
+      {% if has_media %}
+        <div class="ast-front-hero__books">
+          {% for image in block.images %}
+            <figure class="ast-front-hero__book ast-front-hero__book--{{ loop.index }}">
+              <img src="{{ image.src }}" alt="{{ image.alt }}"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %}{% if loop.first %} fetchpriority="high"{% endif %} decoding="async">
+            </figure>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>

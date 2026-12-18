@@ -1,0 +1,21 @@
+uuid: 8fc33a01-5bba-45e7-85e7-5182915b7a50
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_model
+    - node.type.contest
+  module:
+    - options
+id: node.contest.field_model
+field_name: field_model
+entity_type: node
+bundle: contest
+label: 'Модель оценки'
+description: 'Жюри / Голосование / Смешанная. Для смешанной веса берутся из настроек конкурсов.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

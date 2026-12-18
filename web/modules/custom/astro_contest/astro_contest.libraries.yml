@@ -1,0 +1,10 @@
+contest:
+  version: VERSION
+  css:
+    component:
+      css/contest.css: {}
+  js:
+    js/contest.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

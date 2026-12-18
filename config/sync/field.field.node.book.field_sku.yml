@@ -1,0 +1,19 @@
+uuid: 10efbfb6-91b7-40b1-95d7-87bf66c609c8
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_sku
+    - node.type.book
+id: node.book.field_sku
+field_name: field_sku
+entity_type: node
+bundle: book
+label: SKU
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -1,0 +1,275 @@
+{#
+/**
+ * @file
+ * Шаблон книги / тома (book).
+ *
+ * Полная страница: заголовок, обложка, аннотация, характеристики, блок
+ * «Магазин» (цена, статус, SKU, кнопка покупки или честное состояние
+ * «ссылка уточняется»), отрывок, галерея, блок «Вселенная» (3 точки),
+ * связанные материалы, «Поделиться», комментарии.
+ * Teaser: карточка .ast-card--book для листингов.
+ *
+ * Данные блоков «Магазин», «Вселенная» и связанных материалов готовит
+ * astro_public_preprocess_node() в переменной astro_book (сервис
+ * astro_public.content). Внешние .ast-section / .ast-container не выводятся:
+ * их даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-book',
+    'ast-node',
+    'ast-node--book',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{# Наличие значения в поле: поле есть в display и у сущности есть данные. #}
+{% set has_cover = (content.field_cover is defined) and (node.field_cover is not empty) %}
+{% set has_annotation = (content.field_annotation is defined) and (node.field_annotation is not empty) %}
+{% set has_author = (content.field_author is defined) and (node.field_author is not empty) %}
+{% set has_age_rating = (content.field_age_rating is defined) and (node.field_age_rating is not empty) %}
+{% set has_characteristics = (content.field_characteristics is defined) and (node.field_characteristics is not empty) %}
+{% set has_excerpt = (content.field_excerpt is defined) and (node.field_excerpt is not empty) %}
+{% set has_gallery = (content.field_gallery is defined) and (node.field_gallery is not empty) %}
+{% set comments = content.field_comments is defined ? content.field_comments : (astro_comments|default(null)) %}
+{% set show_comments = comments and (astro_comments_visible is defined ? astro_comments_visible : true) %}
+{# Данные astro_public: магазин, вселенная, связанные материалы, ссылки. #}
+{% set ab = astro_book|default({}) %}
+{% set shop = ab.shop|default({}) %}
+{% set universe = ab.universe|default([]) %}
+{% set related = ab.related|default([]) %}
+{% set labels = ab.labels|default({}) %}
+{{ attach_library('astro/node') }}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--book', 'ast-card--interactive') }}>
+    {% if has_cover %}
+      <div class="ast-card__cover">{{ content.field_cover }}</div>
+    {% endif %}
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ ab.eyebrow|default('Книга'|t) }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_annotation %}
+        <div class="ast-card__text ast-prose">{{ content.field_annotation }}</div>
+      {% endif %}
+      <div class="ast-card__footer">
+        {% if shop.price is defined and shop.price %}
+          <div class="ast-card__price">{{ shop.price }}</div>
+        {% elseif content.field_price is defined and node.field_price is not empty %}
+          <div class="ast-card__price">{{ content.field_price }}</div>
+        {% endif %}
+        <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ url }}">{{ 'Подробнее'|t }}</a>
+      </div>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <div class="ast-grid ast-grid--sidebar">
+      <div class="ast-stack">
+        <header class="ast-node__header ast-stack">
+          {{ title_prefix }}
+          <div class="ast-cluster">
+            <p class="ast-eyebrow ast-eyebrow--dot">{{ ab.eyebrow|default('Книга'|t) }}</p>
+            {% if has_age_rating %}
+              <div class="ast-badge ast-badge--neutral">{{ content.field_age_rating }}</div>
+            {% endif %}
+            {% if shop.status is defined and shop.status.key %}
+              <div class="ast-badge ast-badge--{{ shop.status.modifier|default('neutral') }} ast-badge--dot">{{ shop.status.label }}</div>
+            {% endif %}
+          </div>
+          <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+          {% if has_author %}
+            <div class="ast-card__meta ast-node__meta">{{ content.field_author }}</div>
+          {% endif %}
+          {{ title_suffix }}
+        </header>
+        {% if has_annotation %}
+          <div class="ast-prose ast-node__annotation">{{ content.field_annotation }}</div>
+        {% endif %}
+        {% if has_characteristics %}
+          <section class="ast-node__section ast-stack">
+            <h2>{{ 'Характеристики'|t }}</h2>
+            <div class="ast-prose">{{ content.field_characteristics }}</div>
+          </section>
+        {% endif %}
+      </div>
+
+      {% if has_cover or shop is not empty %}
+        <aside class="ast-stack ast-book__aside">
+          {% if has_cover %}
+            <div class="ast-card ast-card--book">
+              <div class="ast-card__cover">{{ content.field_cover }}</div>
+            </div>
+          {% endif %}
+          {% if shop is not empty %}
+            <section class="ast-card ast-book-shop" aria-labelledby="book-shop-title">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'Магазин'|t }}</p>
+                <h2 id="book-shop-title" class="ast-card__title">{{ 'Купить книгу'|t }}</h2>
+                {% if shop.price %}
+                  <p class="ast-book-shop__price">{{ shop.price }}</p>
+                {% else %}
+                  <p class="ast-book-shop__price">{{ shop.price_missing|default('Цена уточняется'|t) }}</p>
+                {% endif %}
+                <div class="ast-book-shop__meta">
+                  <span class="ast-badge ast-badge--{{ shop.status.modifier|default('neutral') }} ast-badge--dot">{{ shop.status.label }}</span>
+                  {% if shop.sku %}
+                    <span class="ast-card__meta">{{ labels.sku_label|default('Артикул'|t) }}: {{ shop.sku }}</span>
+                  {% endif %}
+                </div>
+                {% if shop.link_pending %}
+                  <p class="ast-book-shop__note">{{ shop.note }}{% if shop.contacts %} <a href="{{ shop.contacts.url }}">{{ shop.contacts.label }}</a>{% endif %}</p>
+                {% endif %}
+                <div class="ast-book-shop__actions">
+                  {% if shop.cta %}
+                    <a class="ast-btn ast-btn--primary ast-btn--block" href="{{ shop.cta.url }}"{% if shop.cta.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ shop.cta.label }}</a>
+                  {% elseif shop.fallback_cta %}
+                    <a class="ast-btn ast-btn--primary ast-btn--block" href="{{ shop.fallback_cta.url }}"{% if shop.fallback_cta.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ shop.fallback_cta.label }}</a>
+                  {% endif %}
+                  {% if ab.shop_link %}
+                    <a class="ast-btn ast-btn--secondary ast-btn--block" href="{{ ab.shop_link.url }}">{{ ab.shop_all_label|default('Все издания'|t) }}</a>
+                  {% endif %}
+                </div>
+                {% if shop.offer or shop.privacy %}
+                  <p class="ast-book-shop__legal">
+                    {% if shop.offer and shop.privacy %}
+                      {{ 'Оформляя заказ, вы соглашаетесь с'|t }}
+                      <a href="{{ shop.offer.url }}"{% if shop.offer.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'офертой'|t }}</a>
+                      {{ 'и'|t }}
+                      <a href="{{ shop.privacy.url }}"{% if shop.privacy.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'политикой конфиденциальности'|t }}</a>.
+                    {% elseif shop.offer %}
+                      {{ 'Перед заказом загляните в'|t }}
+                      <a href="{{ shop.offer.url }}"{% if shop.offer.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'оферту'|t }}</a>.
+                    {% elseif shop.privacy %}
+                      {{ 'Перед заказом загляните в'|t }}
+                      <a href="{{ shop.privacy.url }}"{% if shop.privacy.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'политику конфиденциальности'|t }}</a>.
+                    {% endif %}
+                  </p>
+                {% endif %}
+              </div>
+            </section>
+          {% endif %}
+        </aside>
+      {% endif %}
+    </div>
+
+    {% if has_excerpt %}
+      <section class="ast-card ast-node__excerpt">
+        <div class="ast-card__body">
+          <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Отрывок'|t }}</p>
+          <div class="ast-prose">{{ content.field_excerpt }}</div>
+        </div>
+      </section>
+    {% else %}
+      {# F-03: отрывок обязателен, но текста ещё нет. Не выдумываем его:
+         показываем честное пустое состояние и ведём в «Читать». #}
+      {% set excerpt_ui = ab.excerpt|default({}) %}
+      <section class="ast-card ast-node__excerpt ast-node__excerpt--pending">
+        <div class="ast-card__body">
+          <p class="ast-eyebrow ast-eyebrow--dot">{{ excerpt_ui.eyebrow|default('Отрывок'|t) }}</p>
+          <div class="ast-node__excerpt-pending">
+            <p class="ast-node__excerpt-pending-title">{{ excerpt_ui.pending_title|default('Отрывок готовится'|t) }}</p>
+            {% if excerpt_ui.pending_note is defined and excerpt_ui.pending_note %}
+              <p class="ast-node__excerpt-pending-note">{{ excerpt_ui.pending_note }}</p>
+            {% endif %}
+            {% if ab.read_link %}
+              <p class="ast-node__excerpt-pending-actions">
+                <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ ab.read_link.url }}">{{ excerpt_ui.read_label|default('Читать на сайте'|t) }}</a>
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if has_gallery %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Галерея'|t }}</h2>
+        {{ content.field_gallery }}
+      </section>
+    {% endif %}
+
+    {% if universe is not empty %}
+      <section class="ast-book-universe ast-stack" aria-labelledby="book-universe-title">
+        <div class="ast-section-head">
+          <div>
+            <p class="ast-eyebrow">{{ 'Вселенная'|t }}</p>
+            <h2 id="book-universe-title">{{ 'Где живёт эта история'|t }}</h2>
+          </div>
+          {% if ab.universe_link %}
+            <a class="ast-btn ast-btn--secondary ast-btn--sm ast-book-universe__all" href="{{ ab.universe_link.url }}">{{ ab.universe_all_label|default('Вся карта'|t) }}</a>
+          {% endif %}
+        </div>
+        <div class="ast-grid ast-grid--3">
+          {% for point in universe %}
+            <article class="ast-card ast-card--interactive ast-book-universe__card">
+              <div class="ast-card__body">
+                {% if point.type %}
+                  <div class="ast-cluster"><span class="ast-tag">{{ point.type }}</span></div>
+                {% endif %}
+                <h3 class="ast-card__title">
+                  <a href="{{ point.url }}">{{ point.title }}</a>
+                </h3>
+                {% if point.description %}
+                  <p class="ast-card__text">{{ point.description }}</p>
+                {% endif %}
+                <div class="ast-card__footer">
+                  <span class="ast-card__more">{{ 'Открыть точку'|t }} →</span>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if related is not empty %}
+      <section class="ast-node__section ast-stack" aria-labelledby="book-related-title">
+        <div class="ast-section-head">
+          <div>
+            <p class="ast-eyebrow">{{ 'Связанные материалы'|t }}</p>
+            <h2 id="book-related-title">{{ 'Читать дальше'|t }}</h2>
+          </div>
+        </div>
+        <div class="ast-grid ast-grid--3">
+          {% for item in related %}
+            <article class="ast-card ast-card--interactive ast-card--article">
+              {% if item.image %}
+                <div class="ast-card__media">{{ item.image }}</div>
+              {% endif %}
+              <div class="ast-card__body">
+                <p class="ast-card__eyebrow">{{ item.eyebrow }}</p>
+                <h3 class="ast-card__title">
+                  <a href="{{ item.url }}">{{ item.title }}</a>
+                </h3>
+                {% if item.lead %}
+                  <p class="ast-card__text">{{ item.lead }}</p>
+                {% endif %}
+                <div class="ast-card__footer">
+                  <a class="ast-card__more" href="{{ item.url }}">{{ 'Читать'|t }} →</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <div class="ast-node__share">
+      {% include ['share.html.twig', '@astro/templates/share.html.twig'] %}
+    </div>
+
+    {% if show_comments %}
+      <section class="ast-node__comments" aria-labelledby="book-comments-title">
+        <h2 id="book-comments-title" class="ast-node__comments-title">{{ 'Отзывы'|t }}</h2>
+        {{ comments }}
+      </section>
+    {% endif %}
+  </article>
+{% endif %}

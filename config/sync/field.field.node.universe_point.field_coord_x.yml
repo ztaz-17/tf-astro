@@ -1,0 +1,23 @@
+uuid: 5d31ffd1-a06d-46fd-999c-9eb9d683d65e
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_coord_x
+    - node.type.universe_point
+id: node.universe_point.field_coord_x
+field_name: field_coord_x
+entity_type: node
+bundle: universe_point
+label: 'Координата X'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

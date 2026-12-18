@@ -1,0 +1,26 @@
+uuid: 22399226-b36f-45e0-b87f-0faf2eb87727
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_points
+  module:
+    - user
+id: user.user.field_points
+field_name: field_points
+entity_type: user
+bundle: user
+label: 'Баллы'
+description: 'Сумма баллов за действия на сайте. Кэш для рейтингов, обновляется автоматически.'
+required: false
+translatable: false
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

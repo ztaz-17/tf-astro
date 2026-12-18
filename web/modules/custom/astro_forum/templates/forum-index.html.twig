@@ -1,0 +1,186 @@
+{#
+/**
+ * @file
+ * Главная страница форума (/forum): категории, форумы, статистика, поиск.
+ *
+ * Переменные: categories, stats, latest_topics, members, guest, create_url,
+ * login_url, register_url, rules_url, search_action.
+ */
+#}
+<div class="ast-forum ast-forum--index">
+  <header class="ast-forum__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">Сообщество</p>
+    <h1>Форум</h1>
+    <p class="ast-lead">Здесь обсуждают книги и героев, науку и технику, творчество и конкурсы. Выберите раздел, читайте темы или начните свою.</p>
+    <div class="ast-forum__actions">
+      {% if guest %}
+        <a class="ast-btn ast-btn--secondary" href="{{ login_url }}">Войти, чтобы создать тему</a>
+      {% else %}
+        <a class="ast-btn ast-btn--primary" href="{{ create_url }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+          Создать тему
+        </a>
+      {% endif %}
+      <a class="ast-btn ast-btn--secondary" href="{{ search_action }}">Поиск по форуму</a>
+      <p class="ast-forum__hint">Темы и ответы проходят модерацию по правилам сообщества.</p>
+    </div>
+    <form class="ast-forum-search" method="get" action="{{ search_action }}" role="search" aria-label="Поиск по темам форума">
+      <label class="ast-label" for="forum-q-index">Поиск по форуму</label>
+      <div class="ast-forum-search__row">
+        <input class="ast-input ast-forum-search__input" id="forum-q-index" name="q" type="search" placeholder="Например: Школа Эйнштейна" autocomplete="off">
+        <button class="ast-btn ast-btn--primary ast-forum-search__submit" type="submit">Найти</button>
+      </div>
+      <p class="ast-forum-search__hint">Ищем по заголовкам и тексту тем. Можно выбрать форум на странице результатов.</p>
+    </form>
+  </header>
+
+  <div class="ast-forum-layout">
+    <div class="ast-forum-main">
+      {% if categories is not empty %}
+        <div class="ast-forum-cats">
+          {% for category in categories %}
+            <section class="ast-forum-cat" aria-labelledby="forum-cat-{{ category.tid }}">
+              <div class="ast-forum-cat__head">
+                <span class="ast-forum-cat__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3 21l1.7-4.7A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/></svg>
+                </span>
+                <div class="ast-forum-cat__text">
+                  <h2 class="ast-forum-cat__title" id="forum-cat-{{ category.tid }}">{{ category.title }}</h2>
+                  {% if category.description %}<p class="ast-forum-cat__desc">{{ category.description }}</p>{% endif %}
+                </div>
+                <span class="ast-badge ast-badge--neutral ast-forum-cat__count">Форумов: {{ category.forums|length }}</span>
+              </div>
+              <ul class="ast-forum-list">
+                {% for forum in category.forums %}
+                  <li class="ast-forum-row">
+                    <div class="ast-forum-row__main">
+                      <h3 class="ast-forum-row__title">
+                        <a href="{{ forum.url }}" aria-label="Перейти в форум «{{ forum.title }}»">{{ forum.title }}</a>
+                      </h3>
+                      {% if forum.description %}<p class="ast-forum-row__desc">{{ forum.description }}</p>{% endif %}
+                      <p class="ast-forum-row__meta">
+                        <span>Тем: {{ forum.topics_count }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Сообщений: {{ forum.posts_count }}</span>
+                        {% if not guest %}
+                          <span aria-hidden="true">·</span>
+                          <a href="{{ path('node.add', {'node_type': 'forum_topic'}, {'query': {'forum': forum.tid}}) }}" aria-label="Создать тему в форуме «{{ forum.title }}»">Создать тему</a>
+                        {% endif %}
+                      </p>
+                    </div>
+                    <div class="ast-forum-row__last">
+                      {% if forum.last_topic %}
+                        <span class="ast-forum-row__last-label">Последняя тема</span>
+                        <a href="{{ forum.last_topic.url }}">{{ forum.last_topic.title }}</a>
+                        <span class="ast-forum-row__meta">{{ forum.last_topic.author.name }} · {{ forum.last_topic.created_label }}</span>
+                      {% else %}
+                        <span class="ast-forum-row__last-label">Тем пока нет</span>
+                      {% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="ast-empty ast-empty--compact ast-forum-empty">
+          <p class="ast-empty__title">Разделы форума пока не настроены</p>
+          <p class="ast-empty__text">Как только появятся форумы, здесь можно будет читать темы и отвечать.</p>
+        </div>
+      {% endif %}
+
+      {% if guest %}
+        <div class="ast-forum__guest">
+          <p class="ast-forum__guest-text">Читать форум можно без регистрации. Чтобы создавать темы и отвечать, войдите в аккаунт.</p>
+          <div class="ast-forum__guest-actions">
+            <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ login_url }}">Войти</a>
+            <a class="ast-btn ast-btn--ghost ast-btn--sm" href="{{ register_url }}">Создать аккаунт</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="ast-forum-aside">
+      <section class="ast-card ast-forum-panel" aria-labelledby="forum-stats-title">
+        <div class="ast-card__body">
+          <h2 class="ast-forum-panel__title" id="forum-stats-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            Статистика форума
+          </h2>
+          <div class="ast-forum-stats">
+            <div class="ast-forum-stat"><b>{{ stats.topics }}</b><span>Тем</span></div>
+            <div class="ast-forum-stat"><b>{{ stats.posts }}</b><span>Сообщений</span></div>
+            <div class="ast-forum-stat"><b>{{ stats.members }}</b><span>Участников</span></div>
+          </div>
+          {% if stats.last_activity_label %}
+            <p class="ast-forum-panel__note">Последняя активность: {{ stats.last_activity_label }}</p>
+          {% else %}
+            <p class="ast-forum-panel__note">Пока без активности</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="ast-card ast-forum-panel" aria-labelledby="forum-latest-title">
+        <div class="ast-card__body">
+          <h2 class="ast-forum-panel__title" id="forum-latest-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+            Последние темы
+          </h2>
+          {% if latest_topics is not empty %}
+            <ul class="ast-forum-latest">
+              {% for topic in latest_topics %}
+                <li class="ast-forum-latest__item">
+                  <a class="ast-forum-latest__title" href="{{ topic.url }}">{{ topic.title }}</a>
+                  <span class="ast-forum-latest__meta">{% if topic.forum.title %}{{ topic.forum.title }} · {% endif %}{{ topic.created_label }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="ast-forum-panel__note">Пока тихо: тем ещё нет. Начните первую.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="ast-card ast-forum-panel" aria-labelledby="forum-members-title">
+        <div class="ast-card__body">
+          <h2 class="ast-forum-panel__title" id="forum-members-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M21 20v-2a4 4 0 0 0-3-3.9M16 3.6a3.5 3.5 0 0 1 0 6.8"/></svg>
+            Активные участники
+          </h2>
+          {% if members is not empty %}
+            <ul class="ast-forum-members">
+              {% for member in members %}
+                <li class="ast-forum-members__item">
+                  <span class="ast-avatar ast-avatar--xs" aria-hidden="true">{{ member.initial }}</span>
+                  {% if member.url %}
+                    <a class="ast-forum-members__name" href="{{ member.url }}">{{ member.name }}</a>
+                  {% else %}
+                    <span class="ast-forum-members__name">{{ member.name }}</span>
+                  {% endif %}
+                  <span class="ast-forum-members__count">{{ member.count }} сообщений</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="ast-forum-panel__note">Читатели, которые создавали темы и отвечали в форуме.</p>
+          {% else %}
+            <p class="ast-forum-panel__note">Пока никто не писал в этом форуме.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="ast-card ast-forum-panel" aria-labelledby="forum-rules-title">
+        <div class="ast-card__body">
+          <h2 class="ast-forum-panel__title" id="forum-rules-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M9 12h7M9 16h5M9 8h3"/></svg>
+            Правила
+          </h2>
+          <div class="ast-forum-links">
+            <a href="{{ rules_url }}">Правила форума</a>
+          </div>
+          <p class="ast-forum-panel__note">Перед первым сообщением нужно согласиться с правилами: галочка появится в форме темы или ответа.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

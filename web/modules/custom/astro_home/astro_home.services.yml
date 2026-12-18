@@ -1,0 +1,12 @@
+services:
+  astro_home.builder:
+    class: Drupal\astro_home\HomeBuilder
+    public: true
+    arguments:
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@datetime.time'
+      - '@file_url_generator'
+      - '@comment.statistics'
+      - '@current_user'
+      - '@extension.list.module'

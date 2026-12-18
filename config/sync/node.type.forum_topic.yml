@@ -1,0 +1,11 @@
+uuid: cb28e29d-3a3e-4402-910d-14b2feb1d320
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Тема форума'
+type: forum_topic
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

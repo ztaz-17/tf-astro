@@ -1,0 +1,28 @@
+uuid: 850ef0eb-9fd0-4adf-8f43-3acf4e33a958
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_related
+    - node.type.article
+    - node.type.author
+    - node.type.book
+    - node.type.universe_point
+id: node.universe_point.field_related
+field_name: field_related
+entity_type: node
+bundle: universe_point
+label: 'Связанные статьи/герои'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      article: article
+      author: author
+      book: book
+field_type: entity_reference

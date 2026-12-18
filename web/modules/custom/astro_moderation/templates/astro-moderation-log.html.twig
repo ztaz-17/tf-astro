@@ -1,0 +1,93 @@
+{#
+/**
+ * @file
+ * Журнал действий модерации (маршрут /admin/community/moderation-log).
+ *
+ * Данные готовит ModerationController::log():
+ * - entries: записи журнала (created, actor_name/actor_url, action_label,
+ *   action_class, target_label/target_url, reason);
+ * - filters: ссылки фильтра по действию (all/comment_hidden/comment_restored/
+ *   report_rejected); action: активный фильтр; counts: счётчики;
+ * - has_entries: есть ли записи;
+ * - reports_url: ссылка на очередь жалоб; pager: постраничная навигация.
+ *
+ * Ссылки приходят объектами Url или строятся через path(), поэтому
+ * работают под base path /tf/.
+ */
+#}
+<div class="astro-moderation" data-astro-moderation="log">
+  <div class="astro-moderation__top">
+    <nav class="astro-moderation__tabs" aria-label="{{ 'Разделы модерации'|t }}">
+      <a class="astro-moderation__tab" href="{{ reports_url }}">{{ 'Жалобы'|t }}</a>
+      <a class="astro-moderation__tab" href="{{ forum_reports_url }}">{{ 'Жалобы на темы'|t }}</a>
+      <a class="astro-moderation__tab" href="{{ contest_reports_url }}">{{ 'Жалобы на работы'|t }}</a>
+      <a class="astro-moderation__tab is-active" href="{{ path('astro_moderation.log') }}" aria-current="page">{{ 'Журнал модерации'|t }}</a>
+    </nav>
+  </div>
+
+  <p class="astro-moderation__intro">{{ 'Здесь фиксируются скрытие и восстановление комментариев, а также отклонение жалоб. Записи доступны модераторам и администраторам. Записи не удаляются и не переписываются: история остаётся полной.'|t }}</p>
+
+  <div class="astro-moderation__filters-row">
+    <span class="astro-moderation__filter-label" id="astro-moderation-action-label">{{ 'Действие'|t }}</span>
+    <nav class="astro-moderation__filters" aria-labelledby="astro-moderation-action-label">
+      {% for filter in filters %}
+        <a class="astro-moderation__filter{{ filter.active ? ' is-active' : '' }}" href="{{ filter.url }}"{% if filter.active %} aria-current="true"{% endif %}>
+          {{ filter.label }} <span class="astro-moderation__filter-count">{{ filter.count }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  {% if not has_entries %}
+    <div class="astro-moderation__empty">
+      <p class="astro-moderation__empty-title">{{ 'В журнале пока пусто'|t }}</p>
+      <p class="astro-moderation__empty-text">{{ 'Действия модераторов появятся здесь: скрытие комментариев, восстановление и отклонение жалоб.'|t }}</p>
+      <div class="astro-moderation__actions">
+        <a class="astro-moderation__btn astro-moderation__btn--primary" href="{{ reports_url }}">{{ 'К жалобам'|t }}</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="astro-moderation__table-wrap">
+      <table class="astro-moderation__table">
+        <caption class="visually-hidden">{{ 'Журнал действий модерации'|t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Когда'|t }}</th>
+            <th scope="col">{{ 'Модератор'|t }}</th>
+            <th scope="col">{{ 'Действие'|t }}</th>
+            <th scope="col">{{ 'Объект'|t }}</th>
+            <th scope="col">{{ 'Причина'|t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr id="log-{{ entry.id }}">
+              <td class="astro-moderation__cell-date">
+                <time>{{ entry.created }}</time>
+              </td>
+              <td>
+                {% if entry.actor_url %}
+                  <a href="{{ entry.actor_url }}">{{ entry.actor_name }}</a>
+                {% else %}
+                  {{ entry.actor_name }}
+                {% endif %}
+              </td>
+              <td>
+                <span class="astro-moderation__badge astro-moderation__badge--{{ entry.action_class }}">{{ entry.action_label }}</span>
+              </td>
+              <td>
+                {% if entry.target_url %}
+                  <a href="{{ entry.target_url }}">{{ entry.target_label }}</a>
+                {% else %}
+                  {{ entry.target_label }}
+                {% endif %}
+              </td>
+              <td class="astro-moderation__cell-reason">{{ entry.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pager }}
+  {% endif %}
+</div>

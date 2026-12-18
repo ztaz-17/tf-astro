@@ -1,0 +1,14 @@
+_core:
+  default_config_hash: z5BsBzb3kCImKtg0mI-4meZ3rMj0gKf28dYRgN0Adug
+langcode: ru
+uuid: 6931aa75-f380-43ce-a14c-aa03977af67b
+name: Астровитянка
+mail: admin@xn--80aafykrepike0n.xn--p1ai
+slogan: ''
+page:
+  403: ''
+  404: ''
+  front: /home
+weight_select_max: 100
+default_langcode: ru
+mail_notification: null

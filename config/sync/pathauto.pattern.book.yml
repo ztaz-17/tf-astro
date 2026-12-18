@@ -1,0 +1,23 @@
+uuid: cc374428-f60d-4e68-93e8-1737a67e4770
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.book
+  module:
+    - node
+id: book
+label: 'Книга / том'
+type: 'canonical_entities:node'
+pattern: '/book/[node:title]'
+selection_criteria:
+  f2747e4b-a88f-4bc7-b46f-4be074e42c16:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      book: book
+selection_logic: and
+weight: 1
+relationships: {  }

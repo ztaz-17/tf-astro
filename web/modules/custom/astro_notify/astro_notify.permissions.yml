@@ -1,0 +1,4 @@
+administer astro_notify:
+  title: 'Администрирование уведомлений'
+  description: 'Просмотр и отметка о прочтении уведомлений любого пользователя.'
+  restrict access: true

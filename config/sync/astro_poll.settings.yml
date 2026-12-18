@@ -1,0 +1,6 @@
+_core:
+  default_config_hash: eRnK1HAQVtokUk9S_iuL7hcUYHYMJ7f-OcWhlS0Jmvs
+allow_change: false
+anonymous_voting: true
+anonymous_captcha: true
+anonymous_by_ip: true

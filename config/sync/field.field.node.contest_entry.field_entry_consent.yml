@@ -1,0 +1,21 @@
+uuid: 5f87dc79-06aa-4bc3-89af-a7f0c617cce2
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_entry_consent
+    - node.type.contest_entry
+id: node.contest_entry.field_entry_consent
+field_name: field_entry_consent
+entity_type: node
+bundle: contest_entry
+label: 'Согласие с правилами'
+description: 'Обязательный чекбокс со ссылкой на правила. Согласие автора с правилами конкурса и сообщества.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Вкл
+  off_label: Выкл
+field_type: boolean

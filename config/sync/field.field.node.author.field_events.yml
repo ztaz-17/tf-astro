@@ -1,0 +1,24 @@
+uuid: 6ca8ff90-bbd1-4d41-b0bb-3b7c993d0e28
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_events
+    - node.type.author
+    - node.type.event
+id: node.author.field_events
+field_name: field_events
+entity_type: node
+bundle: author
+label: События
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      event: event
+field_type: entity_reference

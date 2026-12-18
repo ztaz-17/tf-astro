@@ -1,0 +1,38 @@
+uuid: ace2e4a0-11b5-486a-80d3-5f674c3ef768
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_result_image
+    - paragraphs.paragraphs_type.quiz_result
+  module:
+    - image
+id: paragraph.quiz_result.field_result_image
+field_name: field_result_image
+entity_type: paragraph
+bundle: quiz_result
+label: 'Изображение результата'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: quiz/results
+  file_extensions: 'png gif jpg jpeg webp'
+  max_filesize: ''
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: true
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: null
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

@@ -1,0 +1,64 @@
+uuid: 311111c6-fa1e-4618-a30e-266ab7e27a2f
+langcode: ru
+status: true
+dependencies:
+  config:
+    - filter.format.filtered_html
+  module:
+    - ckeditor5
+format: filtered_html
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - heading
+      - bold
+      - italic
+      - '|'
+      - link
+      - '|'
+      - bulletedList
+      - numberedList
+      - '|'
+      - blockQuote
+      - insertTable
+      - drupalInsertImage
+      - '|'
+      - sourceEditing
+  plugins:
+    ckeditor5_heading:
+      enabled_headings:
+        - heading2
+        - heading3
+        - heading4
+    ckeditor5_imageResize:
+      allow_resize: true
+    ckeditor5_list:
+      properties:
+        reversed: true
+        startIndex: true
+        styles: true
+      multiBlock: true
+    ckeditor5_sourceEditing:
+      allowed_tags:
+        - '<a hreflang title target rel>'
+        - '<blockquote cite>'
+        - '<cite>'
+        - '<dd>'
+        - '<dl>'
+        - '<dt>'
+        - '<figcaption>'
+        - '<figure>'
+        - '<h2 id>'
+        - '<h3 id>'
+        - '<h4 id>'
+        - '<iframe src width height frameborder allow allowfullscreen title loading>'
+        - '<img data-entity-uuid data-entity-type>'
+image_upload:
+  status: true
+  scheme: public
+  directory: inline-images
+  max_size: null
+  max_dimensions:
+    width: null
+    height: null

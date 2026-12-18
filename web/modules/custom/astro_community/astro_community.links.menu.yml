@@ -1,0 +1,6 @@
+astro_community.settings:
+  title: 'Комментарии и обсуждения'
+  description: 'Правила публикации, антиспам, окно редактирования и уведомления.'
+  route_name: astro_community.settings
+  parent: 'system.admin_config'
+  weight: 20

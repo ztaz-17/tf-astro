@@ -1,0 +1,80 @@
+uuid: b23534f2-19ee-4e5e-9dfd-41ec57c6ff4a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.universe_point.field_coord_x
+    - field.field.node.universe_point.field_coord_y
+    - field.field.node.universe_point.field_description
+    - field.field.node.universe_point.field_image
+    - field.field.node.universe_point.field_related
+    - field.field.node.universe_point.field_type
+    - node.type.universe_point
+  module:
+    - image
+    - text
+    - user
+id: node.universe_point.default
+targetEntityType: node
+bundle: universe_point
+mode: default
+content:
+  field_coord_x:
+    type: number_integer
+    label: hidden
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_coord_y:
+    type: number_integer
+    label: hidden
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 30
+    region: content
+  field_description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 40
+    region: content
+  field_image:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_related:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 50
+    region: content
+  field_type:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  langcode: true

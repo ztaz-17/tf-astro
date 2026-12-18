@@ -1,0 +1,69 @@
+{#
+/**
+ * @file
+ * Шаблон страницы (page): помощь, правовые документы, контакты.
+ *
+ * Читальная страница: eyebrow по типу документа («Помощь» для /help и
+ * /contacts, «Документы» для /privacy /rules /terms /offer), заголовок,
+ * карточка с телом в .ast-prose и навигация по соседним страницам помощи.
+ * Если текст ещё черновик (первый абзац тела начинается с «Черновик.»),
+ * карточка получает класс .ast-doc--draft и плашку.
+ *
+ * Данные astro_doc (eyebrow, draft, nav) готовит astro_public_preprocess_node().
+ * Внешние .ast-section / .ast-container даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-page',
+    'ast-node',
+    'ast-node--page',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set doc = astro_doc|default({}) %}
+{% set has_body = (content.field_body is defined) and (node.field_body is not empty) %}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--article', 'ast-card--interactive') }}>
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ doc.eyebrow|default('Страница'|t) }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      <a class="ast-card__more" href="{{ url }}">{{ 'Читать'|t }} →</a>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-doc', doc.draft ? 'ast-doc--draft') }}>
+    <header class="ast-doc__head ast-stack">
+      {{ title_prefix }}
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ doc.eyebrow|default('Страница'|t) }}</p>
+      <h1{{ title_attributes.addClass('ast-doc__title') }}>{{ label }}</h1>
+      {{ title_suffix }}
+    </header>
+
+    {% if has_body %}
+      <div class="ast-card ast-doc__card">
+        <div class="ast-prose">{{ content.field_body }}</div>
+      </div>
+    {% else %}
+      <div class="ast-empty ast-empty--compact">
+        <p class="ast-empty__title">{{ 'Текст страницы готовится'|t }}</p>
+        <p class="ast-empty__text">{{ 'Содержимое появится здесь позже. Пока можно заглянуть в раздел «Помощь».'|t }}</p>
+      </div>
+    {% endif %}
+
+    {% if doc.nav is not empty %}
+      <nav class="ast-doc-nav" aria-label="{{ 'Помощь и документы'|t }}">
+        {% for item in doc.nav %}
+          <a class="ast-chip{{ item.active ? ' is-active' }}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </article>
+{% endif %}

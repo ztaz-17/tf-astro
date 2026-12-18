@@ -1,0 +1,700 @@
+/*
+ * Astro Moderation: очередь жалоб, журнал модерации и формы решений.
+ *
+ * Стили самодостаточны: работают и в теме astro (переменные --ast-*),
+ * и в другой admin-теме, где переменных темы нет (значения-фолбэки).
+ */
+
+.astro-moderation {
+  --am-text: var(--ast-text, #0c1d3c);
+  --am-muted: var(--ast-muted, #607392);
+  --am-muted-strong: var(--ast-muted-strong, #4f6180);
+  --am-line: var(--ast-line, #d8e4f6);
+  --am-line-strong: var(--ast-line-strong, #b7c7e0);
+  --am-surface: var(--ast-white, #ffffff);
+  --am-soft: var(--ast-neutral-soft, #eef3fc);
+  --am-blue: var(--ast-blue, #2f6bff);
+  --am-blue-deep: var(--ast-blue-deep, #2455d8);
+  --am-blue-soft: var(--ast-blue-soft, #eef4ff);
+  --am-danger: var(--ast-danger, #c63d2a);
+  --am-danger-soft: var(--ast-danger-soft, #ffedea);
+  --am-success: var(--ast-success, #177c6a);
+  --am-success-soft: var(--ast-success-soft, #e3f8f3);
+  --am-gold-text: var(--ast-gold-text, #8a6410);
+  --am-gold-soft: var(--ast-gold-soft, #fbf2da);
+
+  display: grid;
+  gap: 16px;
+  color: var(--am-text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.astro-moderation a {
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation a:hover {
+  color: var(--am-text);
+}
+
+.astro-moderation a:focus-visible,
+.astro-moderation-form .button:focus-visible,
+.astro-moderation__btn:focus-visible {
+  outline: 3px solid var(--am-blue);
+  outline-offset: 2px;
+}
+
+/* Верхняя полоса: вкладки и ссылка на все комментарии. */
+.astro-moderation__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  border-bottom: 1px solid var(--am-line);
+  padding-bottom: 10px;
+}
+
+.astro-moderation__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.astro-moderation__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--am-line-strong);
+  border-radius: 999px;
+  color: var(--am-muted-strong);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  background: var(--am-surface);
+}
+
+.astro-moderation__tab:hover {
+  border-color: var(--am-blue);
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation__tab.is-active {
+  background: var(--am-blue);
+  border-color: var(--am-blue);
+  color: #fff;
+}
+
+.astro-moderation__link {
+  font-size: 14px;
+}
+
+.astro-moderation__intro {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--am-muted-strong);
+}
+
+/* Фильтр по статусу. */
+.astro-moderation__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.astro-moderation__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--am-line-strong);
+  border-radius: 999px;
+  color: var(--am-muted-strong);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--am-surface);
+}
+
+.astro-moderation__filter:hover {
+  border-color: var(--am-blue);
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation__filter.is-active {
+  background: var(--am-blue-soft);
+  border-color: var(--am-blue);
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation__filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--am-soft);
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.astro-moderation__filter.is-active .astro-moderation__filter-count {
+  background: #fff;
+  color: var(--am-blue-deep);
+}
+
+/* Строка фильтров: подпись, пилюли, счётчик. */
+.astro-moderation__filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.astro-moderation__filter-label {
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.astro-moderation__counter {
+  margin: 0 0 0 auto;
+  color: var(--am-muted-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Пустое состояние. */
+.astro-moderation__empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 24px;
+  border: 1px dashed var(--am-line-strong);
+  border-radius: 14px;
+  background: var(--am-surface);
+}
+
+.astro-moderation__empty-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.astro-moderation__empty-text {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--am-muted-strong);
+}
+
+/* Список жалоб. */
+.astro-moderation__list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.astro-moderation__card {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--am-line);
+  border-left: 4px solid var(--am-line-strong);
+  border-radius: 14px;
+  background: var(--am-surface);
+}
+
+.astro-moderation__card--new {
+  border-left-color: var(--am-blue);
+}
+
+.astro-moderation__card--resolved {
+  border-left-color: var(--am-success);
+}
+
+.astro-moderation__card--rejected {
+  border-left-color: var(--am-muted, #607392);
+}
+
+.astro-moderation__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.astro-moderation__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.astro-moderation__id {
+  font-weight: 700;
+  color: var(--am-muted-strong);
+}
+
+.astro-moderation__date {
+  color: var(--am-muted-strong);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.astro-moderation__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: var(--am-soft);
+  color: var(--am-muted-strong);
+}
+
+.astro-moderation__badge--new {
+  background: var(--am-blue-soft);
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation__badge--resolved,
+.astro-moderation__badge--comment_restored,
+.astro-moderation__badge--published {
+  background: var(--am-success-soft);
+  color: var(--am-success);
+}
+
+.astro-moderation__badge--rejected,
+.astro-moderation__badge--hidden,
+.astro-moderation__badge--comment_hidden {
+  background: var(--am-danger-soft);
+  color: var(--am-danger);
+}
+
+.astro-moderation__badge--report_rejected,
+.astro-moderation__badge--forum_report_rejected {
+  background: var(--am-gold-soft);
+  color: var(--am-gold-text);
+}
+
+.astro-moderation__badge--forum_topic_hidden,
+.astro-moderation__badge--user_blocked {
+  background: var(--am-danger-soft);
+  color: var(--am-danger);
+}
+
+.astro-moderation__badge--forum_topic_restored {
+  background: var(--am-success-soft);
+  color: var(--am-success);
+}
+
+.astro-moderation__badge--forum_topic_pinned,
+.astro-moderation__badge--forum_topic_unpinned,
+.astro-moderation__badge--forum_topic_closed,
+.astro-moderation__badge--forum_topic_opened,
+.astro-moderation__badge--forum_topic_moved,
+.astro-moderation__badge--contest_results_published,
+.astro-moderation__badge--contest_vote_changed,
+.astro-moderation__badge--contest_vote_annulled {
+  background: var(--am-blue-soft);
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation__badge--contest_entry_published {
+  background: var(--am-success-soft);
+  color: var(--am-success);
+}
+
+.astro-moderation__badge--contest_entry_rejected,
+.astro-moderation__badge--contest_entry_disqualified {
+  background: var(--am-danger-soft);
+  color: var(--am-danger);
+}
+
+.astro-moderation__badge--contest_report_rejected {
+  background: var(--am-gold-soft);
+  color: var(--am-gold-text);
+}
+
+/* Пары «причина / заявитель / модератор». */
+.astro-moderation__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0;
+}
+
+.astro-moderation__meta-item {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.astro-moderation__meta dt {
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.astro-moderation__meta dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Тексты жалобы и комментария. */
+.astro-moderation__quote,
+.astro-moderation__comment,
+.astro-moderation__resolution {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--am-soft);
+}
+
+.astro-moderation__quote-label {
+  margin: 0;
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.astro-moderation__quote-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.astro-moderation__comment {
+  background: var(--am-surface);
+  border: 1px solid var(--am-line);
+}
+
+.astro-moderation__comment-meta {
+  margin: 0;
+  color: var(--am-muted-strong);
+  font-size: 13px;
+}
+
+.astro-moderation__comment-meta a {
+  font-weight: 700;
+}
+
+.astro-moderation__comment-text {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--am-text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.astro-moderation__comment-empty {
+  margin: 0;
+  color: var(--am-muted-strong);
+  font-style: italic;
+}
+
+.astro-moderation__quote-text--empty {
+  color: var(--am-muted-strong);
+  font-style: italic;
+}
+
+.astro-moderation__meta-label {
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.astro-moderation__quote-text,
+.astro-moderation__comment-text,
+.astro-moderation__cell-reason {
+  overflow-wrap: anywhere;
+}
+
+/* Кнопки действий. */
+.astro-moderation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.astro-moderation__btn,
+.astro-moderation-form .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.astro-moderation__btn--primary,
+.astro-moderation-form .button--primary {
+  background: var(--am-blue);
+  border-color: var(--am-blue);
+  color: #fff;
+}
+
+.astro-moderation__btn--primary:hover,
+.astro-moderation-form .button--primary:hover {
+  background: var(--am-blue-deep);
+  border-color: var(--am-blue-deep);
+  color: #fff;
+}
+
+.astro-moderation__btn--secondary,
+.astro-moderation-form .button:not(.button--primary) {
+  background: var(--am-surface);
+  border-color: var(--am-line-strong);
+  color: var(--am-text);
+}
+
+.astro-moderation__btn--secondary:hover,
+.astro-moderation-form .button:not(.button--primary):hover {
+  border-color: var(--am-blue);
+  color: var(--am-blue-deep);
+}
+
+.astro-moderation__btn--danger {
+  background: var(--am-danger-soft);
+  border-color: var(--am-danger);
+  color: var(--am-danger);
+}
+
+.astro-moderation__btn--danger:hover {
+  background: var(--am-danger);
+  color: #fff;
+}
+
+/* Журнал: таблица. */
+.astro-moderation__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--am-line);
+  border-radius: 14px;
+  background: var(--am-surface);
+}
+
+.astro-moderation__table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.astro-moderation__table th,
+.astro-moderation__table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--am-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.astro-moderation__table thead th {
+  background: var(--am-soft);
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.astro-moderation__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.astro-moderation__cell-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.astro-moderation__cell-reason {
+  min-width: 200px;
+  white-space: pre-line;
+}
+
+/* Формы жалобы и решений. */
+.astro-moderation-form {
+  --am-text: var(--ast-text, #0c1d3c);
+  --am-muted-strong: var(--ast-muted-strong, #4f6180);
+  --am-line: var(--ast-line, #d8e4f6);
+  --am-line-strong: var(--ast-line-strong, #b7c7e0);
+  --am-surface: var(--ast-white, #ffffff);
+  --am-soft: var(--ast-neutral-soft, #eef3fc);
+  --am-blue: var(--ast-blue, #2f6bff);
+  --am-blue-deep: var(--ast-blue-deep, #2455d8);
+  --am-danger: var(--ast-danger, #c63d2a);
+  --am-danger-soft: var(--ast-danger-soft, #ffedea);
+
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 0 24px;
+  color: var(--am-text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.astro-moderation-form > p,
+.astro-moderation-form .astro-moderation__excerpt {
+  margin: 0;
+}
+
+.astro-moderation-form .astro-moderation__excerpt {
+  padding: 10px 12px;
+  border: 1px solid var(--am-line);
+  border-left: 3px solid var(--am-blue);
+  border-radius: 10px;
+  background: var(--am-soft);
+  color: var(--am-text);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.astro-moderation-form .astro-moderation__notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--am-line-strong);
+  border-left: 3px solid var(--am-blue);
+  border-radius: 10px;
+  background: var(--am-soft);
+  color: var(--am-text);
+}
+
+.astro-moderation-form .astro-moderation__quote-label {
+  color: var(--am-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.astro-moderation-form .astro-moderation__hint {
+  margin: 0;
+  color: var(--am-muted-strong);
+  font-size: 13px;
+}
+
+.astro-moderation-form .astro-moderation__reasons {
+  padding: 8px 11px;
+  border: 1px solid var(--am-line, #d8e4f6);
+  border-radius: 10px;
+  background: var(--am-soft, #eef3fc);
+  font-size: 13px;
+}
+
+.astro-moderation-form .astro-moderation__reasons summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.astro-moderation-form .astro-moderation__reasons ul {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.astro-moderation-form .astro-moderation__comment-meta {
+  margin: 0;
+  color: var(--am-muted-strong);
+  font-size: 13px;
+}
+
+.astro-moderation-form .form-item {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.astro-moderation-form label {
+  font-weight: 600;
+}
+
+.astro-moderation-form select,
+.astro-moderation-form textarea,
+.astro-moderation-form input[type="text"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--am-line-strong, #b7c7e0);
+  border-radius: 10px;
+  background: var(--am-surface, #fff);
+  color: var(--am-text, #0c1d3c);
+  font: inherit;
+  line-height: 1.4;
+}
+
+.astro-moderation-form select:focus-visible,
+.astro-moderation-form textarea:focus-visible,
+.astro-moderation-form input[type="text"]:focus-visible {
+  outline: 3px solid var(--am-blue);
+  outline-offset: 1px;
+}
+
+.astro-moderation-form .description {
+  color: var(--am-muted-strong);
+  font-size: 13px;
+}
+
+.astro-moderation-form .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.astro-moderation-form .form-actions .button {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .astro-moderation__card {
+    padding: 14px;
+  }
+
+  .astro-moderation__meta {
+    gap: 8px 18px;
+  }
+
+  .astro-moderation-form .form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .astro-moderation-form .form-actions .button {
+    width: 100%;
+  }
+}

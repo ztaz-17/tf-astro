@@ -1,0 +1,19 @@
+uuid: 003a3bdf-28c0-424b-81f0-5871ec7c0d2f
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - text
+id: node.field_poll_question
+field_name: field_poll_question
+entity_type: node
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

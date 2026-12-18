@@ -1,0 +1,21 @@
+uuid: 12cb3fad-2af9-42d3-9086-1748734ae602
+langcode: ru
+status: true
+dependencies:
+  module:
+    - paragraphs
+    - text
+_core:
+  default_config_hash: tI1Ljpf4c7Y9gZUK8BJZV11D367mJMLW-sPOkEtnfRM
+id: paragraph.field_question_explanation
+field_name: field_question_explanation
+entity_type: paragraph
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

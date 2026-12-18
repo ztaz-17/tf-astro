@@ -1,0 +1,6 @@
+astro_poll.settings:
+  title: 'Опросы'
+  description: 'Общие настройки голосования: смена голоса, голосование гостей, капча и проверка по IP.'
+  route_name: astro_poll.settings
+  parent: 'system.admin_config_content'
+  weight: 20

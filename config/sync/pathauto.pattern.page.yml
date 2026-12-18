@@ -1,0 +1,23 @@
+uuid: 22011d34-28da-41a5-a8e5-027236b4e1f7
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.page
+  module:
+    - node
+id: page
+label: Страница
+type: 'canonical_entities:node'
+pattern: '/[node:title]'
+selection_criteria:
+  2d7dd4c7-eed3-4b8e-96a9-d89eeccd6ed4:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      page: page
+selection_logic: and
+weight: 7
+relationships: {  }

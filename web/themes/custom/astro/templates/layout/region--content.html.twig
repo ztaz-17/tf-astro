@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * Контент-регион темы «Астровитянка».
+ *
+ * Выводит содержимое content-региона: блоки приходят готовыми. Старый
+ * статичный скелет главной удалён: главная строится управляемыми блоками
+ * модуля astro_home (маршрут astro_home.front), и page.html.twig печатает
+ * page.content напрямую, без внешнего .ast-container / .ast-section.
+ *
+ * Available variables:
+ * - content: The content for this region, typically blocks.
+ * - attributes: HTML attributes for the region <div>.
+ * - region: The name of the region variable.
+ *
+ * @see \Drupal\Core\Theme\ThemePreprocess::preprocessRegion()
+ */
+#}
+{% if content %}
+  <div{{ attributes.addClass('region', 'ast-region', 'region-content', 'ast-region--content') }}>
+    {{ content }}
+  </div>
+{% endif %}

@@ -1,0 +1,54 @@
+astro_notify.notifications:
+  path: '/user/{user}/notifications'
+  defaults:
+    _controller: '\Drupal\astro_notify\Controller\NotificationController::listing'
+    _title: 'Уведомления'
+  requirements:
+    _custom_access: '\Drupal\astro_notify\Controller\NotificationController::access'
+  options:
+    parameters:
+      user:
+        type: entity:user
+    no_cache: TRUE
+
+astro_notify.notifications.read:
+  path: '/user/{user}/notifications/read/{notification}'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\astro_notify\Controller\NotificationController::markRead'
+    _title: 'Отметить уведомление прочитанным'
+  requirements:
+    _custom_access: '\Drupal\astro_notify\Controller\NotificationController::access'
+    _csrf_token: 'TRUE'
+  options:
+    parameters:
+      user:
+        type: entity:user
+      notification:
+        type: entity:notification
+    no_cache: TRUE
+
+astro_notify.notifications.read_all:
+  path: '/user/{user}/notifications/read-all'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\astro_notify\Controller\NotificationController::markAllRead'
+    _title: 'Отметить все уведомления прочитанными'
+  requirements:
+    _custom_access: '\Drupal\astro_notify\Controller\NotificationController::access'
+    _csrf_token: 'TRUE'
+  options:
+    parameters:
+      user:
+        type: entity:user
+    no_cache: TRUE
+
+astro_notify.admin.collection:
+  path: '/admin/content/notifications'
+  defaults:
+    _entity_list: 'notification'
+    _title: 'Уведомления'
+  requirements:
+    _permission: 'administer astro_notify'
+  options:
+    _admin_route: TRUE

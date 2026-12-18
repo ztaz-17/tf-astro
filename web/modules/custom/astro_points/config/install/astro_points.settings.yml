@@ -1,0 +1,48 @@
+actions:
+  register:
+    label: 'Регистрация'
+    points: 10
+    limit: 0
+  confirm_email:
+    label: 'Подтверждение email'
+    points: 20
+    limit: 0
+  comment:
+    label: 'Комментарий'
+    points: 5
+    limit: 20
+  forum_topic:
+    label: 'Новая тема на форуме'
+    points: 15
+    limit: 5
+  forum_reply:
+    label: 'Ответ на форуме'
+    points: 5
+    limit: 20
+  poll_vote:
+    label: 'Голос в опросе'
+    points: 2
+    limit: 10
+  quiz:
+    label: 'Пройденный квиз'
+    points: 10
+    limit: 5
+  contest_entry:
+    label: 'Работа на конкурс'
+    points: 20
+    limit: 3
+  contest_win:
+    label: 'Победа в конкурсе'
+    points: 100
+    limit: 0
+levels:
+  - threshold: 0
+    name: 'Кадет'
+  - threshold: 100
+    name: 'Юнга'
+  - threshold: 500
+    name: 'Штурман'
+  - threshold: 2000
+    name: 'Астронавигатор'
+  - threshold: 10000
+    name: 'Легенда'

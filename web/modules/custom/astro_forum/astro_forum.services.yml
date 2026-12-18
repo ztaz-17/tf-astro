@@ -1,0 +1,43 @@
+services:
+  logger.channel.astro_forum:
+    parent: logger.channel_base
+    arguments: ['astro_forum']
+
+  astro_forum.manager:
+    class: Drupal\astro_forum\Service\ForumManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@database'
+      - '@config.factory'
+      - '@date.formatter'
+      - '@current_user'
+      - '@datetime.time'
+      - '@module_handler'
+      - '@file_url_generator'
+      - '@path_alias.manager'
+      - '@request_stack'
+      - '@logger.channel.astro_forum'
+
+  Drupal\astro_forum\Service\ForumManager: '@astro_forum.manager'
+
+  astro_forum.guard:
+    class: Drupal\astro_forum\Service\ForumGuard
+    public: true
+    arguments:
+      - '@astro_forum.manager'
+      - '@user.data'
+      - '@flood'
+      - '@private_key'
+      - '@datetime.time'
+      - '@string_translation'
+      - '@logger.channel.astro_forum'
+
+  Drupal\astro_forum\Service\ForumGuard: '@astro_forum.guard'
+
+  # Отключает внутренний page cache для страниц форума (до lookup и до записи).
+  astro_forum.page_cache_request_policy:
+    class: Drupal\astro_forum\PageCache\ForumPageCacheRequestPolicy
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: page_cache_request_policy }

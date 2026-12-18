@@ -1,0 +1,14 @@
+_core:
+  default_config_hash: QQkLiI6h6gkThSkt_3t9EywPGFNXawxBDUmAgje_tHk
+jury_weight: 60
+vote_weight: 40
+vote_min_account_age_hours: 0
+vote_change_limit: 10
+vote_change_window: 3600
+default_criteria: |-
+  Соответствие теме|10
+  Оригинальность|10
+  Качество исполнения|10
+entry_max_length: 10000
+entry_max_file_mb: 15
+entry_limit_per_contest: 3

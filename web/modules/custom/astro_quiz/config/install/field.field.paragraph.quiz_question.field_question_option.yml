@@ -1,0 +1,19 @@
+uuid: cc4d3c97-b8d0-4343-82ec-68f1647cf9b2
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_question_option
+    - paragraphs.paragraphs_type.quiz_question
+id: paragraph.quiz_question.field_question_option
+field_name: field_question_option
+entity_type: paragraph
+bundle: quiz_question
+label: 'Варианты ответа'
+description: 'Каждый вариант добавляется отдельным значением. Индекс первого варианта — 0.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -1,0 +1,33 @@
+{#
+/**
+ * @file
+ * Ссылки автора (field_links).
+ *
+ * Ряд кнопок .ast-btn--secondary в .ast-cluster. Если форматтер вернул
+ * не ссылку, выводим содержимое без изменений.
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+    label_display == 'above' ? 'ast-stack',
+  ]
+%}
+<div{{ attributes.addClass(classes, 'ast-node__links') }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', 'ast-eyebrow') }}>{{ label }}</div>
+  {% endif %}
+  <div class="ast-cluster">
+    {% for item in items %}
+      {% set item_content = item.content %}
+      {% if item_content['#type'] is defined and item_content['#type'] == 'link' and item_content['#url'] is defined and item_content['#title'] is defined %}
+        {{ link(item_content['#title'], item_content['#url'], {'class': ['ast-btn', 'ast-btn--secondary', 'ast-btn--sm']}) }}
+      {% else %}
+        <div{{ item.attributes.addClass('field__item') }}>{{ item_content }}</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

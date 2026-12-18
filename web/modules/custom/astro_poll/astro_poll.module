@@ -1,0 +1,323 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля Astro Poll: тема, подготовка данных страницы опроса.
+ */
+
+declare(strict_types=1);
+
+use Drupal\astro_poll\Form\PollVoteForm;
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_theme().
+ *
+ * Две небольшие темы для вариантов формы голосования, чтобы разметка
+ * совпадала с дизайн-системой (карточка варианта с картинкой и подписью):
+ * - astro_poll_options - список ul.ast-poll-options;
+ * - astro_poll_option - один li.ast-poll-option с input и label.
+ */
+function astro_poll_theme(): array {
+  return [
+    'astro_poll_options' => [
+      'variables' => [
+        'attributes' => [],
+        'children' => [],
+      ],
+      'template' => 'astro-poll-options',
+    ],
+    'astro_poll_option' => [
+      'variables' => [
+        'attributes' => [],
+        'title' => '',
+        'image' => NULL,
+      ],
+      'template' => 'astro-poll-option',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Готовит данные для node--poll.html.twig:
+ * - полная страница: статус по датам, форма голосования (если можно),
+ *   результаты (по видимости), уведомления, экспорт, ссылки на список/архив;
+ * - встроенный опрос [astro_embed type="poll"]: та же механика, но с
+ *   компактной шапкой и без футера;
+ * - teaser: статус и подпись ссылки, без персональных данных и без cookie
+ *   (листинг сам по себе не зависит от пользователя).
+ *
+ * Кэш: страница с опросом (полная, встроенная или с teaser в листинге)
+ * отключает страничный кэш через page_cache_kill_switch, потому что форма,
+ * статус «вы уже голосовали» и результаты зависят от пользователя, cookie и
+ * текущего времени, а Internal Page Cache игнорирует max-age. У полной
+ * страницы дополнительно max-age 0, контексты user/session и теги
+ * poll_vote_list/node:nid/config:astro_poll.settings. У teaser - max-age 60.
+ */
+function astro_poll_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface || $node->bundle() !== 'poll') {
+    return;
+  }
+
+  // Страница опроса (и материал со встроенным опросом, и листинг с teaser)
+  // зависит от cookie гостя, пользователя и текущего времени. Internal Page
+  // Cache игнорирует max-age и живёт по тегам, поэтому явно запрещаем
+  // страничный кэш для такого ответа: иначе гость увидит чужие результаты
+  // или форму вместо статуса «вы уже голосовали».
+  try {
+    \Drupal::service('page_cache_kill_switch')->trigger();
+  }
+  catch (\Throwable) {
+    // Модуль page_cache может быть отключён: тогда кэшировать нечего.
+  }
+
+  /** @var \Drupal\astro_poll\PollManager $manager */
+  $manager = \Drupal::service('astro_poll.manager');
+  $view_mode = (string) ($variables['view_mode'] ?? 'full');
+  $is_full = in_array($view_mode, ['full', 'default'], TRUE);
+  $variables['#attached']['library'][] = 'astro_poll/poll';
+
+  $state = $manager->state($node);
+  $available = $manager->isAvailable($node);
+
+  // Состояние опроса и даты: общие данные для страницы, встраивания и teaser.
+  $stateData = [
+    'status' => $state['status'],
+    'state_key' => $state['is_not_started'] ? 'before' : ($state['is_closed'] ? 'finished' : 'active'),
+    'status_label' => $state['status_label'],
+    'badge_label' => $state['badge_label'],
+    'is_active' => $state['is_active'],
+    'is_closed' => $state['is_closed'],
+    'is_not_started' => $state['is_not_started'],
+    'has_start' => $state['start'] !== NULL,
+    'has_end' => $state['end'] !== NULL,
+    'start_label' => $state['start']['label'] ?? '',
+    'end_label' => $state['end']['label'] ?? '',
+    'start_iso' => $state['start']['iso'] ?? '',
+    'end_iso' => $state['end']['iso'] ?? '',
+    'has_dates' => $state['start'] !== NULL || $state['end'] !== NULL,
+    'available' => $available,
+  ];
+
+  if (!$is_full) {
+    // Teaser для /polls и /polls/archive: только статус, без cookie/UID.
+    $variables['astro_poll'] = $stateData;
+    $variables['#cache']['tags'] = Cache::mergeTags($variables['#cache']['tags'] ?? [], [
+      'node:' . (int) $node->id(),
+      'node_list:poll',
+    ]);
+    $variables['#cache']['max-age'] = 60;
+    return;
+  }
+
+  $account = \Drupal::currentUser();
+  $settings = $manager->settings();
+  $results = $manager->results($node);
+  $anonymous = !$account->isAuthenticated();
+  $anonymousAllowed = !$anonymous || $settings['anonymous_voting'];
+  $hasVoted = $results['has_voted'];
+  $allowChange = $settings['allow_change'];
+  $hasOptions = $results['has_options'];
+  $showResultsField = $node->hasField('field_poll_show_results') && (bool) $node->get('field_poll_show_results')->value;
+  $showResults = $available && ($showResultsField || $hasVoted || $state['is_closed']);
+  $showForm = $available && $state['is_active'] && $hasOptions && $anonymousAllowed && (!$hasVoted || $allowChange);
+
+  // Встроенный опрос: узел рисуется не на своей странице, а внутри материала.
+  $currentNode = \Drupal::routeMatch()->getParameter('node');
+  $isEmbedded = !($currentNode instanceof NodeInterface && (int) $currentNode->id() === (int) $node->id());
+
+  // Ссылка входа: возвращает на страницу опроса.
+  $loginUrl = '';
+  try {
+    $loginUrl = Url::fromRoute('user.login', [], [
+      'query' => ['destination' => $node->toUrl('canonical')->toString()],
+    ])->toString();
+  }
+  catch (\Throwable) {
+    $loginUrl = '';
+  }
+
+  // Регистрация может быть закрыта администратором: ссылку показываем, только
+  // если она реально доступна гостю.
+  $registerUrl = '';
+  try {
+    $userSettings = \Drupal::config('user.settings');
+    $registerMode = (string) $userSettings->get('register');
+    if (in_array($registerMode, ['visitors', 'visitors_admin_approval'], TRUE)) {
+      $registerUrl = Url::fromRoute('user.register')->toString();
+    }
+  }
+  catch (\Throwable) {
+    $registerUrl = '';
+  }
+
+  $showLogin = FALSE;
+  $loginTitle = '';
+  $loginNote = '';
+  if ($available && $anonymous && $state['is_active']) {
+    if (!$anonymousAllowed) {
+      $showLogin = TRUE;
+      $loginTitle = (string) new TranslatableMarkup('Голосование для читателей с аккаунтом');
+      $loginNote = $registerUrl !== ''
+        ? (string) new TranslatableMarkup('Голосовать могут только зарегистрированные читатели. Войдите или создайте аккаунт: голос привяжется к вашему профилю.')
+        : (string) new TranslatableMarkup('Голосовать могут только зарегистрированные читатели. Войдите в аккаунт, чтобы проголосовать.');
+    }
+    elseif ($showForm) {
+      $showLogin = TRUE;
+      $loginNote = $hasVoted
+        ? (string) new TranslatableMarkup('Вы уже голосовали как гость. Войдите в аккаунт, чтобы голос был привязан к профилю.')
+        : (string) new TranslatableMarkup('Вы голосуете как гость. Голос привязан к этому браузеру; войдите в аккаунт, чтобы он был привязан к профилю.');
+    }
+  }
+
+  // Выбранные варианты: попадают в уведомление «Вы уже голосовали».
+  $chosenLabels = [];
+  foreach ($results['options'] as $option) {
+    if ($option['is_selected']) {
+      $chosenLabels[] = '«' . $option['text'] . '»';
+    }
+  }
+  $chosenText = implode(', ', $chosenLabels);
+
+  // Уведомления над формой/результатами: статусы из ТЗ и подсказки.
+  $notices = [];
+  if ($available) {
+    if ($state['is_not_started']) {
+      $text = $state['start'] !== NULL
+        ? (string) new TranslatableMarkup('Опрос откроется @start (Москва). Форма появится, когда старт будет дан.', ['@start' => $state['start']['label']])
+        : (string) new TranslatableMarkup('Голосование ещё не началось. Загляните на страницу позже.');
+      $notices[] = ['type' => 'gold', 'title' => (string) new TranslatableMarkup('Голосование ещё не началось'), 'text' => $text];
+    }
+    elseif ($state['is_closed']) {
+      $text = $state['end'] !== NULL
+        ? (string) new TranslatableMarkup('Голосование завершено @end (Москва). Результаты остаются доступны.', ['@end' => $state['end']['label']])
+        : (string) new TranslatableMarkup('Голосование уже завершено. Результаты доступны на странице опроса.');
+      $notices[] = ['type' => 'info', 'title' => (string) new TranslatableMarkup('Голосование завершено'), 'text' => $text];
+    }
+    elseif ($hasVoted && $allowChange) {
+      $text = $chosenText !== ''
+        ? (string) new TranslatableMarkup('Ваш выбор: @choice. Его можно изменить: отметьте варианты заново и нажмите «Изменить голос».', ['@choice' => $chosenText])
+        : (string) new TranslatableMarkup('Ваш выбор сохранён. Его можно изменить: отметьте варианты заново и нажмите «Изменить голос».');
+      $notices[] = [
+        'type' => 'success',
+        'title' => (string) new TranslatableMarkup('Вы уже голосовали'),
+        'text' => $text,
+      ];
+    }
+    elseif ($hasVoted) {
+      $text = $chosenText !== ''
+        ? (string) new TranslatableMarkup('Ваш выбор: @choice. Результаты ниже.', ['@choice' => $chosenText])
+        : (string) new TranslatableMarkup('Ваш выбор сохранён. Результаты ниже.');
+      $notices[] = [
+        'type' => 'success',
+        'title' => (string) new TranslatableMarkup('Вы уже голосовали'),
+        'text' => $text,
+      ];
+    }
+    elseif (!$showResults && $anonymousAllowed && $hasOptions) {
+      $notices[] = [
+        'type' => 'info',
+        'title' => (string) new TranslatableMarkup('Результаты пока закрыты'),
+        'text' => (string) new TranslatableMarkup('Результаты откроются после того, как вы проголосуете.'),
+      ];
+    }
+  }
+
+  // Экспорт доступен только пользователям с правом export astro_poll results.
+  $exportLinks = [];
+  if ($available && $account->hasPermission('export astro_poll results')) {
+    foreach (['csv' => 'CSV', 'xlsx' => 'XLSX'] as $format => $label) {
+      try {
+        $url = Url::fromRoute('astro_poll.export', ['node' => (int) $node->id(), 'format' => $format]);
+        if ($url->access($account)) {
+          $exportLinks[] = [
+            'format' => $format,
+            'label' => $label,
+            'url' => $url->toString(),
+            'aria' => (string) new TranslatableMarkup('Скачать результаты опроса в формате @format', ['@format' => $label]),
+          ];
+        }
+      }
+      catch (\Throwable) {
+        // Маршрут экспорта недоступен: ссылку просто не показываем.
+      }
+    }
+  }
+
+  // Ссылки на список и архив: архив появляется, когда у view polls есть
+  // display page_archive (его добавляет ops), до тех пор ведём в /polls.
+  $allPollsUrl = '';
+  try {
+    $url = Url::fromRoute('view.polls.page_1');
+    if ($url->access($account)) {
+      $allPollsUrl = $url->toString();
+    }
+  }
+  catch (\Throwable) {
+    $allPollsUrl = '';
+  }
+  if ($allPollsUrl === '') {
+    try {
+      $allPollsUrl = Url::fromUserInput('/polls')->toString();
+    }
+    catch (\Throwable) {
+      $allPollsUrl = '';
+    }
+  }
+
+  $archiveUrl = '';
+  try {
+    $url = Url::fromRoute('view.polls.page_archive');
+    if ($url->access($account)) {
+      $archiveUrl = $url->toString();
+    }
+  }
+  catch (\Throwable) {
+    $archiveUrl = '';
+  }
+
+  $form = NULL;
+  if ($showForm) {
+    $form = \Drupal::formBuilder()->getForm(PollVoteForm::class, $node);
+  }
+
+  $variables['astro_poll'] = $stateData + [
+    'is_embedded' => $isEmbedded,
+    'is_multiple' => $results['is_multiple'],
+    'has_options' => $hasOptions,
+    'has_voted' => $hasVoted,
+    'allow_change' => $allowChange,
+    'anonymous' => $anonymous,
+    'show_form' => $showForm,
+    'form' => $form,
+    'show_results' => $showResults,
+    'results' => $results,
+    'notices' => $notices,
+    'show_login' => $showLogin,
+    'login_title' => $loginTitle,
+    'login_note' => $loginNote,
+    'login_url' => $loginUrl,
+    'register_url' => $registerUrl,
+    'export_links' => $exportLinks,
+    'all_polls_url' => $allPollsUrl,
+    'archive_url' => $archiveUrl,
+    'anonymous_voting' => $settings['anonymous_voting'],
+    'anonymous_captcha' => $settings['anonymous_captcha'],
+  ];
+
+  $variables['#cache']['contexts'] = Cache::mergeContexts($variables['#cache']['contexts'] ?? [], ['user', 'session']);
+  $variables['#cache']['tags'] = Cache::mergeTags($variables['#cache']['tags'] ?? [], [
+    'poll_vote_list',
+    'node:' . (int) $node->id(),
+    'node_list:poll',
+    'config:astro_poll.settings',
+  ]);
+  // Страница опроса зависит от cookie гостя и текущего времени: не кэшируем.
+  $variables['#cache']['max-age'] = 0;
+}

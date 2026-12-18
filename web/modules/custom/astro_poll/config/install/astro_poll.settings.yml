@@ -1,0 +1,4 @@
+allow_change: false
+anonymous_voting: true
+anonymous_captcha: true
+anonymous_by_ip: true

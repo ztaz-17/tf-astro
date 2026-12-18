@@ -1,0 +1,14 @@
+services:
+  logger.channel.astro_moderation:
+    parent: logger.channel_base
+    arguments: ['astro_moderation']
+
+  astro_moderation.manager:
+    class: Drupal\astro_moderation\ModerationManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@current_user'
+      - '@logger.channel.astro_moderation'
+      - '@?astro_notify.manager'
+      - '@?astro_community.manager'

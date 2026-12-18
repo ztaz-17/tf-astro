@@ -1,0 +1,162 @@
+uuid: b34c5894-aea9-4602-8191-0551593bd897
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.contest.field_age_categories
+    - field.field.node.contest.field_contest_status
+    - field.field.node.contest.field_cover
+    - field.field.node.contest.field_deadline
+    - field.field.node.contest.field_jury
+    - field.field.node.contest.field_jury_blind
+    - field.field.node.contest.field_jury_criteria
+    - field.field.node.contest.field_model
+    - field.field.node.contest.field_nominations
+    - field.field.node.contest.field_prizes
+    - field.field.node.contest.field_results_date
+    - field.field.node.contest.field_rules
+    - field.field.node.contest.field_vote_change
+    - field.field.node.contest.field_vote_period
+    - node.type.contest
+  module:
+    - datetime
+    - datetime_range
+    - image
+    - options
+    - text
+    - user
+id: node.contest.default
+targetEntityType: node
+bundle: contest
+mode: default
+content:
+  field_age_categories:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 70
+    region: content
+  field_contest_status:
+    type: list_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 110
+    region: content
+  field_cover:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_deadline:
+    type: daterange_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: astro_date_short
+      from_to: both
+      separator: '-'
+    third_party_settings: {  }
+    weight: 30
+    region: content
+  field_jury:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 90
+    region: content
+  field_jury_blind:
+    type: boolean
+    label: hidden
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 92
+    region: content
+  field_jury_criteria:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 95
+    region: content
+  field_model:
+    type: list_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+  field_nominations:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 60
+    region: content
+  field_prizes:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 80
+    region: content
+  field_results_date:
+    type: datetime_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: astro_date_short
+    third_party_settings: {  }
+    weight: 50
+    region: content
+  field_rules:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_vote_change:
+    type: boolean
+    label: hidden
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 102
+    region: content
+  field_vote_period:
+    type: daterange_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: astro_date_short
+      from_to: both
+      separator: '-'
+    third_party_settings: {  }
+    weight: 40
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  langcode: true

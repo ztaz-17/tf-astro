@@ -1,0 +1,21 @@
+uuid: f4e6b58d-09fe-496a-9d98-a96059ea6c03
+langcode: ru
+status: true
+dependencies:
+  module:
+    - comment
+    - media
+    - search
+    - system
+_core:
+  default_config_hash: j5zLMOdJBqC0bMvSdth5UebkprJB8g_2FXHqhfpJzow
+id: anonymous
+label: 'Анонимный пользователь'
+weight: 0
+is_admin: false
+permissions:
+  - 'access comments'
+  - 'access content'
+  - 'access user profiles'
+  - 'search content'
+  - 'view media'

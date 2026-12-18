@@ -1,0 +1,19 @@
+uuid: 155c5cce-3ab7-4f13-b83a-457f03cf85f0
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_jury_criteria
+    - node.type.contest
+id: node.contest.field_jury_criteria
+field_name: field_jury_criteria
+entity_type: node
+bundle: contest
+label: 'Критерии оценки'
+description: 'По одному в строке: «Название|максимальный балл». Если пусто, используются базовые критерии из настроек.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

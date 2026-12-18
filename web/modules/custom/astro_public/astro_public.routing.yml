@@ -1,0 +1,23 @@
+astro_public.read:
+  path: '/read'
+  defaults:
+    _controller: '\Drupal\astro_public\Controller\ReadController::build'
+    _title: 'Читать'
+  requirements:
+    _permission: 'access content'
+
+astro_public.shop:
+  path: '/shop'
+  defaults:
+    _controller: '\Drupal\astro_public\Controller\ShopController::build'
+    _title: 'Магазин'
+  requirements:
+    _permission: 'access content'
+
+astro_public.settings:
+  path: '/admin/config/astro/public'
+  defaults:
+    _form: '\Drupal\astro_public\Form\PublicSettingsForm'
+    _title: 'Публичные страницы'
+  requirements:
+    _permission: 'administer site configuration'

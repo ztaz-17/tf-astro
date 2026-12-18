@@ -1,0 +1,22 @@
+uuid: bb7be611-58b2-4c65-84df-c60937d69329
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_excerpt
+    - node.type.book
+  module:
+    - text
+id: node.book.field_excerpt
+field_name: field_excerpt
+entity_type: node
+bundle: book
+label: Отрывок
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

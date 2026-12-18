@@ -1,0 +1,13 @@
+uuid: e46c4561-a004-4be7-9bd7-d8f1598afefd
+langcode: ru
+status: true
+dependencies:
+  module:
+    - user
+_core:
+  default_config_hash: 1TFiplNN7Wmj_DtVLLLP-NLPYpZJdAswKY-vTrYgFyo
+id: user.register
+label: Регистрация
+description: null
+targetEntityType: user
+cache: true

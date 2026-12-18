@@ -1,0 +1,23 @@
+uuid: 1deaee24-0e24-40b3-96d4-7d13c52260d8
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_price
+    - node.type.book
+id: node.book.field_price
+field_name: field_price
+entity_type: node
+bundle: book
+label: Цена
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: decimal

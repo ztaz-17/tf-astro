@@ -1,0 +1,8 @@
+uuid: bede8e38-d599-4823-85c9-9d7c442ab026
+langcode: ru
+status: true
+dependencies: {  }
+id: node__contest_entry
+label: 'Работа конкурса'
+tags:
+  description: '[node:field_description:value]'

@@ -1,0 +1,32 @@
+{% extends 'block.html.twig' %}
+{#
+/**
+ * @file
+ * Theme override for a branding block.
+ *
+ * Бренд темы «Астровитянка» по дизайн-системе: знак-планета
+ * (.ast-brand__mark) + название сайта (.ast-brand, Unbounded, капс).
+ * Файл logo.svg и слоган в шапке не выводим: в макете бренд - это знак и
+ * название; слоган при необходимости остаётся доступным скринридерам.
+ *
+ * Available variables:
+ * - site_logo: Logo for site as defined in Appearance or theme settings.
+ * - site_name: Name for site as defined in Site information settings.
+ * - site_slogan: Slogan for site as defined in Site information settings.
+ * - label: The configured label of the block if visible.
+ * - content: The content of the block.
+ * - attributes: HTML attributes for the containing element.
+ * - title_prefix, title_suffix, title_attributes: Title output helpers.
+ *
+ * @see \Drupal\system\Plugin\Block\SystemBrandingBlock
+ */
+#}
+{% block content %}
+  <a class="ast-brand" href="{{ path('<front>') }}" rel="home">
+    <span class="ast-brand__mark" aria-hidden="true"></span>
+    <span>{{ site_name|default('Астровитянка') }}</span>
+  </a>
+  {% if site_slogan %}
+    <span class="visually-hidden">{{ site_slogan }}</span>
+  {% endif %}
+{% endblock %}

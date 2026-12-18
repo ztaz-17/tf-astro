@@ -1,0 +1,11 @@
+uuid: 89a4fc1f-00fc-4ad2-b884-2cf9416ba716
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Работа конкурса'
+type: contest_entry
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

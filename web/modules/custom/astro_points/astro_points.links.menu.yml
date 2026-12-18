@@ -1,0 +1,6 @@
+astro_points.settings:
+  title: 'Геймификация'
+  description: 'Баллы за действия, суточные лимиты, уровни и журнал транзакций.'
+  route_name: astro_points.settings
+  parent: 'user.admin_index'
+  weight: 20

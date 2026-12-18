@@ -1,0 +1,292 @@
+{#
+/**
+ * @file
+ * Шаблон «Опрос» (node--poll.html.twig).
+ *
+ * Полная страница: шапка (статус, вопрос, даты), карточка с голосованием или
+ * результатами, уведомления (до начала, завершено, вы уже голосовали,
+ * результаты закрыты, нужен вход), футер со ссылками на /polls и
+ * /polls/archive и экспортом CSV/XLSX для пользователей с правом
+ * export astro_poll results.
+ *
+ * Встроенный опрос ([astro_embed type="poll" id="N"]): та же механика в
+ * компактном виде, заголовок h2, без футера.
+ *
+ * Teaser: карточка для /polls и /polls/archive.
+ *
+ * Все данные готовит astro_poll_preprocess_node() в переменной astro_poll
+ * (сервис astro_poll.manager): статус, форма, результаты, ссылки. Сама форма
+ * голосования - PollVoteForm; её разметка приходит готовым render-массивом
+ * poll.form. Без модуля astro_poll шаблон показывает вопрос и варианты
+ * статичным списком без формы, чтобы страница не ломалась.
+ */
+#}
+{% set is_full = view_mode == 'full' or view_mode == 'default' %}
+{% set poll = astro_poll|default({}) %}
+{% set has_poll = astro_poll is defined and astro_poll is not empty %}
+{% set is_embedded = poll.is_embedded|default(false) %}
+{%
+  set classes = [
+    'node',
+    'node--type-poll',
+    'ast-node',
+    'ast-node--poll',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{# Активный опрос - золотая точка (.ast-status), до старта и завершённый - muted. #}
+{% set status_class = poll.status|default('') == 'active' ? '' : 'ast-status--muted' %}
+{% set has_question = content.field_poll_question is defined and node.field_poll_question is not empty %}
+
+{% if is_full and has_poll %}
+  {% set available = poll.available|default(false) %}
+  {% set has_options = poll.has_options|default(false) %}
+  {% set show_form = poll.show_form|default(false) %}
+  {% set show_results = poll.show_results|default(false) %}
+  {% set show_login = poll.show_login|default(false) %}
+  {% set results = poll.results|default({}) %}
+  {% set notices = poll.notices|default([]) %}
+  {% set state_key = poll.state_key|default('active') %}
+  {% set poll_type = poll.is_multiple|default(false) ? 'multiple' : 'single' %}
+
+  <article{{ attributes.addClass(classes, 'ast-stack', is_embedded ? 'ast-poll-embed' : 'ast-poll-page') }} data-astro-poll data-poll-state="{{ state_key }}" data-poll-type="{{ poll_type }}" data-voted="{{ poll.has_voted|default(false) ? '1' : '0' }}" data-allow-change="{{ poll.allow_change|default(false) ? '1' : '0' }}" data-show-results="{{ show_results ? '1' : '0' }}">
+    <header class="ast-node__header ast-stack">
+      {{ title_prefix }}
+      <div class="ast-cluster ast-poll__badges">
+        <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Опрос'|t }}</p>
+        {% if available and poll.status_label|default('') %}
+          <span class="ast-status {{ status_class }}">
+            <span class="ast-status__dot" aria-hidden="true"></span>{{ poll.status_label }}
+          </span>
+        {% endif %}
+        {% if available %}
+          <span class="ast-badge ast-badge--neutral">
+            {{ poll_type == 'multiple' ? 'Несколько вариантов'|t : 'Один вариант'|t }}
+          </span>
+        {% endif %}
+      </div>
+      {% if is_embedded %}
+        <h2 class="ast-poll__title">{{ label }}</h2>
+      {% else %}
+        <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+      {% endif %}
+      {{ title_suffix }}
+
+      {% if has_question %}
+        <div class="ast-prose ast-poll__question">{{ content.field_poll_question }}</div>
+      {% elseif available %}
+        <p class="ast-poll__question">{{ 'Вопрос пока не заполнен.'|t }}</p>
+      {% endif %}
+
+      {% if available and poll.has_dates|default(false) %}
+        <div class="ast-poll__meta">
+          {% if poll.has_start|default(false) %}
+            <span class="ast-pill">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              {{ 'Старт'|t }}: <time datetime="{{ poll.start_iso }}">{{ poll.start_label }}</time>
+            </span>
+          {% endif %}
+          {% if poll.has_end|default(false) %}
+            <span class="ast-pill">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              {{ 'До'|t }}: <time datetime="{{ poll.end_iso }}">{{ poll.end_label }}</time>
+            </span>
+          {% endif %}
+          <span class="ast-poll__tz">{{ 'Время московское'|t }}</span>
+        </div>
+      {% endif %}
+    </header>
+
+    {% if not available %}
+      <section class="ast-card ast-poll" data-astro-poll data-poll-state="finished" data-poll-type="{{ poll_type }}" data-voted="0" data-allow-change="0" data-show-results="0">
+        <div class="ast-card__body">
+          <div class="ast-empty ast-empty--compact" role="status">
+            <p class="ast-empty__title">{{ 'Опрос недоступен'|t }}</p>
+            <p class="ast-empty__text">{{ 'Опрос не найден или снят с публикации.'|t }}</p>
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <section class="ast-card ast-poll{{ is_embedded ? ' ast-poll--embed' : '' }}" data-astro-poll data-poll-state="{{ state_key }}" data-poll-type="{{ poll_type }}" data-voted="{{ poll.has_voted|default(false) ? '1' : '0' }}" data-allow-change="{{ poll.allow_change|default(false) ? '1' : '0' }}" data-show-results="{{ show_results ? '1' : '0' }}">
+        <div class="ast-card__body">
+          {% for notice in notices %}
+            <div class="ast-poll__notice ast-poll__notice--{{ notice.type|default('info') }}" role="{{ notice.type|default('info') == 'danger' ? 'alert' : 'status' }}">
+              {% if notice.type|default('info') == 'success' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+              {% elseif notice.type|default('info') == 'gold' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              {% elseif notice.type|default('info') == 'danger' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 2 21h20L12 3Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 11v6"/><circle cx="12" cy="8" r="1" fill="currentColor"/></svg>
+              {% endif %}
+              <div class="ast-poll__notice-body">
+                {% if notice.title|default('') %}<p><strong>{{ notice.title }}</strong></p>{% endif %}
+                {% if notice.text|default('') %}<p>{{ notice.text }}</p>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+
+          {% if not has_options %}
+            <div class="ast-empty ast-empty--compact" role="status">
+              <p class="ast-empty__title">{{ 'Варианты ответа пока не добавлены'|t }}</p>
+              <p class="ast-empty__text">{{ 'Опрос скоро наполнится вариантами. Загляните позже.'|t }}</p>
+            </div>
+          {% endif %}
+
+          {% if show_form and poll.form is defined and poll.form is not empty %}
+            <div class="ast-poll__vote">{{ poll.form }}</div>
+          {% endif %}
+
+          {% if show_login and poll.login_url|default('') %}
+            {% if show_form %}
+              <p class="ast-captcha__login ast-poll__login-note">
+                {{ poll.login_note }}
+                <a href="{{ poll.login_url }}">{{ 'Войти'|t }}</a>
+                {% if poll.register_url|default('') %} · <a href="{{ poll.register_url }}">{{ 'Создать аккаунт'|t }}</a>{% endif %}
+              </p>
+            {% else %}
+              <div class="ast-poll__login ast-stack">
+                {% if poll.login_title|default('') %}<p class="ast-poll__login-title"><strong>{{ poll.login_title }}</strong></p>{% endif %}
+                <p class="ast-captcha__login">{{ poll.login_note }}</p>
+                <div class="ast-cluster">
+                  <a class="ast-btn ast-btn--primary" href="{{ poll.login_url }}">{{ 'Войти'|t }}</a>
+                  {% if poll.register_url|default('') %}
+                    <a class="ast-btn ast-btn--secondary" href="{{ poll.register_url }}">{{ 'Создать аккаунт'|t }}</a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+          {% endif %}
+
+          {% if show_results and has_options %}
+            {% if results.has_votes|default(false) %}
+              <section class="ast-poll-results{{ show_form ? ' ast-poll-results--inline' : '' }}" data-astro-poll-results aria-labelledby="astro-poll-results-title-{{ node.id }}">
+                <div class="ast-poll-results__head">
+                  <h2 class="ast-poll-results__title" id="astro-poll-results-title-{{ node.id }}">{{ 'Результаты'|t }}</h2>
+                  <p class="ast-poll-results__total">
+                    <span class="ast-sr-only">{{ 'Проголосовало'|t }}: </span><strong>{{ results.total_voters|default(0) }}</strong> {{ results.voters_word|default('') }}
+                  </p>
+                  {% if results.is_multiple|default(false) %}
+                    <p class="ast-poll-results__votes">{{ 'Голосов'|t }}: {{ results.total_votes|default(0) }} - {{ 'учитываются все отметки'|t }}</p>
+                  {% endif %}
+                </div>
+
+                <ul class="ast-poll-results__list">
+                  {% for option in results.options|default([]) %}
+                    <li class="ast-poll-result{{ option.is_selected ? ' is-selected' : '' }}">
+                      <div class="ast-poll-result__top">
+                        <span class="ast-poll-result__label">
+                          {% if option.image %}
+                            <span class="ast-poll-result__media" aria-hidden="true">
+                              <img src="{{ option.image.url }}" alt="" loading="lazy" decoding="async">
+                            </span>
+                          {% endif %}
+                          <span>{{ option.text }}</span>
+                          {% if option.is_selected %}
+                            <span class="ast-badge ast-badge--info ast-poll-result__choice">{{ 'Ваш выбор'|t }}</span>
+                          {% endif %}
+                        </span>
+                        <span class="ast-poll-result__value">
+                          <span class="ast-poll-result__percent">{{ option.percent_label }}%</span>
+                          <span class="ast-poll-result__count">{{ option.count_label }}</span>
+                        </span>
+                      </div>
+                      <div class="ast-poll-result__bar" aria-hidden="true">
+                        <span class="ast-poll-result__fill" style="--ast-poll-fill: {{ option.percent }}%"></span>
+                      </div>
+                    </li>
+                  {% endfor %}
+                </ul>
+
+                {% if results.is_multiple|default(false) %}
+                  <p class="ast-poll__note">{{ 'Можно было выбрать несколько вариантов, поэтому сумма процентов может быть больше 100%.'|t }}</p>
+                {% endif %}
+              </section>
+            {% else %}
+              <section class="ast-poll-results ast-poll-results--empty" data-astro-poll-results aria-labelledby="astro-poll-results-title-empty-{{ node.id }}">
+                <h2 class="ast-poll-results__title" id="astro-poll-results-title-empty-{{ node.id }}">{{ 'Результаты'|t }}</h2>
+                <p class="ast-poll__note">{{ 'Пока никто не голосовал. Будьте первым.'|t }}</p>
+              </section>
+            {% endif %}
+          {% endif %}
+        </div>
+      </section>
+
+      {% if not is_embedded and (poll.all_polls_url|default('') or poll.archive_url|default('') or poll.export_links|default([])|length > 0) %}
+        <footer class="ast-poll__footer">
+          <nav class="ast-poll__links" aria-label="{{ 'Опросы'|t }}">
+            {% if poll.all_polls_url|default('') %}
+              <a href="{{ poll.all_polls_url }}">{{ 'Все опросы'|t }}</a>
+            {% endif %}
+            {% if poll.archive_url|default('') %}
+              <a href="{{ poll.archive_url }}">{{ 'Архив опросов'|t }}</a>
+            {% endif %}
+          </nav>
+          {% if poll.export_links|default([])|length > 0 %}
+            <div class="ast-poll__export">
+              <span>{{ 'Экспорт результатов'|t }}:</span>
+              {% for link in poll.export_links %}
+                <a href="{{ link.url }}" aria-label="{{ link.aria }}">{{ link.label }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </footer>
+      {% endif %}
+    {% endif %}
+  </article>
+
+{% elseif is_full %}
+  {# Запасной вид, если модуль astro_poll ещё не включён: вопрос и варианты
+     без формы, чтобы страница не показывала «Опрос недоступен» и не падала. #}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <header class="ast-node__header ast-stack">
+      {{ title_prefix }}
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Опрос'|t }}</p>
+      <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+      {{ title_suffix }}
+      {% if has_question %}
+        <div class="ast-prose ast-poll__question">{{ content.field_poll_question }}</div>
+      {% endif %}
+    </header>
+    <section class="ast-card ast-card--poll">
+      <div class="ast-card__body ast-stack">
+        {% if node.field_poll_options is not empty %}
+          <div class="ast-cluster">
+            {% for item in node.field_poll_options %}
+              <span class="ast-pill">{{ item.value }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <p class="ast-card__text">{{ 'Голосование временно недоступно. Попробуйте позже.'|t }}</p>
+      </div>
+    </section>
+  </article>
+{% else %}
+  {# Teaser: карточка опроса в списке /polls и архиве. #}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--interactive', 'ast-card--poll-teaser', 'ast-poll-teaser') }}>
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ 'Опрос'|t }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_question %}
+        <div class="ast-card__text ast-prose">{{ content.field_poll_question }}</div>
+      {% endif %}
+      {% if poll.badge_label|default('') %}
+        <div class="ast-card__meta">
+          <span class="ast-status {{ status_class }}">
+            <span class="ast-status__dot" aria-hidden="true"></span>{{ poll.badge_label }}
+          </span>
+          {% if poll.is_closed|default(false) and poll.has_end|default(false) %}
+            <span><time datetime="{{ poll.end_iso }}">{{ poll.end_label }}</time></span>
+          {% endif %}
+        </div>
+      {% endif %}
+      <a class="ast-card__more" href="{{ url }}">{{ poll.is_closed|default(false) ? 'Смотреть результаты'|t : 'Проголосовать'|t }} →</a>
+    </div>
+  </article>
+{% endif %}

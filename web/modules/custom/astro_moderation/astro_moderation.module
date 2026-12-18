@@ -1,0 +1,75 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля astro_moderation.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function astro_moderation_theme($existing, $type, $theme, $path): array {
+  return [
+    'astro_moderation_reports' => [
+      'variables' => [
+        'reports' => [],
+        'filters' => [],
+        'status' => 'all',
+        'counts' => [],
+        'log_url' => NULL,
+        'comments_url' => NULL,
+        'forum_reports_url' => NULL,
+        'contest_reports_url' => NULL,
+        'has_reports' => FALSE,
+        'pager' => [],
+      ],
+      'template' => 'astro-moderation-reports',
+    ],
+    'astro_moderation_contest_reports' => [
+      'variables' => [
+        'reports' => [],
+        'filters' => [],
+        'status' => 'all',
+        'counts' => [],
+        'log_url' => NULL,
+        'contest_reports_url' => NULL,
+        'forum_reports_url' => NULL,
+        'reports_url' => NULL,
+        'has_reports' => FALSE,
+        'pager' => [],
+      ],
+      'template' => 'astro-moderation-contest-reports',
+    ],
+    'astro_moderation_forum_reports' => [
+      'variables' => [
+        'reports' => [],
+        'filters' => [],
+        'status' => 'all',
+        'counts' => [],
+        'log_url' => NULL,
+        'forum_reports_url' => NULL,
+        'reports_url' => NULL,
+        'contest_reports_url' => NULL,
+        'has_reports' => FALSE,
+        'pager' => [],
+      ],
+      'template' => 'astro-moderation-forum-reports',
+    ],
+    'astro_moderation_log' => [
+      'variables' => [
+        'entries' => [],
+        'filters' => [],
+        'action' => 'all',
+        'counts' => [],
+        'has_entries' => FALSE,
+        'reports_url' => NULL,
+        'forum_reports_url' => NULL,
+        'contest_reports_url' => NULL,
+        'pager' => [],
+      ],
+      'template' => 'astro-moderation-log',
+    ],
+  ];
+}

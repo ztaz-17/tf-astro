@@ -1,0 +1,11 @@
+services:
+  logger.channel.astro_quiz:
+    parent: logger.channel_base
+    arguments: ['astro_quiz']
+
+  astro_quiz.personality:
+    class: Drupal\astro_quiz\PersonalityQuiz
+    public: true
+    arguments:
+      - '@renderer'
+      - '@file_url_generator'

@@ -1,0 +1,94 @@
+/**
+ * @file
+ * Стили события: тёмный hero, мета-пилюли, ряд действий и карточка в афише.
+ *
+ * База (.ast-card--contest, .ast-pill, .ast-tag, .ast-btn, .ast-node__section)
+ * уже есть в теме; здесь только то, что относится к событию. Селекторы с
+ * .ast-cluster/.ast-card__meta нужны, чтобы плотность не зависела от порядка
+ * подключения CSS модуля и темы.
+ */
+
+/* --- Полная страница события ------------------------------------------- */
+
+.ast-event__hero .ast-card__body {
+  gap: var(--ast-space-4);
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.ast-event__hero .ast-node__title {
+  color: var(--ast-text-bright);
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+}
+
+.ast-event__top.ast-cluster {
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-event__top .ast-tag .field {
+  margin: 0;
+}
+
+.ast-event__meta.ast-cluster {
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-event__meta .ast-pill {
+  border-color: var(--ast-line-dark);
+  background-color: rgba(219, 233, 255, 0.06);
+  color: var(--ast-text-soft);
+}
+
+.ast-event__meta .ast-pill > .field {
+  margin: 0;
+}
+
+.ast-event__meta .ast-pill svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ast-link-dark);
+}
+
+.ast-event__actions.ast-cluster {
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-2);
+}
+
+.ast-event__actions .ast-btn {
+  white-space: normal;
+}
+
+.ast-event__note {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+@media (max-width: 479px) {
+  .ast-event__actions.ast-cluster {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ast-event__actions .ast-btn {
+    width: 100%;
+  }
+}
+
+/* --- Карточка события в афише: тип, дата и место в мета-строке --------- */
+
+.ast-event-teaser__meta.ast-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+  margin: 0;
+}
+
+.ast-event-teaser__meta .ast-pill {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: var(--ast-fs-xs);
+}

@@ -1,0 +1,21 @@
+uuid: b2a0af0a-97a4-474d-be15-cf9bb22accf4
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - text
+_core:
+  default_config_hash: 8qjipIYdDh5ravhm1lX1aacJIRxm__D4DYKoO4Axdtc
+id: node.field_quiz_result_intro
+field_name: field_quiz_result_intro
+entity_type: node
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

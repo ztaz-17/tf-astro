@@ -1,0 +1,24 @@
+uuid: bbe58421-9f9f-4c48-9bf7-a8ce023c034a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_forum_category
+    - node.type.forum_topic
+    - taxonomy.vocabulary.forum_category
+id: node.forum_topic.field_forum_category
+field_name: field_forum_category
+entity_type: node
+bundle: forum_topic
+label: Форум
+description: 'Обязательное поле. В списке только форумы (дочерние термины), корневая категория «Сообщество» не выбирается. От форума зависит, где появится тема.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      forum_category: forum_category
+field_type: entity_reference

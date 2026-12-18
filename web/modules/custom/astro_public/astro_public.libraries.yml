@@ -1,0 +1,35 @@
+read:
+  version: VERSION
+  css:
+    component:
+      css/read.css: {}
+
+shop:
+  version: VERSION
+  css:
+    component:
+      css/shop.css: {}
+
+book:
+  version: VERSION
+  css:
+    component:
+      css/book.css: {}
+
+author:
+  version: VERSION
+  css:
+    component:
+      css/author.css: {}
+
+page:
+  version: VERSION
+  css:
+    component:
+      css/page.css: {}
+
+embed:
+  version: VERSION
+  css:
+    component:
+      css/embed.css: {}

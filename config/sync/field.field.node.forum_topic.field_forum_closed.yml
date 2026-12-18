@@ -1,0 +1,21 @@
+uuid: a36ccb11-fbde-44c4-8327-a76baa99bb21
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_forum_closed
+    - node.type.forum_topic
+id: node.forum_topic.field_forum_closed
+field_name: field_forum_closed
+entity_type: node
+bundle: forum_topic
+label: Закрыта
+description: 'Управляется модератором. В закрытой теме скрыты форма ответа и ссылки «Ответить»; новые ответы запрещены, кроме модераторов.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Закрыта
+  off_label: Открыта
+field_type: boolean

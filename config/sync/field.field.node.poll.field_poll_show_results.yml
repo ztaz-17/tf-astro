@@ -1,0 +1,21 @@
+uuid: fdf6d8d2-ae7c-490d-976b-3d97bbe8eaad
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_poll_show_results
+    - node.type.poll
+id: node.poll.field_poll_show_results
+field_name: field_poll_show_results
+entity_type: node
+bundle: poll
+label: 'Показывать результаты до голосования'
+description: 'Если включено, результаты видны до голосования. После голосования и в завершённом опросе результаты видны всегда.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: Вкл
+  off_label: Выкл
+field_type: boolean

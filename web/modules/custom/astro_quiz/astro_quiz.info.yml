@@ -1,0 +1,13 @@
+name: 'Astro Quiz'
+type: module
+description: 'Квизы: классический квиз и личностный тест, вопросы, варианты ответов и результаты.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:field
+  - drupal:image
+  - drupal:node
+  - drupal:options
+  - drupal:text
+  - entity_reference_revisions:entity_reference_revisions
+  - paragraphs:paragraphs

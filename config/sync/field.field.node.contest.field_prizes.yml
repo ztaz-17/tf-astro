@@ -1,0 +1,22 @@
+uuid: 8e60c837-e5b3-4ebf-abce-c58d37753fab
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_prizes
+    - node.type.contest
+  module:
+    - text
+id: node.contest.field_prizes
+field_name: field_prizes
+entity_type: node
+bundle: contest
+label: Призы
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

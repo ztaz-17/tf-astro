@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Astro Public: страница автора
+   ========================================================================== */
+/* ==========================================================================
+   AUTHOR (astro_public/css/pages.css)
+   ========================================================================== */
+
+.ast-author-events__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--ast-grid-gap);
+}
+
+/* Строка шаринга в конце материала. */
+.ast-node__share {
+  margin-block: var(--ast-space-8) 0;
+  padding-top: var(--ast-space-6);
+  border-top: 1px solid var(--ast-border);
+}
+
+/* Блок комментариев/отзывов: видимый заголовок и отделение от шаринга. */
+.ast-node__comments {
+  margin-top: var(--ast-space-10);
+  padding-top: var(--ast-space-6);
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-node__comments-title {
+  margin-bottom: var(--ast-space-5);
+}
+
+/* Штатный заголовок формы «Add new comment» скрыт: у секции уже есть
+   заголовок «Отзывы»/«Комментарии», дублировать его не нужно. */
+.ast-node__comments .comment-form__title {
+  display: none;
+}

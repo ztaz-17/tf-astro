@@ -1,0 +1,52 @@
+services:
+  logger.channel.astro_community:
+    parent: logger.channel_base
+    arguments: ['astro_community']
+
+  astro_community.mentions:
+    class: Drupal\astro_community\Service\MentionResolver
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@logger.channel.astro_community'
+
+  astro_community.manager:
+    class: Drupal\astro_community\Service\CommunityManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@database'
+      - '@datetime.time'
+      - '@date.formatter'
+      - '@string_translation'
+      - '@astro_community.mentions'
+      - '@logger.channel.astro_community'
+      - '@flood'
+      - '@user.data'
+
+  astro_community.notifications:
+    class: Drupal\astro_community\Service\CommentNotifier
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@astro_community.mentions'
+      - '@astro_community.manager'
+      - '@astro_notify.manager'
+      - '@logger.channel.astro_community'
+
+  astro_community.lazy_builders:
+    class: Drupal\astro_community\Service\CommentLazyBuilders
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@entity.form_builder'
+      - '@astro_community.manager'
+      - '@logger.channel.astro_community'
+
+  Drupal\astro_community\Service\CommunityManager: '@astro_community.manager'
+
+  astro_community.route_subscriber:
+    class: Drupal\astro_community\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

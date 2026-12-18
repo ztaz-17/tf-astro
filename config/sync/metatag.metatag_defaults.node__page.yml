@@ -1,0 +1,8 @@
+uuid: 749b9563-7e7f-4a64-b7fe-cc20ade3b135
+langcode: ru
+status: true
+dependencies: {  }
+id: node__page
+label: Страница
+tags:
+  description: '[node:field_body:value]'

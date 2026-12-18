@@ -1,0 +1,22 @@
+uuid: e9eedbc5-9283-4bdd-8e94-1313299a6a83
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_poll_question
+    - node.type.poll
+  module:
+    - text
+id: node.poll.field_poll_question
+field_name: field_poll_question
+entity_type: node
+bundle: poll
+label: Вопрос
+description: 'Полный текст вопроса. Показывается на странице опроса и в результатах.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

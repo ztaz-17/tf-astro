@@ -1,0 +1,22 @@
+uuid: c1c7cdc6-aee1-46c9-bab1-f85deea4aa4c
+langcode: ru
+status: true
+dependencies:
+  module:
+    - user
+_core:
+  default_config_hash: EUkacalFPV-kiEUdVIFOk6SbAsgRdgo8eaIS1BIEvhM
+id: user.field_points
+field_name: field_points
+entity_type: user
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

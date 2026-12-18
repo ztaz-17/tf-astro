@@ -1,0 +1,99 @@
+{#
+/**
+ * @file
+ * Секция «Работы конкурса»: счётчики, фильтры по номинации/возрасту, карточки.
+ * Данные готовит astro_contest_preprocess_node().
+ */
+#}
+<section class="ast-contest-works" id="works" aria-labelledby="works-title">
+  <div class="ast-contest-works__head">
+    <div>
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Работы'|t }}</p>
+      <h2 id="works-title">{{ 'Работы конкурса'|t }}</h2>
+    </div>
+    <p class="ast-contest-count">
+      {{ 'Опубликовано'|t }}: <b>{{ works.total_count }}</b>
+      {{ works.total_count == 1 ? 'работа' : (works.total_count >= 2 and works.total_count <= 4 ? 'работы' : 'работ') }}
+      · {{ 'участников'|t }}: <b>{{ works.participants }}</b>
+      · {{ 'голосов'|t }}: <b>{{ works.votes }}</b>
+    </p>
+  </div>
+
+  {% if works.has_works and (works.nomination_links|length > 1 or works.age_links|length > 1) %}
+    <div class="ast-contest-filters">
+      {% if works.nomination_links|length > 1 %}
+        <div class="ast-contest-filter">
+          <span class="ast-contest-filter__label">{{ 'Номинация'|t }}</span>
+          {% for link in works.nomination_links %}
+            <a class="ast-chip{{ link.active ? ' is-active' }}" href="{{ link.url }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.label }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if works.age_links|length > 1 %}
+        <div class="ast-contest-filter">
+          <span class="ast-contest-filter__label">{{ 'Возраст'|t }}</span>
+          {% for link in works.age_links %}
+            <a class="ast-chip{{ link.active ? ' is-active' }}" href="{{ link.url }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.label }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <a class="ast-contest-filters__reset" href="{{ works.reset_url }}">{{ 'Сбросить'|t }}</a>
+    </div>
+  {% endif %}
+
+  {% if works.has_filtered %}
+    <ul class="ast-contest-grid">
+      {% for card in works.items %}
+        <li>
+          <article class="ast-card ast-contest-card">
+            {% if card.file and card.file.is_image %}
+              <div class="ast-contest-card__media">
+                <img src="{{ card.file.url }}" width="600" height="450" alt="{{ 'Работа «@title»'|t({'@title': card.title}) }}" loading="lazy">
+              </div>
+            {% elseif card.file %}
+              <div class="ast-contest-card__placeholder ast-contest-card__placeholder--file" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+                {{ card.file.type_label }}
+              </div>
+            {% elseif card.link %}
+              <div class="ast-contest-card__placeholder ast-contest-card__placeholder--link" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                {{ 'Ссылка'|t }}
+              </div>
+            {% endif %}
+            <div class="ast-card__body">
+              <div class="ast-contest-card__badges">
+                {% if card.nomination.name %}<span class="ast-tag">{{ card.nomination.name }}</span>{% endif %}
+                {% if card.age %}<span class="ast-tag ast-tag--neutral">{{ card.age.name }}</span>{% endif %}
+                {% if card.special %}<span class="ast-badge ast-badge--gold ast-badge--dot">{{ card.special }}</span>{% endif %}
+              </div>
+              <h3 class="ast-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h3>
+              {% if card.excerpt %}
+                <p class="ast-card__text">{{ card.excerpt }}</p>
+              {% endif %}
+              <p class="ast-card__meta">
+                {% if card.author %}<span>{{ card.author.name }}</span>{% endif %}
+                {% if card.author and card.created_label %}<span aria-hidden="true">·</span>{% endif %}
+                {% if card.created_label %}<span>{{ card.created_label }}</span>{% endif %}
+              </p>
+              <div class="ast-contest-card__footer">
+                <span class="ast-contest-card__votes">{{ 'Голосов'|t }}: <b>{{ card.votes }}</b></span>
+                <a class="ast-card__more" href="{{ card.url }}">{{ 'Открыть работу'|t }} →</a>
+              </div>
+            </div>
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="ast-empty">
+      <h2 class="ast-empty__title">{{ works.empty_title }}</h2>
+      <p class="ast-empty__text">{{ works.empty_text }}</p>
+      {% if works.has_filters %}
+        <a class="ast-btn ast-btn--secondary" href="{{ works.reset_url }}">{{ 'Сбросить фильтр'|t }}</a>
+      {% elseif works.apply_url %}
+        <a class="ast-btn ast-btn--primary" href="{{ works.apply_url }}">{{ 'Подать заявку'|t }}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>

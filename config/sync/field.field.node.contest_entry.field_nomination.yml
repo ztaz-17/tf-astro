@@ -1,0 +1,24 @@
+uuid: f60daaff-b747-4d3d-ba4b-5021ff254243
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_nomination
+    - node.type.contest_entry
+    - taxonomy.vocabulary.contest_nomination
+id: node.contest_entry.field_nomination
+field_name: field_nomination
+entity_type: node
+bundle: contest_entry
+label: Номинация
+description: 'Обязательное поле. В списке только номинации этого конкурса.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      contest_nomination: contest_nomination
+field_type: entity_reference

@@ -1,0 +1,159 @@
+{#
+/**
+ * @file
+ * Очередь жалоб на комментарии (маршрут /admin/community/reports).
+ *
+ * Данные готовит ModerationController::reports():
+ * - reports: карточки жалоб (status, reason_label, details, created,
+ *   reporter, moderator, comment, actions);
+ * - filters: ссылки фильтра по статусу (all/new/resolved/rejected);
+ * - status: активный фильтр; counts: счётчики по статусам;
+ * - log_url, comments_url: ссылки на журнал и штатный список комментариев;
+ * - pager: постраничная навигация.
+ *
+ * Все ссылки приходят объектами Url или строятся через path(), поэтому
+ * работают под base path /tf/. Заголовок страницы рисует page_title.
+ */
+#}
+<div class="astro-moderation" data-astro-moderation="reports">
+  <div class="astro-moderation__top">
+    <nav class="astro-moderation__tabs" aria-label="{{ 'Разделы модерации'|t }}">
+      <a class="astro-moderation__tab is-active" href="{{ path('astro_moderation.reports') }}" aria-current="page">{{ 'Жалобы'|t }}</a>
+      <a class="astro-moderation__tab" href="{{ forum_reports_url }}">{{ 'Жалобы на темы'|t }}</a>
+      <a class="astro-moderation__tab" href="{{ contest_reports_url }}">{{ 'Жалобы на работы'|t }}</a>
+      <a class="astro-moderation__tab" href="{{ log_url }}">{{ 'Журнал модерации'|t }}</a>
+    </nav>
+    <a class="astro-moderation__link" href="{{ comments_url }}">{{ 'Все комментарии'|t }}</a>
+  </div>
+
+  <p class="astro-moderation__intro">{{ 'Жалобы читателей на комментарии. Проверьте комментарий, скройте его или отклоните жалобу. Все решения попадают в журнал модерации.'|t }}</p>
+
+  <div class="astro-moderation__filters-row">
+    <span class="astro-moderation__filter-label" id="astro-moderation-status-label">{{ 'Статус'|t }}</span>
+    <nav class="astro-moderation__filters" aria-labelledby="astro-moderation-status-label">
+      {% for filter in filters %}
+        <a class="astro-moderation__filter{{ filter.active ? ' is-active' : '' }}" href="{{ filter.url }}"{% if filter.active %} aria-current="true"{% endif %}>
+          {{ filter.label }} <span class="astro-moderation__filter-count">{{ filter.count }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    <p class="astro-moderation__counter">{{ 'Новых жалоб: @count'|t({ '@count': counts.new }) }}</p>
+  </div>
+
+  {% if not has_reports %}
+    <div class="astro-moderation__empty">
+      {% if status == 'new' %}
+        <p class="astro-moderation__empty-title">{{ 'Новых жалоб нет'|t }}</p>
+        <p class="astro-moderation__empty-text">{{ 'Все жалобы разобраны. Загляните в решённые или отклонённые, если нужно перепроверить решение.'|t }}</p>
+      {% elseif status == 'all' %}
+        <p class="astro-moderation__empty-title">{{ 'Жалоб нет'|t }}</p>
+        <p class="astro-moderation__empty-text">{{ 'Когда читатели пожалуются на комментарии, жалобы появятся здесь.'|t }}</p>
+      {% else %}
+        <p class="astro-moderation__empty-title">{{ 'Жалоб не найдено'|t }}</p>
+        <p class="astro-moderation__empty-text">{{ 'В этом статусе жалоб нет. Пока можно посмотреть остальные жалобы или журнал модерации.'|t }}</p>
+      {% endif %}
+      <div class="astro-moderation__actions">
+        {% if status != 'all' %}
+          <a class="astro-moderation__btn astro-moderation__btn--primary" href="{{ path('astro_moderation.reports') }}">{{ 'Показать все жалобы'|t }}</a>
+        {% endif %}
+        <a class="astro-moderation__btn astro-moderation__btn--secondary" href="{{ log_url }}">{{ 'Журнал модерации'|t }}</a>
+      </div>
+    </div>
+  {% else %}
+    <ul class="astro-moderation__list">
+      {% for report in reports %}
+        <li class="astro-moderation__card astro-moderation__card--{{ report.status }}" id="report-{{ report.id }}">
+          <div class="astro-moderation__head">
+            <div class="astro-moderation__badges">
+              <span class="astro-moderation__id">#{{ report.id }}</span>
+              <span class="astro-moderation__badge astro-moderation__badge--{{ report.status }}">{{ report.status_label }}</span>
+              {% if report.comment.exists %}
+                <span class="astro-moderation__badge astro-moderation__badge--{{ report.comment.published ? 'published' : 'hidden' }}">
+                  {{ report.comment.published ? 'Комментарий опубликован'|t : 'Комментарий скрыт'|t }}
+                </span>
+              {% else %}
+                <span class="astro-moderation__badge astro-moderation__badge--hidden">{{ 'Комментарий удалён'|t }}</span>
+              {% endif %}
+            </div>
+            <time class="astro-moderation__date">{{ report.created }}</time>
+          </div>
+
+          <dl class="astro-moderation__meta">
+            <div class="astro-moderation__meta-item">
+              <dt>{{ 'Причина'|t }}</dt>
+              <dd>{{ report.reason_label }}</dd>
+            </div>
+            <div class="astro-moderation__meta-item">
+              <dt>{{ 'Заявитель'|t }}</dt>
+              <dd>
+                {% if report.reporter_url %}
+                  <a href="{{ report.reporter_url }}">{{ report.reporter_name }}</a>
+                {% else %}
+                  {{ report.reporter_name }}
+                {% endif %}
+              </dd>
+            </div>
+            {% if report.moderator_name %}
+              <div class="astro-moderation__meta-item">
+                <dt>{{ 'Модератор'|t }}</dt>
+                <dd>{{ report.moderator_name }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+
+          <div class="astro-moderation__quote">
+            <p class="astro-moderation__quote-label">{{ 'Пояснение'|t }}</p>
+            {% if report.details %}
+              <p class="astro-moderation__quote-text">{{ report.details }}</p>
+            {% else %}
+              <p class="astro-moderation__quote-text astro-moderation__quote-text--empty">{{ 'Без пояснения'|t }}</p>
+            {% endif %}
+          </div>
+
+          {% if report.comment.exists %}
+            <div class="astro-moderation__comment">
+              <p class="astro-moderation__comment-meta">
+                <span class="astro-moderation__meta-label">{{ 'Автор комментария'|t }}:</span>
+                {% if report.comment.url %}
+                  <a href="{{ report.comment.url }}">{{ report.comment.author_name }}</a>
+                {% else %}
+                  {{ report.comment.author_name }}
+                {% endif %}
+                {% if report.comment.node_title %}
+                  <span aria-hidden="true">·</span>
+                  {% if report.comment.url %}
+                    <a href="{{ report.comment.url }}">{{ report.comment.node_title }}</a>
+                  {% else %}
+                    {{ report.comment.node_title }}
+                  {% endif %}
+                {% endif %}
+                <span aria-hidden="true">·</span> {{ report.comment.created }}
+              </p>
+              {% if report.comment.excerpt %}
+                <blockquote class="astro-moderation__comment-text">{{ report.comment.excerpt }}</blockquote>
+              {% else %}
+                <p class="astro-moderation__comment-empty">{{ 'Текст комментария пуст.'|t }}</p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if report.resolution_note %}
+            <div class="astro-moderation__resolution">
+              <p class="astro-moderation__quote-label">{{ 'Решение модератора'|t }}</p>
+              <p class="astro-moderation__quote-text">{{ report.resolution_note }}</p>
+            </div>
+          {% endif %}
+
+          {% if report.actions is not empty %}
+            <div class="astro-moderation__actions">
+              {% for action in report.actions %}
+                <a class="astro-moderation__btn astro-moderation__btn--{{ action.variant }}" href="{{ action.url }}">{{ action.label }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {{ pager }}
+  {% endif %}
+</div>

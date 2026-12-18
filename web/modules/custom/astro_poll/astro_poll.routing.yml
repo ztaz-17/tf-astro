@@ -1,0 +1,18 @@
+astro_poll.settings:
+  path: '/admin/config/astro/polls'
+  defaults:
+    _form: '\Drupal\astro_poll\Form\PollSettingsForm'
+    _title: 'Опросы'
+  requirements:
+    _permission: 'administer site configuration'
+
+astro_poll.export:
+  path: '/admin/content/polls/{node}/export/{format}'
+  defaults:
+    _controller: '\Drupal\astro_poll\Controller\PollExportController::download'
+    _title: 'Экспорт результатов опроса'
+  requirements:
+    _permission: 'export astro_poll results'
+    format: 'csv|xlsx'
+  options:
+    no_cache: TRUE

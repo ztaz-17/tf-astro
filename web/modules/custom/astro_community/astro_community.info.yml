@@ -1,0 +1,13 @@
+name: 'Astro Community'
+type: module
+description: 'Комментарии и обсуждения: лайки, ответы до двух уровней, @упоминания, подписки, уведомления, антиспам и настройки.'
+package: Astrovityanka
+core_version_requirement: ^11
+configure: astro_community.settings
+dependencies:
+  - drupal:comment
+  - drupal:node
+  - drupal:filter
+  - drupal:text
+  - drupal:user
+  - astro_notify:astro_notify

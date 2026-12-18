@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * Кнопка подписки на обсуждение материала.
+ *
+ * Доступные переменные:
+ * - subscribe: контекст подписки (nid, subscribed, action, token, redirect, ...).
+ */
+#}
+{% set s = subscribe|default({}) %}
+{% if s is not empty %}
+  <form class="ast-subscribe-form" method="post" action="{{ s.action }}" data-astro-subscribe data-nid="{{ s.nid }}" data-label-subscribe="{{ s.label_subscribe }}" data-label-unsubscribe="{{ s.label_unsubscribe }}" data-message-subscribed="{{ s.message_subscribed }}" data-message-unsubscribed="{{ s.message_unsubscribed }}" data-message-error="{{ s.message_error }}" data-note-subscribed="{{ s.note_subscribed }}" data-note-unsubscribed="{{ s.note_unsubscribed }}" aria-label="{{ s.aria }}">
+    <input type="hidden" name="_csrf_token" value="{{ s.token }}">
+    <input type="hidden" name="redirect" value="{{ s.redirect }}">
+    <button type="submit" class="ast-btn ast-btn--secondary ast-btn--sm ast-subscribe{% if s.subscribed %} is-subscribed{% endif %}" aria-pressed="{{ s.subscribed ? 'true' : 'false' }}" data-astro-subscribe-button>
+      <svg class="ast-subscribe__icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2a4 4 0 0 0-4 4v3l-1.2 2.2h10.4L12 9V6a4 4 0 0 0-4-4Zm0 11.5a1.8 1.8 0 0 0 1.7-1.2H6.3A1.8 1.8 0 0 0 8 13.5Z" fill="currentColor"/></svg>
+      <span data-astro-subscribe-label>{{ s.subscribed ? s.label_unsubscribe : s.label_subscribe }}</span>
+    </button>
+    <span class="visually-hidden" role="status" data-astro-subscribe-status></span>
+  </form>
+  <p class="ast-comments__sub-note" data-astro-subscribe-note{% if not s.subscribed %} hidden{% endif %}>{{ s.note_subscribed }}</p>
+{% endif %}

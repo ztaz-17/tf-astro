@@ -1,0 +1,33 @@
+astro_points.settings:
+  path: '/admin/config/astro/points'
+  defaults:
+    _form: '\Drupal\astro_points\Form\SettingsForm'
+    _title: 'Настройки геймификации'
+  requirements:
+    _permission: 'administer astro_points'
+
+astro_points.transaction.collection:
+  path: '/admin/config/astro/points/transactions'
+  defaults:
+    _entity_list: 'point_transaction'
+    _title: 'Транзакции баллов'
+  requirements:
+    _permission: 'administer astro_points'
+
+astro_points.transaction.add:
+  path: '/admin/config/astro/points/transactions/add'
+  defaults:
+    _form: '\Drupal\astro_points\Form\TransactionForm'
+    _title: 'Ручная корректировка баллов'
+  requirements:
+    _permission: 'administer astro_points'
+
+astro_points.transaction.revoke:
+  path: '/admin/config/astro/points/transactions/{point_transaction}/revoke'
+  defaults:
+    _form: '\Drupal\astro_points\Form\RevokeForm'
+    _title: 'Отзыв транзакции'
+  requirements:
+    _permission: 'administer astro_points'
+  options:
+    _admin_route: TRUE

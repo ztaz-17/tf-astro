@@ -1,0 +1,9 @@
+uuid: a00eccdd-0a6c-42f1-8321-6c3da5162d2d
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Категория форума'
+vid: forum_category
+description: null
+weight: 0
+new_revision: false

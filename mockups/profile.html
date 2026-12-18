@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:var(--paper)}
+.passport-wrap{padding:34px 0 70px}
+.passport{position:relative;overflow:hidden;background:#06142f url('../assets/starfield.jpg') center/cover;border-radius:28px;color:white;padding:38px;margin-bottom:24px}
+.passport:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,14,35,.9),rgba(4,14,35,.32));z-index:0}
+.passport > *{position:relative;z-index:2}
+.passport-top{display:flex;align-items:center;gap:28px}
+.big-avatar{width:112px;height:112px;border-radius:50%;background:linear-gradient(135deg,#6a9aff,#2f6bff);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:28px;border:3px solid rgba(255,255,255,.35);box-shadow:0 0 50px rgba(47,107,255,.5);flex:none}
+.passport-name small{font-size:11px;letter-spacing:.16em;color:#9fc1ff;text-transform:uppercase}
+.passport-name h1{font-family:'Unbounded',sans-serif;font-size:42px;letter-spacing:-.05em;font-weight:500;margin:9px 0 8px}
+.passport-name p{font-size:14px;color:#bcd0f0;margin:0}
+.passport-id{margin-left:auto;text-align:right;font-size:11px;letter-spacing:.08em;color:#93afd8;line-height:1.8}
+.passport-id b{display:block;font-family:'Unbounded',sans-serif;font-size:20px;color:#fff;font-weight:400;letter-spacing:.02em}
+.progress-row{display:flex;align-items:center;gap:16px;margin-top:30px}
+.progress{height:8px;border-radius:999px;background:rgba(255,255,255,.12);flex:1;overflow:hidden}
+.progress span{display:block;height:100%;width:64%;border-radius:999px;background:linear-gradient(90deg,#4f81ed,#9ac6ff)}
+.progress-row small{color:#a9c5ec;font-size:12px}
+.badges{display:flex;gap:16px;margin-top:30px;flex-wrap:wrap}
+.badge-item{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:12px;min-width:152px}
+.badge-icon{width:34px;height:34px;border-radius:50%;background:rgba(245,196,81,.16);border:1px solid rgba(245,196,81,.45);color:#f5c451;display:flex;align-items:center;justify-content:center;font-size:15px}
+.badge-item.locked{opacity:.45}
+.badge-item small{display:block;color:#9db5d6;font-size:10px;margin-top:2px}
+.two-col{display:grid;grid-template-columns:1.08fr .92fr;gap:22px}
+.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:26px}
+.panel h2{font-family:'Unbounded',sans-serif;font-size:22px;letter-spacing:-.035em;font-weight:500;margin:0 0 20px}
+.achievements-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.achiev{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdff}
+.achiev .ico{width:42px;height:42px;border-radius:50%;background:#e8f1ff;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:18px;margin-bottom:18px}
+.achiev strong{display:block;font-size:13px;font-weight:600}
+.achiev small{color:var(--muted);font-size:11px}
+.feed-item{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid #eef3fc}
+.feed-item:last-child{border-bottom:0}
+.feed-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:6px;flex:none;box-shadow:0 0 0 5px #e9f1ff}
+.feed-item strong{font-size:13px;font-weight:600}
+.feed-item p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.feed-item time{font-size:10px;color:#93a3bc;float:right}
+.next-goal{margin-top:20px;border-radius:16px;background:#eef5ff;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.next-goal strong{display:block;font-size:14px}
+.next-goal small{font-size:11px;color:var(--muted)}
+</style></head>
+<body>
+<header class="topbar light">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark"></span>АСТРОВИТЯНКА</div>
+    <nav class="nav"><span>Книга</span><span>Вселенная</span><span>Читать</span><span>Автор</span><span style="color:#2f6bff;font-weight:600">Сообщество</span><span>Конкурсы</span><span>Магазин</span></nav>
+    <div class="tools"><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg></span><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></span><div class="avatar" style="width:36px;height:36px;margin:0;background:#dfe9ff;color:#2f6bff;border:0;font-size:11px">КН</div></div>
+  </div>
+</header>
+<main class="wrap passport-wrap">
+  <section class="passport">
+    <div class="passport-top">
+      <div class="big-avatar">КН</div>
+      <div class="passport-name"><small>КОСМИЧЕСКИЙ ПАСПОРТ</small><h1>Капитан Нова</h1><p>Пилот II • 2 840 баллов • в сообществе с октября 2026</p></div>
+      <div class="passport-id">ID<b>#000148</b>статус: исследователь</div>
+    </div>
+    <div class="progress-row"><div class="progress"><span></span></div><small>До звания «Командор» осталось 160 баллов</small></div>
+    <div class="badges">
+      <div class="badge-item"><div class="badge-icon">✦</div><div>Первый шаг<small>регистрация</small></div></div>
+      <div class="badge-item"><div class="badge-icon">☄</div><div>Хранитель мира<small>10 статей прочитано</small></div></div>
+      <div class="badge-item"><div class="badge-icon">✓</div><div>Знаток<small>квиз на 100%</small></div></div>
+      <div class="badge-item"><div class="badge-icon">✎</div><div>Автор<small>работа на конкурсе</small></div></div>
+      <div class="badge-item locked"><div class="badge-icon">★</div><div>Легенда<small>ещё не открыто</small></div></div>
+    </div>
+  </section>
+  <div class="two-col">
+    <section class="panel">
+      <h2>Мои достижения</h2>
+      <div class="achievements-grid">
+        <div class="achiev"><div class="ico">✦</div><strong>Первый шаг</strong><small>25.10.2026</small></div>
+        <div class="achiev"><div class="ico">☄</div><strong>Хранитель мира</strong><small>12.11.2026</small></div>
+        <div class="achiev"><div class="ico">✓</div><strong>Знаток</strong><small>20.11.2026</small></div>
+        <div class="achiev"><div class="ico">✎</div><strong>Автор</strong><small>28.11.2026</small></div>
+        <div class="achiev"><div class="ico">↗</div><strong>Наставник</strong><small>15 ответов на форуме</small></div>
+        <div class="achiev"><div class="ico">∞</div><strong>Космический долгожитель</strong><small>год в сообществе</small></div>
+      </div>
+      <div class="next-goal"><div><strong>Следующая цель</strong><small>Оставить 5 комментариев к статьям</small></div><button class="btn btn-primary btn-sm">К статьям</button></div>
+    </section>
+    <section class="panel">
+      <h2>Активность</h2>
+      <div class="feed-item"><div class="feed-dot"></div><div style="flex:1"><time>сегодня, 18:42</time><strong>Ответ в теме «Школа Эйнштейна»</strong><p>«Я бы начал с теории катастроф, потому что она объясняет…»</p></div></div>
+      <div class="feed-item"><div class="feed-dot"></div><div style="flex:1"><time>вчера, 20:10</time><strong>Голос в опросе «Какой том читать первым?»</strong><p>Выбран вариант «Космический Маугли»</p></div></div>
+      <div class="feed-item"><div class="feed-dot"></div><div style="flex:1"><time>28.11.2026</time><strong>Работа принята на конкурс</strong><p>«Смотритель маяка», номинация «Рассказ»</p></div></div>
+      <div class="feed-item"><div class="feed-dot"></div><div style="flex:1"><time>20.11.2026</time><strong>Пройден квиз «Теория катастрофы»</strong><p>Результат: 9 из 10, звание «Знаток»</p></div></div>
+    </section>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><div>© 2026 Астровитянка. Книжный проект Terra Fantastica</div><div>Политика конфиденциальности • Правила сообщества • Контакты</div></div></footer>
+</body></html>

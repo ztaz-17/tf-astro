@@ -1,0 +1,9 @@
+uuid: bbf53310-8085-4989-a9db-517752b2fa8c
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Категория контента'
+vid: content_category
+description: null
+weight: 0
+new_revision: false

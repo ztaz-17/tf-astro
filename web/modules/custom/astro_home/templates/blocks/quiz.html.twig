@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * Квиз-баннер: текст, декоративные аватары и кнопка прохождения теста.
+ *
+ * Ожидает block: eyebrow, title, text, button. Аватары декоративные
+ * (aria-hidden): Н - Никки, Р - Робби, К - Капитан, П - Первопроходец.
+ */
+#}
+<section class="ast-front-quiz ast-section--dark"{% if block.title %} aria-labelledby="ast-home-quiz-title"{% endif %}>
+  <div class="ast-container ast-front-quiz__inner">
+    <div class="ast-front-quiz__copy">
+      {% if block.eyebrow %}
+        <p class="ast-eyebrow ast-eyebrow--dot">{{ block.eyebrow }}</p>
+      {% endif %}
+      {% if block.title %}
+        <h2 id="ast-home-quiz-title">{{ block.title }}</h2>
+      {% endif %}
+      {% if block.text %}
+        <p>{{ block.text }}</p>
+      {% endif %}
+    </div>
+
+    <div class="ast-avatar-group ast-front-quiz__avatars" aria-hidden="true">
+      <span class="ast-avatar ast-avatar--lg ast-front-quiz__avatar ast-front-quiz__avatar--1">Н</span>
+      <span class="ast-avatar ast-avatar--lg ast-front-quiz__avatar ast-front-quiz__avatar--2">Р</span>
+      <span class="ast-avatar ast-avatar--lg ast-front-quiz__avatar ast-front-quiz__avatar--3">К</span>
+      <span class="ast-avatar ast-avatar--lg ast-front-quiz__avatar ast-front-quiz__avatar--4">П</span>
+    </div>
+
+    {% if block.button %}
+      <a class="ast-btn ast-btn--light ast-front-quiz__action" href="{{ block.button.url }}">{{ block.button.label }}</a>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,23 @@
+uuid: c0c43724-9e82-403a-9f96-d1d24f4d0590
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_question_correct
+    - paragraphs.paragraphs_type.quiz_question
+id: paragraph.quiz_question.field_question_correct
+field_name: field_question_correct
+entity_type: paragraph
+bundle: quiz_question
+label: 'Правильные ответы (индексы)'
+description: 'Номера правильных вариантов, начиная с 0. Для одного ответа укажите одно значение, для нескольких — несколько. Для личностного теста не заполняется.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

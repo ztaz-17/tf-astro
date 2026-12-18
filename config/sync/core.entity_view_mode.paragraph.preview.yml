@@ -1,0 +1,13 @@
+uuid: 64594f8a-e1ba-4b69-9be5-30c3c340108d
+langcode: ru
+status: true
+dependencies:
+  module:
+    - paragraphs
+_core:
+  default_config_hash: h3BeHVei4Lnyqbkao3YiF4KqoY-DhRvUNfEgKG8Rgjg
+id: paragraph.preview
+label: Предпросмотр
+description: null
+targetEntityType: paragraph
+cache: true

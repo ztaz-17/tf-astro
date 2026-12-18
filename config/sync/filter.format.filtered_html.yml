@@ -1,0 +1,62 @@
+uuid: 0c514bc2-4b55-403d-b551-4161ecd0a290
+langcode: ru
+status: true
+dependencies:
+  module:
+    - astro_community
+    - astro_public
+name: 'Форматированный HTML'
+format: filtered_html
+weight: -10
+filters:
+  astro_embed:
+    id: astro_embed
+    provider: astro_public
+    status: true
+    weight: 100
+    settings: {  }
+  astro_mentions:
+    id: astro_mentions
+    provider: astro_community
+    status: true
+    weight: 50
+    settings: {  }
+  filter_align:
+    id: filter_align
+    provider: filter
+    status: true
+    weight: 7
+    settings: {  }
+  filter_caption:
+    id: filter_caption
+    provider: filter
+    status: true
+    weight: 8
+    settings: {  }
+  filter_html:
+    id: filter_html
+    provider: filter
+    status: true
+    weight: -10
+    settings:
+      allowed_html: '<a href hreflang title target rel> <blockquote cite> <br> <cite> <dd> <dl> <dt> <em> <figcaption> <figure> <h2 id> <h3 id> <h4 id> <iframe src width height frameborder allow allowfullscreen title loading> <img src alt data-entity-uuid data-entity-type height width data-caption data-align> <li> <ol start type> <p> <strong> <table> <tbody> <td colspan rowspan> <tfoot> <th colspan rowspan> <thead> <tr> <ul type>'
+      filter_html_help: false
+      filter_html_nofollow: false
+  filter_html_image_secure:
+    id: filter_html_image_secure
+    provider: filter
+    status: true
+    weight: 9
+    settings: {  }
+  filter_htmlcorrector:
+    id: filter_htmlcorrector
+    provider: filter
+    status: true
+    weight: 10
+    settings: {  }
+  filter_image_lazy_load:
+    id: filter_image_lazy_load
+    provider: filter
+    status: true
+    weight: 15
+    settings: {  }

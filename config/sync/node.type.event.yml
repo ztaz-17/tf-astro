@@ -1,0 +1,11 @@
+uuid: c4d1ca59-7366-4866-980e-a56106dc6879
+langcode: ru
+status: true
+dependencies: {  }
+name: Событие
+type: event
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

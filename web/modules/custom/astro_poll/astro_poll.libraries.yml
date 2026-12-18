@@ -1,0 +1,10 @@
+poll:
+  version: VERSION
+  css:
+    component:
+      css/poll.css: {}
+  js:
+    js/poll.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

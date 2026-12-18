@@ -1,0 +1,27 @@
+uuid: d811fba5-4995-4ceb-be98-7fe9db800d40
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_file
+    - node.type.contest_entry
+  module:
+    - file
+id: node.contest_entry.field_file
+field_name: field_file
+entity_type: node
+bundle: contest_entry
+label: 'Файл работы'
+description: 'PDF, JPG, PNG, WebP, до 15 МБ. Необязателен, если указана ссылка. Для рассказа может заменяться текстом в описании.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: '[date:custom:Y]-[date:custom:m]'
+  file_extensions: 'pdf jpg jpeg png webp'
+  max_filesize: ''
+  description_field: false
+field_type: file

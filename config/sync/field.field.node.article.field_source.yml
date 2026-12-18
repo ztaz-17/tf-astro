@@ -1,0 +1,19 @@
+uuid: b03b3ec9-6e35-4f74-af82-6d6b84636b77
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_source
+    - node.type.article
+id: node.article.field_source
+field_name: field_source
+entity_type: node
+bundle: article
+label: Источник
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

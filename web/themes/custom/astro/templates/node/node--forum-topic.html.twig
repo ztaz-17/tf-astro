@@ -1,0 +1,176 @@
+{#
+/**
+ * @file
+ * Шаблон «Тема форума» (node--forum-topic.html.twig).
+ *
+ * Полная страница: шапка (форум, бейджи, автор, дата, ответы, просмотры),
+ * изображения, тело, панель модератора, плашка закрытой/скрытой темы,
+ * ответы (field_forum_comments через astro_community) и форма ответа.
+ *
+ * Переменные (готовит astro_forum_preprocess_node):
+ * - forum, category, is_pinned, is_closed, is_hidden, views, answers_count,
+ *   images, mod_actions, report_url, edit_url, move_url, block_url,
+ *   reports_url, log_url, can_post, is_moderator, is_guest, is_owner,
+ *   rules_url, login_url, register_url, author, created_label, created_when,
+ *   created_iso.
+ *
+ * Teaser: карточка темы для представления «Форум» (/forum/topics).
+ */
+#}
+{% set is_full = view_mode != 'teaser' and view_mode != 'rss' %}
+{% if is_full %}
+  {% set topic_author = author|default({'name': 'Читатель', 'url': null, 'initial': 'Ч'}) %}
+  <article{{ attributes.addClass(['node', 'node--type-forum-topic', 'ast-node', 'ast-node--forum-topic', 'ast-topic', 'ast-stack', is_pinned|default(false) ? 'ast-topic--pinned', is_closed|default(false) ? 'ast-topic--closed', is_hidden|default(false) ? 'ast-topic--hidden']) }}>
+    {{ title_prefix }}
+    <header class="ast-topic__head">
+      <div class="ast-topic__badges">
+        <p class="ast-eyebrow ast-eyebrow--dot">Тема форума</p>
+        {% if forum is defined and forum %}
+          <a class="ast-topic__forum" href="{{ forum.url }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3 21l1.7-4.7A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/></svg>
+            {{ forum.title }}
+          </a>
+        {% endif %}
+        {% if is_pinned|default(false) %}
+          <span class="ast-badge ast-badge--gold ast-badge--dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6l-1 5 3 3v2h-5v6l-1 2-1-2v-6H5v-2l3-3-1-5Z"/></svg>
+            Закреплена
+          </span>
+        {% endif %}
+        {% if is_closed|default(false) %}
+          <span class="ast-badge ast-badge--neutral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            Закрыта
+          </span>
+        {% endif %}
+        {% if is_hidden|default(false) %}
+          <span class="ast-badge ast-badge--danger">Скрыта</span>
+        {% endif %}
+      </div>
+      <h1{{ title_attributes.addClass('ast-topic__title') }}>{{ node.label() }}</h1>
+      <div class="ast-topic__meta">
+        {% if topic_author.url %}
+          <a class="ast-topic__author" href="{{ topic_author.url }}">
+            <span class="ast-avatar ast-avatar--xs" aria-hidden="true">{{ topic_author.initial }}</span>
+            {{ topic_author.name }}
+          </a>
+        {% else %}
+          <span class="ast-topic__author">
+            <span class="ast-avatar ast-avatar--xs" aria-hidden="true">{{ topic_author.initial }}</span>
+            {{ topic_author.name }}
+          </span>
+        {% endif %}
+        <time datetime="{{ created_iso|default('') }}" title="{{ created_label|default('') }}">{{ created_when|default(created_label|default('')) }}</time>
+        <span class="ast-topic__stat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3 21l1.7-4.7A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/></svg>
+          Ответов: {{ answers_count|default(0) }}
+        </span>
+        <span class="ast-topic__stat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Просмотров: {{ views|default(0) }}
+        </span>
+      </div>
+      {% if edit_url|default(null) or report_url|default(null) %}
+        <div class="ast-topic__actions">
+          {% if edit_url|default(null) %}
+            <a class="ast-topic__action" href="{{ edit_url }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m11.7 2.1 2.2 2.2-7.6 7.6-2.6.4.4-2.6 7.6-7.6ZM2 13.8h12v1.4H2v-1.4Z"/></svg>
+              Редактировать тему
+            </a>
+          {% endif %}
+          {% if report_url|default(null) %}
+            <a class="ast-topic__action" href="{{ report_url }}" data-astro-report="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+              Пожаловаться на тему
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </header>
+    {{ title_suffix }}
+
+    {% if is_hidden|default(false) %}
+      <div class="ast-topic__notice ast-topic__notice--hidden" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><path d="m4 4 16 16"/></svg>
+        <div><strong>Тема скрыта.</strong> Читатели её не видят; восстановить тему можно из панели модератора или из очереди жалоб.</div>
+      </div>
+    {% endif %}
+
+    {% if is_moderator|default(false) %}
+      <section class="ast-topic-mod" id="moderator-panel" aria-labelledby="topic-mod-title">
+        <div class="ast-topic-mod__head">
+          <h2 class="ast-topic-mod__title" id="topic-mod-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Модерация темы
+          </h2>
+          <p class="ast-topic-mod__hint">Доступно модераторам и администраторам. Все действия пишутся в журнал модерации.</p>
+        </div>
+        <div class="ast-topic-mod__actions">
+          {% for action in mod_actions|default([]) %}
+            <form method="post" action="{{ action.url }}">
+              <button class="ast-btn {{ action.class|default('ast-btn--secondary') }} ast-btn--sm" type="submit">{{ action.label }}</button>
+            </form>
+          {% endfor %}
+          {% if block_url|default(null) %}
+            <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ block_url }}">Заблокировать автора</a>
+          {% endif %}
+          {% if move_url|default(null) %}
+            <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ move_url }}">Перенести</a>
+          {% endif %}
+        </div>
+        {% if reports_url|default(null) or log_url|default(null) %}
+          <div class="ast-topic-mod__links">
+            {% if reports_url|default(null) %}<a href="{{ reports_url }}">Жалобы на темы</a>{% endif %}
+            {% if log_url|default(null) %}<a href="{{ log_url }}">Журнал модерации</a>{% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if is_closed|default(false) %}
+      <div class="ast-topic__notice ast-topic__notice--closed" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <div>
+          {% if is_moderator|default(false) %}
+            <strong>Тема закрыта.</strong> Вы можете ответить как модератор или открыть тему в панели модерации.
+          {% else %}
+            <strong>Тема закрыта.</strong> Новые ответы не принимаются. Читать тему и ставить отметки по-прежнему можно.
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if content.field_forum_body is defined and node.field_forum_body is not empty %}
+      <div class="ast-prose ast-topic__body">{{ content.field_forum_body }}</div>
+    {% endif %}
+
+    {% if images|default([]) is not empty %}
+      <div class="ast-topic__images{% if images|length == 1 %} ast-topic__images--single{% endif %}">
+        {% for image in images %}
+          <figure class="ast-topic__image">
+            <a href="{{ image.full }}" target="_blank" rel="noopener noreferrer">
+              <img src="{{ image.src }}" alt="{{ image.alt }}" loading="lazy" decoding="async"{% if image.width %} width="{{ image.width }}"{% endif %}{% if image.height %} height="{{ image.height }}"{% endif %}>
+            </a>
+          </figure>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if content.field_forum_comments is defined %}
+      <div class="ast-forum-answers">{{ content.field_forum_comments }}</div>
+    {% endif %}
+  </article>
+{% else %}
+  {# Teaser: карточка темы в списке /forum/topics. #}
+  <article{{ attributes.addClass(['node', 'node--type-forum-topic', 'ast-card', 'ast-card--topic', 'ast-card--interactive']) }}>
+    <a class="ast-card__body" href="{{ url }}" rel="bookmark">
+      <div class="ast-cluster ast-card__meta">
+        {% if content.field_forum_category is defined %}<span class="ast-pill">{{ content.field_forum_category }}</span>{% endif %}
+        {% if node.field_forum_closed is defined and node.field_forum_closed.value %}<span class="ast-badge ast-badge--neutral">Закрыта</span>{% endif %}
+      </div>
+      <h2 class="ast-card__title">{{ label }}</h2>
+      {% if content.field_forum_body is defined %}<div class="ast-card__text">{{ content.field_forum_body }}</div>{% endif %}
+      <span class="ast-card__more">Читать тему →</span>
+    </a>
+  </article>
+{% endif %}

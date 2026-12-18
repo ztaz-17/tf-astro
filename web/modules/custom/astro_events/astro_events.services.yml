@@ -1,0 +1,4 @@
+services:
+  astro_events.ics_formatter:
+    class: Drupal\astro_events\IcsFormatter
+    public: true

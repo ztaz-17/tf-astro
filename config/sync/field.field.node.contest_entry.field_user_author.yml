@@ -1,0 +1,21 @@
+uuid: 5490dba7-4b3c-4e1e-b7a0-ded0435587c2
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_user_author
+    - node.type.contest_entry
+id: node.contest_entry.field_user_author
+field_name: field_user_author
+entity_type: node
+bundle: contest_entry
+label: Автор
+description: 'Скрыто в форме, заполняется текущим пользователем; при редактировании не меняется.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings: {  }
+field_type: entity_reference

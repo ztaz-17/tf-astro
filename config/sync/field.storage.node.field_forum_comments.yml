@@ -1,0 +1,20 @@
+uuid: ed5ea14b-6fb9-4fb6-bc8a-404d43216f66
+langcode: ru
+status: true
+dependencies:
+  module:
+    - comment
+    - node
+id: node.field_forum_comments
+field_name: field_forum_comments
+entity_type: node
+type: comment
+settings:
+  comment_type: comment
+module: comment
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

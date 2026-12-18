@@ -1,0 +1,13 @@
+uuid: 5fbaca9c-9f6e-42b9-bff4-f7c0657d1dc0
+langcode: ru
+status: true
+dependencies:
+  module:
+    - user
+_core:
+  default_config_hash: SPsUXsR3Rc8d1y3gewzaAKWa1ncea_ywXX3f7LTn7k0
+id: user_unblock_user_action
+label: 'Разблокировать выбранных пользователей'
+type: user
+plugin: user_unblock_user_action
+configuration: {  }

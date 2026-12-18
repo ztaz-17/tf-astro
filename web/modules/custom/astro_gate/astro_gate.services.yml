@@ -1,0 +1,7 @@
+services:
+  astro_gate.subscriber:
+    class: Drupal\astro_gate\EventSubscriber\AstroGateSubscriber
+    arguments: ['@current_user', '@config.factory', '@page_cache_kill_switch']
+    tags:
+      - { name: event_subscriber }
+    autowire: true

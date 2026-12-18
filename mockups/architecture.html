@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:#f4f8ff;padding:44px 0 50px}
+.sheet{width:1320px;margin:0 auto}
+.head h1{font-family:'Unbounded',sans-serif;font-size:38px;letter-spacing:-.05em;font-weight:500;margin:8px 0 10px}
+.head p{font-size:13px;color:var(--muted);max-width:680px;margin:0 0 26px;line-height:1.6}
+.layout{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.stack{display:flex;flex-direction:column;align-items:center}
+.layer{width:100%;background:white;border:1px solid var(--line);border-radius:18px;padding:18px 22px;position:relative}
+.layer h3{font-family:'Unbounded',sans-serif;font-size:15px;letter-spacing:-.02em;font-weight:500;margin:0 0 5px}
+.layer p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.arrow{height:26px;width:2px;background:linear-gradient(180deg,#b7cdf1,#2f6bff);position:relative}
+.arrow:after{content:"";position:absolute;left:-4px;bottom:-1px;width:10px;height:10px;border-right:2px solid #2f6bff;border-bottom:2px solid #2f6bff;transform:rotate(45deg)}
+.client{display:flex;align-items:center;justify-content:space-between}
+.client .devices{display:flex;gap:8px}
+.device{background:#eef5ff;color:#2f6bff;border-radius:8px;padding:7px 12px;font-size:10px}
+.web{background:linear-gradient(100deg,#0a2350,#1a438b);color:white;border:0}
+.web p{color:#bcd2f4}
+.app{padding:20px}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.app-box{background:#f2f7ff;border:1px solid #dce9fb;border-radius:12px;padding:12px;font-size:10px;color:#334a70;text-align:center;min-height:54px;display:flex;align-items:center;justify-content:center}
+.app-note{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.app-note span{font-size:10px;background:#f8fbff;border:1px dashed #cfdef3;border-radius:999px;padding:7px 10px;color:#5d7394}
+.data-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;width:100%}
+.data-box{background:white;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.data-box strong{display:block;font-size:13px;margin-bottom:4px}
+.data-box small{font-size:10px;color:var(--muted);line-height:1.45;display:block}
+.external{background:white;border:1px dashed #a9c4f2;border-radius:20px;padding:18px}
+.external h3{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:500;margin:0 0 14px}
+.ext-item{border-top:1px solid #edf3fc;padding:12px 0}
+.ext-item:first-of-type{border-top:0;padding-top:0}
+.ext-item strong{display:block;font-size:12px;margin-bottom:3px}
+.ext-item small{font-size:10px;color:var(--muted);line-height:1.45;display:block}
+.protocol{font-size:10px;color:#6c82a2;text-align:center;margin-top:14px;letter-spacing:.04em}
+.legend{display:flex;gap:18px;margin-top:20px;font-size:10px;color:#6d819f;align-items:center}
+.legend i{display:inline-block;width:24px;height:0;border-top:1px solid #a9c4f2;margin-right:6px;vertical-align:middle}
+</style></head>
+<body>
+<div class="sheet">
+  <div class="head"><div class="eyebrow">ТЕХНИЧЕСКАЯ КОНЦЕПЦИЯ</div><h1>Архитектура решения</h1><p>Рекомендуемый стек: Drupal 11 как единая платформа для контента, сообщества и администрирования. Реквизиты и заказы остаются в существующем магазине, новый сайт работает с ними по ссылкам или API.</p></div>
+  <div class="layout">
+    <div class="stack">
+      <div class="layer client"><div><h3>Пользователи</h3><p>Браузеры, планшеты и смартфоны, гости и участники</p></div><div class="devices"><span class="device">Desktop</span><span class="device">Mobile</span><span class="device">Tablet</span></div></div>
+      <div class="arrow"></div>
+      <div class="layer web"><h3>Nginx • HTTPS • CDN</h3><p>Балансировка, кэширование статики, сжатие, SSL</p></div>
+      <div class="arrow"></div>
+      <div class="layer app"><h3>Drupal 11 • PHP 8.3</h3><p>Единое ядро: контент, пользователи, сообщество, конкурсы, опросы, квизы, геймификация</p>
+        <div class="app-grid"><div class="app-box">Публичный сайт</div><div class="app-box">Кабинет и профиль</div><div class="app-box">Форум и комментарии</div><div class="app-box">Админ-панель</div></div>
+        <div class="app-note"><span>кастомные модули</span><span>роли и права</span><span>модерация</span><span>поиск по контенту</span><span>очередь задач</span></div>
+      </div>
+      <div class="arrow"></div>
+      <div class="data-row"><div class="data-box"><strong>MySQL 8 / MariaDB</strong><small>контент, пользователи, голоса, заявки</small></div><div class="data-box"><strong>Redis</strong><small>кэш, сессии, очереди</small></div><div class="data-box"><strong>S3 / файловое хранилище</strong><small>обложки, работы конкурсантов, документы</small></div></div>
+      <div class="legend"><span><i></i>рекомендуемая схема</span><span><i style="border-color:#d2e0f5;border-style:dashed"></i>внешние сервисы</span></div>
+    </div>
+    <aside class="external"><h3>Внешние сервисы</h3>
+      <div class="ext-item"><strong>book2024.tf.ru</strong><small>каталог, цены и SKU, корзина, оплата и доставка</small></div>
+      <div class="ext-item"><strong>VK ID / Яндекс ID</strong><small>вход через социальные сервисы, при наличии приложений Заказчика</small></div>
+      <div class="ext-item"><strong>Почтовый сервис</strong><small>транзакционные письма, подтверждения, дайджест</small></div>
+      <div class="ext-item"><strong>Яндекс.Метрика</strong><small>трафик, цели, события, воронка в магазин</small></div>
+      <div class="ext-item"><strong>Капча</strong><small>защита форм регистрации, комментариев и заявок</small></div>
+      <div class="ext-item"><strong>Бэкапы</strong><small>ежедневные копии БД и файлов, хранение и проверка восстановления</small></div>
+      <div class="protocol">обмен по HTTPS / API</div>
+    </aside>
+  </div>
+</div>
+</body></html>

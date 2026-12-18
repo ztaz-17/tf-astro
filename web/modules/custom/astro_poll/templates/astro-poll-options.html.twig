@@ -1,0 +1,10 @@
+{#
+/**
+ * @file
+ * Обёртка вариантов ответа опроса: список ul.ast-poll-options.
+ *
+ * Подключается темой astro_poll_options из PollVoteForm::processOptions().
+ * Переменные: attributes, children.
+ */
+#}
+<ul{{ attributes.addClass('ast-poll-options') }}>{{ children }}</ul>

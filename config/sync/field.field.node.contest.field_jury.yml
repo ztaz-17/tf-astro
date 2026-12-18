@@ -1,0 +1,21 @@
+uuid: 4aa4c373-4a2b-4841-abfe-6fa951793d15
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_jury
+    - node.type.contest
+id: node.contest.field_jury
+field_name: field_jury
+entity_type: node
+bundle: contest
+label: Жюри
+description: 'Назначенные пользователи видят кабинет жюри и оценивают работы. При слепой оценке автор и возраст скрыты, кроме администратора.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings: {  }
+field_type: entity_reference

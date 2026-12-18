@@ -1,0 +1,27 @@
+astro_moderation.reports:
+  title: 'Жалобы'
+  description: 'Жалобы читателей на комментарии: очередь модерации.'
+  route_name: astro_moderation.reports
+  parent: system.admin_content
+  weight: 10
+
+astro_moderation.forum_reports:
+  title: 'Жалобы на темы'
+  description: 'Жалобы читателей на темы форума: очередь модерации.'
+  route_name: astro_moderation.forum_reports
+  parent: system.admin_content
+  weight: 11
+
+astro_moderation.contest_reports:
+  title: 'Жалобы на работы'
+  description: 'Жалобы читателей на работы конкурсов: очередь модерации.'
+  route_name: astro_moderation.contest_reports
+  parent: system.admin_content
+  weight: 12
+
+astro_moderation.log:
+  title: 'Журнал модерации'
+  description: 'Скрытие и восстановление комментариев, тем и работ, отклонение жалоб, блокировки.'
+  route_name: astro_moderation.log
+  parent: system.admin_content
+  weight: 13

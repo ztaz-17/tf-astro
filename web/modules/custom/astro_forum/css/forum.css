@@ -1,0 +1,1430 @@
+/* ==========================================================================
+   Астровитянка - этап 5B «Форум»: эталон CSS новых компонентов
+   ==========================================================================
+   Макеты в этой папке подключают tokens.css + base.css + layout.css +
+   frontpage.css + stage4.css + stage5.css (комментарии/капча/диалоги) +
+   astro-moderation.css (форум-модерация) + этот файл.
+
+   Как разложить по проекту:
+   - FORUM INDEX / FORUM PAGE -> astro_forum/css/forum.css (astro_forum/templates/forum-*.html.twig)
+   - TOPIC                    -> astro_forum/css/forum.css + node--forum-topic.html.twig
+   - CREATE TOPIC FORM        -> astro_forum/css/forum.css (форма /node/add/forum_topic)
+   - MODERATION               -> существующий astro-moderation.css; новых классов не требует
+   - MOBILE / MOCK            -> mock.css этапа 5A (не переносится)
+
+   Только токены --ast-*; новых цветов/шрифтов/радиусов нет.
+   Mobile-first: 360 -> 480 -> 768 -> 1024 -> 1200.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   FORUM: общие блоки страницы /forum и /forum/forum/{tid}
+   ========================================================================== */
+.ast-forum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-6);
+  width: 100%;
+  min-width: 0;
+}
+
+.ast-forum__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  min-width: 0;
+}
+
+.ast-forum__head h1 {
+  font-size: clamp(1.875rem, 4.2vw, 2.75rem);
+}
+
+.ast-forum__head .ast-lead {
+  max-width: 64ch;
+}
+
+.ast-forum__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-forum__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-forum__crumbs {
+  margin-bottom: calc(var(--ast-space-2) * -1);
+}
+
+.ast-forum-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-5);
+  align-items: start;
+}
+
+.ast-forum-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+  min-width: 0;
+}
+
+.ast-forum-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  min-width: 0;
+}
+
+/* ---- Поиск по форуму ----------------------------------------------------- */
+.ast-forum-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  width: 100%;
+}
+
+.ast-forum-search__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-forum-search__input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.ast-forum-search__select {
+  flex: 0 1 220px;
+  min-width: 0;
+}
+
+.ast-forum-search__submit {
+  flex: none;
+}
+
+.ast-forum-search__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.45;
+}
+
+.ast-forum-mark {
+  padding: 0 2px;
+  border-radius: 4px;
+  background-color: var(--ast-gold-soft);
+  color: inherit;
+}
+
+/* ---- Статистика ---------------------------------------------------------- */
+.ast-forum-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.ast-forum-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ast-space-3);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-forum-stat b {
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-xl);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.ast-forum-stat span {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.35;
+}
+
+/* ---- Категории и форумы на /forum ---------------------------------------- */
+.ast-forum-cats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+}
+
+.ast-forum-cat {
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-xl);
+  background-color: var(--ast-card-bg);
+}
+
+.ast-forum-cat__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  padding: var(--ast-space-4);
+  border-bottom: 1px solid var(--ast-border);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-forum-cat__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-info-bg);
+  color: var(--ast-link);
+}
+
+.ast-forum-cat__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ast-forum-cat__text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ast-forum-cat__title {
+  margin: 0;
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-forum-cat__desc {
+  margin: 3px 0 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-forum-cat__count {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.ast-forum-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-forum-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ast-space-2) var(--ast-space-4);
+  padding: var(--ast-space-4);
+  border-bottom: 1px solid var(--ast-border);
+}
+
+.ast-forum-row:last-child {
+  border-bottom: 0;
+}
+
+.ast-forum-row__main {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ast-forum-row__title {
+  margin: 0;
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-forum-row__title a {
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-forum-row__title a:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-forum-row__desc {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-forum-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--ast-space-3);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.45;
+}
+
+.ast-forum-row__last {
+  flex: 0 1 220px;
+  min-width: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.45;
+  text-align: right;
+}
+
+.ast-forum-row__last-label {
+  display: block;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  letter-spacing: var(--ast-ls-tag);
+  text-transform: uppercase;
+}
+
+.ast-forum-row__last a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-medium);
+  text-decoration: none;
+}
+
+.ast-forum-row__last a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Панели сайдбара ---------------------------------------------------- */
+.ast-forum-panel > .ast-card__body {
+  gap: var(--ast-space-3);
+  padding: clamp(16px, 2.2vw, var(--ast-space-5));
+}
+
+.ast-forum-panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-forum-panel__title svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ast-link);
+}
+
+.ast-forum-latest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-forum-latest__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ast-forum-latest__title {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ast-forum-latest__title:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-forum-latest__meta {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.4;
+}
+
+.ast-forum-members {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-forum-members__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  min-width: 0;
+}
+
+.ast-forum-members__name {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ast-forum-members__name:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-forum-members__count {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  white-space: nowrap;
+}
+
+.ast-forum-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-forum-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  min-height: var(--ast-tap-min);
+  color: var(--ast-link);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  text-decoration: none;
+}
+
+.ast-forum-links a:hover {
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-forum-links a svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ast-forum-panel__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+/* ---- Страница форума: мета, сортировка, список тем ---------------------- */
+.ast-forum-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1) var(--ast-space-4);
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+.ast-forum-meta b {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-forum-meta__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ast-forum-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-forum-sort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-1);
+}
+
+.ast-forum-sort .ast-chip {
+  min-height: 40px;
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-forum-count {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.4;
+}
+
+.ast-forum-topics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-forum-topics__item {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Строка темы: база .ast-card--topic + модификаторы закрепления/закрытия. */
+.ast-topic-row {
+  position: relative;
+  overflow: visible;
+}
+
+.ast-topic-row .ast-card__body {
+  gap: 3px;
+}
+
+.ast-topic-row--pinned {
+  border-inline-start: 3px solid var(--ast-gold);
+}
+
+.ast-topic-row--closed {
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-topic-row--closed .ast-card__title a {
+  color: var(--ast-fg-muted);
+}
+
+.ast-topic-row__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1) var(--ast-space-2);
+}
+
+.ast-topic-row__badges .ast-badge svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.ast-topic-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--ast-space-2);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.45;
+}
+
+.ast-topic-row__meta a {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-medium);
+  text-decoration: none;
+}
+
+.ast-topic-row__meta a:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-topic-row__stat {
+  white-space: nowrap;
+}
+
+.ast-forum-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--ast-space-2);
+}
+
+/* ---- Пустые состояния ---------------------------------------------------- */
+.ast-forum-empty {
+  margin-top: var(--ast-space-1);
+}
+
+.ast-forum-empty .ast-empty {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.ast-forum-empty .ast-empty__actions {
+  justify-content: flex-start;
+}
+
+/* ---- Результаты поиска --------------------------------------------------- */
+.ast-forum-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+}
+
+.ast-forum-search-results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ast-space-2) var(--ast-space-4);
+}
+
+.ast-forum-search-results__title {
+  margin: 0;
+  font-size: var(--ast-fs-xl);
+}
+
+.ast-search-result {
+  border-radius: var(--ast-radius-lg);
+}
+
+.ast-search-result .ast-card__body {
+  gap: var(--ast-space-2);
+  padding: var(--ast-space-4);
+}
+
+.ast-search-result .ast-card__title {
+  font-size: var(--ast-fs-base);
+}
+
+.ast-search-result .ast-card__text {
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-search-result .ast-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--ast-space-3);
+  align-items: center;
+}
+
+/* ==========================================================================
+   TOPIC: страница темы
+   ========================================================================== */
+.ast-topic {
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+.ast-topic__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+}
+
+.ast-topic__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1) var(--ast-space-2);
+}
+
+.ast-topic__badges .ast-badge svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.ast-topic__forum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ast-link);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ast-topic__forum svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ast-topic__forum:hover {
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-topic__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.2vw, 2.625rem);
+  overflow-wrap: anywhere;
+}
+
+.ast-topic__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--ast-space-3);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-topic__author {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+}
+
+.ast-topic__author:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-topic__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.ast-topic__stat svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ast-topic__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-topic__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg-muted);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease,
+    background-color var(--ast-dur) ease;
+}
+
+.ast-topic__action svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ast-topic__action:hover {
+  border-color: var(--ast-link);
+  background-color: var(--ast-bg-alt);
+  color: var(--ast-link);
+  text-decoration: none;
+}
+
+.ast-topic__body {
+  margin: 0;
+}
+
+.ast-topic__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--ast-space-2);
+  margin: 0;
+}
+
+.ast-topic__images--single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 680px;
+}
+
+.ast-topic__image {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-topic__image a {
+  display: block;
+}
+
+.ast-topic__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ast-topic__images--single .ast-topic__image img {
+  aspect-ratio: 16 / 10;
+}
+
+.ast-topic__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  margin: 0;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-neutral-bg);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-topic__notice > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--ast-fg-muted);
+}
+
+.ast-topic__notice strong {
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* ---- Панель модератора темы --------------------------------------------- */
+.ast-topic-mod {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  padding: clamp(14px, 2vw, 18px);
+  border: 1px solid var(--ast-border-strong);
+  border-radius: var(--ast-radius-xl);
+  background-color: var(--ast-bg-alt);
+  scroll-margin-top: calc(var(--ast-header-h) + var(--ast-space-5));
+}
+
+.ast-topic-mod__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--ast-space-3);
+}
+
+.ast-topic-mod__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+  margin: 0;
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-topic-mod__title svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ast-link);
+}
+
+.ast-topic-mod__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-topic-mod__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-topic-mod__actions form {
+  margin: 0;
+}
+
+.ast-topic-mod__move {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  padding-top: var(--ast-space-3);
+  border-top: 1px dashed var(--ast-border-strong);
+}
+
+.ast-topic-mod__move-title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-topic-mod__move-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-topic-mod__move-row .ast-field {
+  flex: 1 1 220px;
+}
+
+.ast-topic-mod__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-1) var(--ast-space-4);
+}
+
+.ast-topic-mod__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ast-link);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  text-decoration: none;
+}
+
+.ast-topic-mod__links a:hover {
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Ответы: изображения в комментариях и форме -------------------------- */
+.ast-forum-answers {
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+.ast-comment__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--ast-space-2);
+  margin-top: var(--ast-space-3);
+}
+
+.ast-comment__image {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-comment__image a {
+  display: block;
+}
+
+.ast-comment__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ast-comment-form__images {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+}
+
+.ast-comment-form__file {
+  padding: var(--ast-space-2);
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-comment-form__images-hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.45;
+}
+
+/* ---- Гость в теме -------------------------------------------------------- */
+.ast-topic__guest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-3) var(--ast-space-4);
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-topic__guest-text {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   CREATE TOPIC: форма новой темы
+   ========================================================================== */
+.ast-forum-form-page {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.ast-forum-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+}
+
+.ast-forum-form > .ast-card__body {
+  gap: var(--ast-space-5);
+  padding: clamp(18px, 2.8vw, var(--ast-space-7));
+}
+
+.ast-forum-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  min-width: 0;
+}
+
+.ast-forum-form__section + .ast-forum-form__section {
+  padding-top: var(--ast-space-5);
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-forum-form__section-title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-forum-form__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-forum-form__file {
+  padding: var(--ast-space-2);
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-forum-form__previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-forum-form__preview {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-forum-form__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ast-forum-form__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-round);
+  background-color: var(--ast-white);
+  color: var(--ast-danger);
+  cursor: pointer;
+}
+
+.ast-forum-form__remove svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ast-forum-form__rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+}
+
+.ast-forum-form__rules .ast-choice {
+  align-items: flex-start;
+  min-height: 48px;
+  padding-block: var(--ast-space-2);
+}
+
+.ast-forum-form__rules a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-forum-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+  margin: 0;
+}
+
+.ast-forum-form__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-forum__guest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-3) var(--ast-space-4);
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-forum__guest-text {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-forum__guest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-2);
+}
+
+/* ==========================================================================
+   Адаптив
+   ========================================================================== */
+@media (min-width: 768px) {
+  .ast-forum-row {
+    align-items: center;
+  }
+
+  .ast-forum-row__last {
+    text-align: right;
+  }
+
+  .ast-topic__images {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ast-forum-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: var(--ast-space-6);
+  }
+
+  .ast-topic-mod__move-row {
+    align-items: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .ast-forum-row__last {
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .ast-forum-form__actions .ast-btn {
+    flex: 1 1 100%;
+  }
+
+  .ast-topic-mod__actions .ast-btn {
+    flex: 1 1 auto;
+  }
+
+  .ast-topic__guest .ast-btn,
+  .ast-forum__guest .ast-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 479px) {
+  .ast-forum-cat__head {
+    padding: var(--ast-space-3);
+  }
+
+  .ast-forum-row {
+    padding: var(--ast-space-3);
+  }
+
+  .ast-topic-row .ast-card__stats {
+    gap: 4px 12px;
+  }
+
+  .ast-forum-stats {
+    gap: 6px;
+  }
+
+  .ast-forum-stat {
+    padding: var(--ast-space-2);
+  }
+
+  .ast-forum-stat b {
+    font-size: var(--ast-fs-lg);
+  }
+}
+
+/* ==========================================================================
+   ДОПОЛНЕНИЯ: фолбэк бейджей журнала для действий форума и блокировки
+   (до добавления в astro-moderation.css; значения совпадают с токенами)
+   ========================================================================== */
+.astro-moderation__badge--forum_topic_hidden,
+.astro-moderation__badge--user_blocked {
+  background: var(--ast-danger-soft, #ffedea);
+  color: var(--ast-danger, #c63d2a);
+}
+
+.astro-moderation__badge--forum_topic_restored {
+  background: var(--ast-success-soft, #e3f8f3);
+  color: var(--ast-success, #177c6a);
+}
+
+.astro-moderation__badge--forum_report_rejected {
+  background: var(--ast-gold-soft, #fbf2da);
+  color: var(--ast-gold-text, #8a6410);
+}
+
+.astro-moderation__badge--forum_topic_pinned,
+.astro-moderation__badge--forum_topic_unpinned,
+.astro-moderation__badge--forum_topic_closed,
+.astro-moderation__badge--forum_topic_opened,
+.astro-moderation__badge--forum_topic_moved {
+  background: var(--ast-info-bg, #eef4ff);
+  color: var(--ast-blue-text, #2a62f0);
+}
+
+/* Подпись «(необязательно)» в label. */
+.ast-label__opt {
+  color: var(--ast-fg-muted);
+  font-weight: var(--ast-fw-regular);
+}
+
+/* ==========================================================================
+   ИНТЕГРАЦИЯ С DRUPAL-ФОРМАМИ (astro_forum)
+   Форма темы и форма ответа собираются Form API: добавляем только то, чего
+   нет в макетах - отступы карточки, обёртки полей и элементы file/image.
+   ========================================================================== */
+.ast-forum-form.ast-card {
+  padding: clamp(18px, 2.8vw, var(--ast-space-7));
+}
+
+.ast-forum-form .form-item,
+.ast-forum-form .js-form-wrapper {
+  margin-block: 0;
+}
+
+.ast-forum-form .ast-forum-form__section > .form-item,
+.ast-forum-form .ast-forum-form__section > .form-wrapper,
+.ast-forum-form .ast-forum-form__section > .field--widget-image-image {
+  width: 100%;
+}
+
+.ast-forum-form .ast-forum-form__section > .form-item + .form-item,
+.ast-forum-form .ast-forum-form__section > .form-item + .form-wrapper {
+  margin-top: var(--ast-space-3);
+}
+
+.ast-forum-form .form-actions {
+  margin: 0;
+}
+
+.ast-forum-form .form-actions .button {
+  margin: 0;
+}
+
+.ast-forum-form .ast-forum-form__actions {
+  margin-top: var(--ast-space-2);
+}
+
+.ast-forum-form .filter-guidelines {
+  display: none;
+}
+
+.ast-forum-form .image-widget-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-forum-form .image-widget-data .form-file {
+  max-width: 100%;
+}
+
+.ast-forum-form .ast-forum-form__rules .form-item {
+  margin: 0;
+}
+
+.ast-forum-form .ast-forum-form__rules .form-item > label {
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-forum-form .ast-forum-form__rules .description {
+  margin-top: var(--ast-space-2);
+}
+
+.ast-forum-form .ast-captcha .ast-captcha__label {
+  display: inline;
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-forum-form__file {
+  width: 100%;
+}
+
+/* Ответы: изображения и согласие в форме комментария. */
+.ast-comment-form .ast-comment-form__images {
+  margin-block: var(--ast-space-3);
+}
+
+.ast-comment-form .ast-comment-form__images > .field--name-field-comment-images {
+  width: 100%;
+}
+
+.ast-comment-form .ast-comment-form__images .image-widget-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-comment-form .ast-comment-form__images .form-file {
+  max-width: 100%;
+}
+
+.ast-comment-form .ast-forum-form__rules {
+  margin-block: var(--ast-space-3);
+}
+
+.ast-comment-form .ast-forum-form__rules .form-item {
+  margin: 0;
+}
+
+.ast-comment-form .ast-forum-form__rules a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-comment-form .ast-forum-form__rules .form-item > label {
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* Плашки скрытой и закрытой темы. */
+.ast-topic__notice--closed {
+  border-color: var(--ast-border-strong);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-topic__notice--hidden {
+  border-color: var(--ast-border-strong);
+  background-color: var(--ast-bg-alt);
+}
+
+/* Пагинация в блоках форума: ядро рисует .pager, обёртка даёт отступ. */
+.ast-forum-pagination .pager {
+  margin: var(--ast-space-2) 0 0;
+}
+
+/* Участники: длинные имена не ломают строку. */
+.ast-forum-members__name {
+  overflow-wrap: anywhere;
+}

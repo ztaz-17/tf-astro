@@ -1,0 +1,8 @@
+uuid: c00accfc-b353-4a98-9b11-66662271f9a5
+langcode: ru
+status: true
+dependencies: {  }
+id: node__article
+label: 'Новость / статья'
+tags:
+  description: '[node:field_lead:value]'

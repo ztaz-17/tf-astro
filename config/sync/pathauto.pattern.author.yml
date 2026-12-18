@@ -1,0 +1,23 @@
+uuid: 0d710cd5-8d87-414e-8768-09426565880a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.author
+  module:
+    - node
+id: author
+label: Автор
+type: 'canonical_entities:node'
+pattern: '/author/[node:title]'
+selection_criteria:
+  30b5f640-3d9f-4ebe-8949-2b381f3e9803:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      author: author
+selection_logic: and
+weight: 2
+relationships: {  }

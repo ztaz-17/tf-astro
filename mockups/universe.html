@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:var(--paper)}
+.page-head{padding:64px 0 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:50px}
+.page-head h1{font-family:'Unbounded',sans-serif;font-size:54px;line-height:1.06;letter-spacing:-.055em;margin:12px 0 14px;font-weight:500}
+.page-head p{font-size:15px;color:var(--muted);line-height:1.65;max-width:560px;margin:0}
+.page-head .head-note{width:260px;border-left:2px solid var(--blue);padding-left:18px;font-size:13px;color:#607392;line-height:1.55}
+.chips{display:flex;gap:8px;margin-bottom:20px}
+.chip{font-size:12px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:white;color:#50607a}
+.chip.active{background:var(--navy);border-color:var(--navy);color:white}
+.map{position:relative;height:520px;border-radius:26px;background:#06142f url('../assets/starfield.jpg') center/cover;overflow:hidden;box-shadow:var(--shadow);margin-bottom:30px}
+.map:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 10%,rgba(4,12,29,.25) 70%,rgba(4,12,29,.75) 100%)}
+.map-top{position:absolute;left:28px;top:24px;color:#d7e8ff;font-size:10px;letter-spacing:.14em;z-index:3}
+.map-top strong{display:block;font-family:'Unbounded',sans-serif;font-size:17px;letter-spacing:-.02em;margin-top:6px;font-weight:400}
+.map-legend{position:absolute;right:28px;bottom:24px;display:flex;gap:8px;z-index:4;flex-wrap:wrap;justify-content:flex-end}
+.legend-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:999px;color:#d7e8ff;font-size:10px;padding:8px 12px}
+.orbit{position:absolute;border:1px solid rgba(150,190,255,.17);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg)}
+.orbit.o1{width:820px;height:360px}
+.orbit.o2{width:580px;height:250px}
+.orbit.o3{width:1030px;height:430px;border-color:rgba(150,190,255,.09)}
+.map-core{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;background:#98c7ff;border-radius:50%;box-shadow:0 0 30px #7ab1ff,0 0 90px #2f6bff;z-index:2}
+.node{position:absolute;z-index:4;display:flex;align-items:flex-start;gap:10px;color:white;font-size:11px}
+.node .pin{width:30px;height:30px;border-radius:50%;border:1px solid rgba(190,220,255,.55);background:rgba(47,107,255,.18);display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(47,107,255,.5);flex:none}
+.node .pin:before{content:"";width:8px;height:8px;border-radius:50%;background:#b9dcff;box-shadow:0 0 12px #b9dcff}
+.node strong{display:block;font-family:'Unbounded',sans-serif;font-weight:400;font-size:13px;letter-spacing:-.02em}
+.node span{display:block;font-size:10px;color:#9eb8de;margin-top:3px}
+.node.n1{left:8%;top:34%}
+.node.n2{left:19%;top:61%}
+.node.n3{left:45%;top:50%}
+.node.n4{left:67%;top:20%}
+.node.n5{left:74%;top:57%}
+.node.n6{left:41%;top:78%}
+.article-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-bottom:80px}
+.article-card{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.article-art{height:170px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0a2350,#2f6bff)}
+.article-art.a2{background:linear-gradient(135deg,#1c3b7a,#6a9aff)}
+.article-art.a3{background:linear-gradient(135deg,#09254f,#297178)}
+.article-art:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid rgba(255,255,255,.25);left:40%;top:-35px}
+.article-art:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#dbe9ff,#4f81ed 45%,#0a2350 80%);left:55%;top:45px;box-shadow:0 0 35px rgba(100,160,255,.6)}
+.article-tag{display:inline-block;margin:22px 24px 8px;font-size:10px;letter-spacing:.12em;color:var(--blue);font-weight:600;text-transform:uppercase}
+.article-card h3{font-size:19px;line-height:1.25;margin:0 24px 10px;font-weight:600}
+.article-card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 24px 24px}
+.article-card .more{display:block;margin:0 24px 24px;font-size:12px;font-weight:600;color:var(--blue)}
+</style></head>
+<body>
+<header class="topbar light">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark"></span>АСТРОВИТЯНКА</div>
+    <nav class="nav"><span>Книга</span><span style="color:#2f6bff;font-weight:600">Вселенная</span><span>Читать</span><span>Автор</span><span>Сообщество</span><span>Конкурсы</span><span>Магазин</span></nav>
+    <div class="tools"><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg></span><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></span><button class="btn btn-outline btn-sm">Войти</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="page-head">
+    <div><div class="eyebrow">ИНТЕРАКТИВНАЯ КАРТА</div><h1>Вселенная Астровитянки</h1><p>2252 год. Земля, Луна, Марс, пояс астероидов. Выбирай точку на карте и смотри, как связаны герои, открытия и события книг.</p></div>
+    <div class="head-note">Карта — навигационный слой. Каждая точка ведёт к статьям, героям, цитатам и научным задачам.</div>
+  </div>
+  <div class="chips"><div class="chip active">Все точки</div><div class="chip">Локации</div><div class="chip">Герои</div><div class="chip">Технологии</div><div class="chip">Наука</div></div>
+  <div class="map">
+    <div class="map-top">СЕКТОР 7 <strong>Карта мира «Астровитянки»</strong></div>
+    <div class="orbit o3"></div><div class="orbit o1"></div><div class="orbit o2"></div>
+    <div class="map-core"></div>
+    <div class="node n1"><div class="pin"></div><div><strong>Земля 2252</strong><span>Корпорации и школы</span></div></div>
+    <div class="node n2"><div class="pin"></div><div><strong>Школа Эйнштейна</strong><span>Здесь учатся Никки и Джерри</span></div></div>
+    <div class="node n3"><div class="pin"></div><div><strong>Астероид Никки</strong><span>Точка старта истории</span></div></div>
+    <div class="node n4"><div class="pin"></div><div><strong>Луна</strong><span>Республика и научные базы</span></div></div>
+    <div class="node n5"><div class="pin"></div><div><strong>Пояс астероидов</strong><span>Дом «космического Маугли»</span></div></div>
+    <div class="node n6"><div class="pin"></div><div><strong>Робби</strong><span>Компьютер и друг</span></div></div>
+    <div class="map-legend"><div class="legend-chip">Локация</div><div class="legend-chip">Герой</div><div class="legend-chip">Научная идея</div></div>
+  </div>
+  <div class="article-grid">
+    <article class="article-card"><div class="article-art"></div><div class="article-tag">Школа и будущее</div><h3>Школа Эйнштейна: как готовят людей, которые умеют думать</h3><p>Почему в мире 2252 образование стало главным социальным лифтом и что об этом говорит Ник Горькавый.</p><div class="more">Читать статью →</div></article>
+    <article class="article-card"><div class="article-art a2"></div><div class="article-tag">Персонажи</div><h3>Робби: друг, учитель или программа?</h3><p>Что связывает Никки с компьютером класса A10 и почему их диалог — один из главных в книге.</p><div class="more">Открыть досье →</div></article>
+    <article class="article-card"><div class="article-art a3"></div><div class="article-tag">Наука</div><h3>Теория катастрофы: как физика помогает понять общество</h3><p>От бифуркаций и «складок» до школьных экзаменов. Популярное объяснение идей второй книги.</p><div class="more">Исследовать →</div></article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><div>© 2026 Астровитянка. Книжный проект Terra Fantastica</div><div>Политика конфиденциальности • Правила сообщества • Контакты</div></div></footer>
+</body></html>

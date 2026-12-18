@@ -1,0 +1,508 @@
+/* ==========================================================================
+   Астровитянка - дизайн-токены темы (astro)
+   ==========================================================================
+   Источник истины: astro-site-local/REFERENCES.md, канон "иллюстрированная
+   книга о космосе": синяя гравюра на белой бумаге, две поверхности
+   (тёмный борт станции / светлый читальный зал), три семейства цветов.
+
+   Префикс --ast-, чтобы не конфликтовать с Drupal и другими темами.
+
+   Как устроен файл:
+   1. Примитивы (сырые значения): палитра, шрифты, шкала размеров, отступы,
+      радиусы, тени, движение, сетка, z-index, брейкпоинты.
+   2. Семантические токены светлого сценария (по умолчанию) и тёмного.
+      Компоненты в base.css используют ТОЛЬКО семантические токены, поэтому
+      тёмная секция/шапка/карточка перекрашивается автоматически.
+
+   Контекст тёмной темы: .ast-section--dark, .ast-header--dark,
+   .ast-header--overlay, .ast-footer, .ast-card--contest, .ast-toast,
+   .ast-theme-dark, а для всей страницы - <html data-ast-theme="dark">.
+   Светлый контекст: по умолчанию, а также .ast-section--light,
+   .ast-section--white, .ast-header--light, .ast-theme-light,
+   [data-ast-theme="light"] (можно вкладывать в тёмный).
+
+   Контраст: все текстовые пары проверены по WCAG AA (>= 4.5:1 для
+   обычного текста, >= 3:1 для границ контролов и фокуса). Производные
+   доступные цвета: --ast-blue-text #2A62F0, --ast-gold-text #8A6410,
+   --ast-danger #C63D2A, --ast-blue-deep #2455D8, --ast-blue-active #1E49BE,
+   --ast-link-dark #A9C7FF, --ast-control-border #7B8DAA, --ast-muted-strong
+   #4F6180. Причины выбора - в отчёте по токенам.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. ПАЛИТРА (сырые значения, три семейства + служебные)
+     ------------------------------------------------------------------------ */
+
+  /* 1.1 Поверхности космоса - тёмные фоны, hero, карта, паспорт */
+  --ast-space: #06142F;
+  --ast-space-deep: #050F23;
+  --ast-space-mid: #0A2350;
+  --ast-space-soft: #10356F;
+
+  /* 1.2 Чернила графики - ТОЛЬКО арт: планета, свечения, созвездия, орбиты.
+     Не заливать кнопки, карточки и текст интерфейса. */
+  --ast-ink-900: #0C246C;
+  --ast-ink-800: #093576;
+  --ast-ink-600: #224A89;
+  --ast-ink-400: #45649F;
+  --ast-ink-300: #778BBB;
+  --ast-ink-200: #AAB6D4;
+
+  /* 1.3 Бумага - светлые разделы и карточки */
+  --ast-paper: #F4F8FF;
+  --ast-white: #FFFFFF;
+
+  /* 1.4 UI-действие: электрик - кнопки, ссылки, активное, прогресс.
+     #2F6BFF - акцент/свечение/крупные заливки (белый текст на нём даёт
+     ровно 4.499:1, для обычного текста чуть ниже AA). Для заливки кнопок
+     и текста ссылок используем доступный #2A62F0. */
+  --ast-blue: #2F6BFF;
+  --ast-blue-wash: #6A9AFF;
+  --ast-blue-deep: #2455D8;
+  --ast-blue-active: #1E49BE;
+  --ast-blue-text: #2A62F0;
+  --ast-blue-soft: #EEF4FF;
+  --ast-ice: #DBE9FF;
+
+  /* 1.5 Сигнал: золото - точка, статус, значок, приз.
+     На светлом текстом только #8A6410. */
+  --ast-gold: #F5C451;
+  --ast-gold-text: #8A6410;
+  --ast-gold-soft: #FBF2DA;
+
+  /* 1.6 Ошибка: коралл - ошибки, предупреждения, удаление.
+     На светлом текстом/заливкой только #C63D2A (белый на коралле не проходит). */
+  --ast-coral: #FF7F6E;
+  --ast-danger: #C63D2A;
+  --ast-danger-hover: #A83222;
+  --ast-danger-active: #8C281B;
+  --ast-danger-soft: #FFEDEA;
+
+  /* 1.7 Успех: "верно", "опубликовано" */
+  --ast-success: #177C6A;
+  --ast-success-soft: #E3F8F3;
+  --ast-mint: #9DE3D0;
+
+  /* 1.8 Нейтрали: текст, второстепенный, обводки */
+  --ast-text: #0C1D3C;
+  --ast-muted: #607392;
+  --ast-muted-strong: #4F6180;
+  --ast-line: #D8E4F6;
+  --ast-line-strong: #B7C7E0;
+  --ast-control-border: #7B8DAA; /* >= 3:1 на #FFFFFF и #F4F8FF */
+  --ast-neutral-soft: #EEF3FC;
+
+  /* 1.9 Текст, ссылки и линии на тёмных поверхностях.
+     #A9C7FF выбран для ссылок, потому что #6A9AFF на #10356F даёт 4.36:1.
+     #879FC4 и #7E97BE - только на #06142F / #0A2350, на #10356F ниже AA. */
+  --ast-text-bright: #FFFFFF;
+  --ast-text-soft: #D7E8FF;
+  --ast-text-body: #A9BFDF;
+  --ast-text-dim: #879FC4;
+  --ast-text-faint: #7E97BE;
+  --ast-link-dark: #A9C7FF;
+  --ast-line-dark: rgba(219, 233, 255, 0.14);
+  --ast-line-dark-soft: rgba(219, 233, 255, 0.08);
+  --ast-line-dark-strong: rgba(219, 233, 255, 0.32);
+  --ast-focus-light: #2A62F0;
+  --ast-focus-dark: #DBE9FF;
+
+  /* ------------------------------------------------------------------------
+     2. ТИПОГРАФИКА
+     Только два шрифта: Unbounded (заголовки, бренд, числа) и Golos Text
+     (текст, интерфейс). Шрифты локальные, @font-face - в base.css.
+     Важно: --ast-text - это цвет нейтрали #0C1D3C (как --text в макетах),
+     поэтому семейства названы --ast-font-display / --ast-font-text.
+     --ast-display оставлен алиасом семейства для совместимости с заглушкой
+     astro_gate (в ней --ast-text был шрифтом; здесь это имя занято цветом).
+     ------------------------------------------------------------------------ */
+  --ast-font-display: 'Unbounded', 'Bahnschrift', 'Golos Text', sans-serif;
+  --ast-font-text: 'Golos Text', 'Segoe UI', Arial, sans-serif;
+  --ast-display: var(--ast-font-display);
+
+  --ast-fw-regular: 400;
+  --ast-fw-medium: 500;
+  --ast-fw-semibold: 600;
+  --ast-fw-bold: 700;
+
+  /* Шкала размеров (рем) */
+  --ast-fs-2xs: 0.6875rem; /* 11 - eyebrow, бейджи */
+  --ast-fs-xs: 0.75rem;    /* 12 - мета, подписи */
+  --ast-fs-sm: 0.8125rem;  /* 13 - мелкие кнопки, чипы */
+  --ast-fs-md: 0.875rem;   /* 14 - интерфейс, кнопки, навигация */
+  --ast-fs-base: 1rem;     /* 16 - основной текст */
+  --ast-fs-lg: 1.125rem;   /* 18 - лид, заголовки карточек */
+  --ast-fs-xl: 1.25rem;    /* 20 */
+  --ast-fs-2xl: 1.5rem;    /* 24 */
+  --ast-fs-3xl: 1.875rem;  /* 30 */
+  --ast-fs-4xl: 2.375rem;  /* 38 */
+  --ast-fs-5xl: 3rem;      /* 48 */
+  --ast-fs-6xl: 3.5rem;    /* 56 */
+
+  /* Семантические размеры (mobile-first, растут до 1200+) */
+  /* 34 → 88: на 360px "Астровитянка" помещается в одну строку (328px). */
+  --ast-fs-display: clamp(2.125rem, 8vw, 5.5rem);      /* 34 → 88, hero */
+  --ast-fs-h1: clamp(2.125rem, 5.4vw, 3.5rem);         /* 34 → 56 */
+  --ast-fs-h2: clamp(1.75rem, 3.4vw, 2.375rem);        /* 28 → 38 */
+  --ast-fs-h3: clamp(1.25rem, 2.4vw, 1.5rem);          /* 20 → 24 */
+  --ast-fs-h4: 1.125rem;                               /* 18 */
+  --ast-fs-lead: clamp(1.0625rem, 1.6vw, 1.25rem);     /* 17 → 20 */
+  --ast-fs-eyebrow: 0.6875rem;                         /* 11 */
+
+  /* Интерлиньяж */
+  --ast-lh-tight: 0.95;
+  --ast-lh-heading: 1.08;
+  --ast-lh-snug: 1.3;
+  --ast-lh-body: 1.6;
+  --ast-lh-relaxed: 1.7;
+
+  /* Трекинг */
+  --ast-ls-display: -0.06em;
+  --ast-ls-heading: -0.045em;
+  --ast-ls-title: -0.02em;
+  --ast-ls-wide: 0.06em;
+  --ast-ls-tag: 0.1em;
+  --ast-ls-eyebrow: 0.16em;
+
+  /* ------------------------------------------------------------------------
+     3. ОТСТУПЫ (шаг 4px: суффикс = px / 4)
+     ------------------------------------------------------------------------ */
+  --ast-space-1: 4px;
+  --ast-space-2: 8px;
+  --ast-space-3: 12px;
+  --ast-space-4: 16px;
+  --ast-space-5: 20px;
+  --ast-space-6: 24px;
+  --ast-space-7: 28px;
+  --ast-space-8: 32px;
+  --ast-space-10: 40px;
+  --ast-space-12: 48px;
+  --ast-space-14: 56px;
+  --ast-space-16: 64px;
+  --ast-space-20: 80px;
+  --ast-space-22: 88px;
+
+  /* ------------------------------------------------------------------------
+     4. РАДИУСЫ (канон: 8/12/14/16/20/28/999)
+     пилюли 999, карточки 20, cinematic 28, вклейки 12–16
+     ------------------------------------------------------------------------ */
+  --ast-radius-xs: 8px;
+  --ast-radius-sm: 12px;
+  --ast-radius-md: 14px;
+  --ast-radius-lg: 16px;
+  --ast-radius-xl: 20px;
+  --ast-radius-2xl: 28px;
+  --ast-radius-pill: 999px;
+  --ast-radius-round: 50%;
+
+  --ast-radius-card: var(--ast-radius-xl);
+  --ast-radius-cinematic: var(--ast-radius-2xl);
+  --ast-radius-media: var(--ast-radius-sm);
+  --ast-radius-control: var(--ast-radius-md);
+
+  /* ------------------------------------------------------------------------
+     5. ТЕНИ И СВЕЧЕНИЯ (глубокие синие, без чистого чёрного).
+     На светлом теней нет - только обводки; тени включаются в тёмном
+     контексте и у всплывающих слоёв (тосты).
+     ------------------------------------------------------------------------ */
+  --ast-shadow-raise: 0 18px 48px rgba(6, 20, 47, 0.14);
+  --ast-shadow-deep: 0 26px 70px rgba(2, 8, 20, 0.45);
+  --ast-shadow-book: 0 28px 60px rgba(2, 8, 20, 0.55);
+  --ast-shadow-action: 0 12px 32px rgba(47, 107, 255, 0.32);
+  --ast-shadow-toast: 0 18px 50px rgba(2, 8, 20, 0.45);
+  --ast-glow-gold: 0 0 12px rgba(245, 196, 81, 0.6);
+  --ast-glow-blue: 0 0 70px rgba(47, 107, 255, 0.25);
+
+  /* ------------------------------------------------------------------------
+     6. ДВИЖЕНИЕ (один медленный элемент на экран; reduced-motion - в base.css)
+     ------------------------------------------------------------------------ */
+  --ast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ast-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ast-dur-fast: 0.15s;
+  --ast-dur: 0.2s;
+  --ast-dur-slow: 0.35s;
+
+  /* ------------------------------------------------------------------------
+     7. СЕТКА И РАЗМЕРЫ
+     ------------------------------------------------------------------------ */
+  --ast-container: 1240px;
+  --ast-container-narrow: 860px;
+  --ast-container-wide: 1352px;
+  --ast-gutter: clamp(16px, 4vw, 32px);
+  --ast-grid-gap: clamp(16px, 2vw, 22px);
+  --ast-section-y: clamp(56px, 7vw, 88px);
+  --ast-card-pad: clamp(20px, 2.5vw, 28px);
+  --ast-header-h: 72px;
+  --ast-tap-min: 44px;
+  --ast-prose-width: 68ch;
+
+  /* Брейкпоинты для JS/документации. В @media используются литералы:
+     CSS-переменные в media-условиях не работают. */
+  --ast-bp-xs: 360px;
+  --ast-bp-sm: 480px;
+  --ast-bp-md: 768px;
+  --ast-bp-lg: 1024px;
+  --ast-bp-xl: 1200px;
+
+  /* ------------------------------------------------------------------------
+     8. ГРАДИЕНТЫ
+     ------------------------------------------------------------------------ */
+  --ast-gradient-dark:
+    radial-gradient(90% 80% at 82% 0%, rgba(47, 107, 255, 0.18) 0%, rgba(6, 20, 47, 0) 60%),
+    radial-gradient(70% 70% at 0% 100%, rgba(10, 35, 80, 0.9) 0%, rgba(6, 20, 47, 0) 65%),
+    linear-gradient(155deg, #06142F 0%, #071A3C 48%, #050F23 100%);
+  /* Тёмный индиго без электрика на большой площади: на самом светлом
+     участке (#1D4C9E) белый даёт 8.1:1, #D7E8FF - 6.5:1. */
+  --ast-gradient-contest:
+    linear-gradient(140deg, #0A2350 0%, #10356F 52%, #1D4C9E 100%);
+
+  /* ------------------------------------------------------------------------
+     9. Z-INDEX
+     ------------------------------------------------------------------------ */
+  --ast-z-base: 0;
+  --ast-z-sticky: 100;
+  --ast-z-header: 200;
+  --ast-z-overlay: 900;
+  --ast-z-toast: 1000;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --ast-header-h: 76px;
+  }
+}
+
+/* ==========================================================================
+   СЕМАНТИЧЕСКИЕ ТОКЕНЫ - СВЕТЛЫЙ СЦЕНАРИЙ (по умолчанию)
+   "Читальный зал": бумага, чернила, электрик для действия, золото/коралл
+   только как сигнал. Теней на светлом нет.
+   ========================================================================== */
+:root,
+.ast-section--light,
+.ast-section--white,
+.ast-header--light,
+.ast-theme-light,
+[data-ast-theme='light'] {
+  /* Поверхности и текст */
+  --ast-bg: var(--ast-white);
+  --ast-bg-alt: var(--ast-paper);
+  --ast-bg-raised: var(--ast-white);
+  --ast-bg-subtle: var(--ast-neutral-soft);
+  --ast-fg: var(--ast-text);
+  --ast-fg-muted: var(--ast-muted);
+  --ast-fg-inverse: var(--ast-white);
+
+  /* Линии */
+  --ast-border: var(--ast-line);
+  --ast-border-strong: var(--ast-control-border);
+  --ast-divider: var(--ast-line);
+
+  /* Ссылки, фокус, выделение */
+  --ast-link: var(--ast-blue-text);
+  --ast-link-hover: var(--ast-blue-deep);
+  --ast-focus-color: var(--ast-focus-light);
+  --ast-focus-offset: 3px;
+  --ast-eyebrow: var(--ast-blue-text);
+  --ast-selection-bg: var(--ast-blue-text);
+  --ast-selection-fg: var(--ast-white);
+
+  /* Активное/выбранное состояние контролов (чипы, пагинация) */
+  --ast-selected-bg: var(--ast-space);
+  --ast-selected-fg: var(--ast-white);
+  --ast-selected-border: var(--ast-space);
+
+  /* Карточки: на светлом - обводка и воздух, без тени */
+  --ast-card-bg: var(--ast-white);
+  --ast-card-bg-alt: var(--ast-paper);
+  --ast-card-border: var(--ast-line);
+  --ast-card-border-hover: var(--ast-control-border);
+  --ast-card-shadow: none;
+  --ast-card-radius: var(--ast-radius-card);
+  --ast-book-shadow: none;
+
+  /* Кнопки */
+  --ast-btn-radius: var(--ast-radius-pill);
+  --ast-btn-primary-bg: var(--ast-blue-text);
+  --ast-btn-primary-bg-hover: var(--ast-blue-deep);
+  --ast-btn-primary-bg-active: var(--ast-blue-active);
+  --ast-btn-primary-fg: var(--ast-white);
+  --ast-btn-primary-shadow: none;
+  --ast-btn-secondary-bg: var(--ast-white);
+  --ast-btn-secondary-bg-hover: var(--ast-paper);
+  --ast-btn-secondary-bg-active: var(--ast-ice);
+  --ast-btn-secondary-fg: var(--ast-text);
+  --ast-btn-secondary-border: var(--ast-control-border);
+  --ast-btn-secondary-border-hover: var(--ast-muted);
+  --ast-btn-ghost-fg: var(--ast-text);
+  --ast-btn-ghost-bg-hover: var(--ast-neutral-soft);
+  --ast-btn-ghost-fg-hover: var(--ast-text);
+  --ast-btn-link-fg: var(--ast-link);
+  --ast-btn-link-fg-hover: var(--ast-link-hover);
+  --ast-btn-danger-bg: var(--ast-danger);
+  --ast-btn-danger-bg-hover: var(--ast-danger-hover);
+  --ast-btn-danger-bg-active: var(--ast-danger-active);
+  --ast-btn-danger-fg: var(--ast-white);
+  --ast-btn-light-bg: var(--ast-white);
+  --ast-btn-light-bg-hover: var(--ast-ice);
+  --ast-btn-light-bg-active: #C5DAFF;
+  --ast-btn-light-fg: var(--ast-text);
+  --ast-btn-disabled-bg: var(--ast-neutral-soft);
+  --ast-btn-disabled-fg: var(--ast-muted-strong);
+
+  /* Поля ввода */
+  --ast-field-radius: var(--ast-radius-control);
+  --ast-field-bg: var(--ast-white);
+  --ast-field-bg-focus: var(--ast-white);
+  --ast-field-fg: var(--ast-text);
+  --ast-field-placeholder: var(--ast-muted);
+  --ast-field-border: var(--ast-control-border);
+  --ast-field-border-hover: var(--ast-muted);
+  --ast-field-border-focus: var(--ast-blue-text);
+  --ast-field-border-error: var(--ast-danger);
+  --ast-field-border-success: var(--ast-success);
+  --ast-field-disabled-bg: var(--ast-neutral-soft);
+  --ast-field-disabled-fg: var(--ast-muted-strong);
+  --ast-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23607392' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+
+  /* Чипы и теги */
+  --ast-chip-bg: var(--ast-white);
+  --ast-chip-fg: var(--ast-text);
+  --ast-chip-border: var(--ast-control-border);
+  --ast-chip-bg-hover: var(--ast-paper);
+  --ast-chip-border-hover: var(--ast-muted);
+  --ast-tag-bg: var(--ast-blue-soft);
+  --ast-tag-fg: var(--ast-blue-text);
+
+  /* Статусы: бейджи, сообщения полей, тосты */
+  --ast-neutral-bg: var(--ast-neutral-soft);
+  --ast-neutral-fg: var(--ast-text);
+  --ast-info-bg: var(--ast-blue-soft);
+  --ast-info-fg: var(--ast-blue-text);
+  --ast-gold-bg: var(--ast-gold-soft);
+  --ast-gold-fg: var(--ast-gold-text);
+  --ast-success-bg: var(--ast-success-soft);
+  --ast-success-fg: var(--ast-success);
+  --ast-danger-bg: var(--ast-danger-soft);
+  --ast-danger-fg: var(--ast-danger);
+
+  /* Аватары */
+  --ast-avatar-bg: var(--ast-ice);
+  --ast-avatar-fg: var(--ast-blue-deep);
+  --ast-avatar-border: transparent;
+
+  /* Шапка */
+  --ast-header-bg: var(--ast-white);
+  --ast-header-border: var(--ast-line);
+}
+
+/* ==========================================================================
+   СЕМАНТИЧЕСКИЕ ТОКЕНЫ - ТЁМНЫЙ СЦЕНАРИЙ
+   "Борт станции": #06142F / #0A2350 / #10356F, белый и голубой текст,
+   электрик светится, золото и коралл - сигнал.
+   ========================================================================== */
+:where(
+  .ast-section--dark,
+  .ast-header--dark,
+  .ast-header--overlay,
+  .ast-footer,
+  .ast-card--contest,
+  .ast-toast,
+  .ast-theme-dark
+),
+[data-ast-theme='dark'] {
+  /* Поверхности и текст */
+  --ast-bg: var(--ast-space);
+  --ast-bg-alt: var(--ast-space-mid);
+  --ast-bg-raised: var(--ast-space-mid);
+  --ast-bg-subtle: rgba(219, 233, 255, 0.06);
+  --ast-fg: var(--ast-text-bright);
+  --ast-fg-muted: var(--ast-text-body);
+  --ast-fg-inverse: var(--ast-text);
+
+  /* Линии: на тёмном обводки полупрозрачные, контролы - сплошные >= 3:1 */
+  --ast-border: var(--ast-line-dark);
+  --ast-border-strong: #7185A6;
+  --ast-divider: var(--ast-line-dark);
+
+  /* Ссылки, фокус, выделение */
+  --ast-link: var(--ast-link-dark);
+  --ast-link-hover: var(--ast-white);
+  --ast-focus-color: var(--ast-focus-dark);
+  --ast-eyebrow: var(--ast-link-dark);
+  --ast-selection-bg: var(--ast-blue-deep);
+  --ast-selection-fg: var(--ast-white);
+
+  /* Активное/выбранное состояние контролов */
+  --ast-selected-bg: var(--ast-ice);
+  --ast-selected-fg: var(--ast-space);
+  --ast-selected-border: var(--ast-ice);
+
+  /* Карточки: приподнятая поверхность, глубина индиго */
+  --ast-card-bg: var(--ast-space-mid);
+  --ast-card-bg-alt: var(--ast-space-soft);
+  --ast-card-border: var(--ast-line-dark);
+  --ast-card-border-hover: var(--ast-line-dark-strong);
+  --ast-card-shadow: 0 24px 60px rgba(2, 8, 20, 0.45);
+  --ast-book-shadow: var(--ast-shadow-book);
+
+  /* Кнопки: primary тот же доступный синий, но со свечением */
+  --ast-btn-primary-shadow: var(--ast-shadow-action);
+  --ast-btn-secondary-bg: rgba(219, 233, 255, 0.06);
+  --ast-btn-secondary-bg-hover: rgba(219, 233, 255, 0.12);
+  --ast-btn-secondary-bg-active: rgba(219, 233, 255, 0.18);
+  --ast-btn-secondary-fg: var(--ast-white);
+  --ast-btn-secondary-border: #7185A6;
+  --ast-btn-secondary-border-hover: var(--ast-text-body);
+  --ast-btn-ghost-fg: var(--ast-white);
+  --ast-btn-ghost-bg-hover: rgba(219, 233, 255, 0.1);
+  --ast-btn-ghost-fg-hover: var(--ast-white);
+  --ast-btn-link-fg: var(--ast-link-dark);
+  --ast-btn-link-fg-hover: var(--ast-white);
+  --ast-btn-disabled-bg: rgba(219, 233, 255, 0.06);
+  --ast-btn-disabled-fg: var(--ast-text-dim);
+
+  /* Поля ввода */
+  --ast-field-bg: rgba(6, 20, 47, 0.55);
+  --ast-field-bg-focus: rgba(6, 20, 47, 0.74);
+  --ast-field-fg: var(--ast-white);
+  --ast-field-placeholder: var(--ast-text-faint);
+  --ast-field-border: #7185A6;
+  --ast-field-border-hover: var(--ast-text-body);
+  --ast-field-border-focus: var(--ast-blue-wash);
+  --ast-field-border-error: var(--ast-coral);
+  --ast-field-border-success: var(--ast-mint);
+  --ast-field-disabled-bg: rgba(219, 233, 255, 0.06);
+  --ast-field-disabled-fg: var(--ast-text-dim);
+  --ast-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23A9BFDF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+
+  /* Чипы и теги */
+  --ast-chip-bg: rgba(219, 233, 255, 0.08);
+  --ast-chip-fg: var(--ast-text-soft);
+  --ast-chip-border: #7185A6;
+  --ast-chip-bg-hover: rgba(219, 233, 255, 0.14);
+  --ast-chip-border-hover: var(--ast-text-body);
+  --ast-tag-bg: rgba(106, 154, 255, 0.16);
+  --ast-tag-fg: var(--ast-link-dark);
+
+  /* Статусы: на тёмном яркие текстовые акценты и полупрозрачные заливки */
+  --ast-neutral-bg: rgba(219, 233, 255, 0.08);
+  --ast-neutral-fg: var(--ast-white);
+  --ast-info-bg: rgba(106, 154, 255, 0.16);
+  --ast-info-fg: var(--ast-link-dark);
+  --ast-gold-bg: rgba(245, 196, 81, 0.12);
+  --ast-gold-fg: var(--ast-gold);
+  --ast-success-bg: rgba(157, 227, 208, 0.12);
+  --ast-success-fg: var(--ast-mint);
+  --ast-danger-bg: rgba(255, 127, 110, 0.14);
+  --ast-danger-fg: var(--ast-coral);
+
+  /* Аватары */
+  --ast-avatar-bg: rgba(106, 154, 255, 0.22);
+  --ast-avatar-fg: var(--ast-white);
+  --ast-avatar-border: var(--ast-line-dark-strong);
+
+  /* Шапка */
+  --ast-header-bg: var(--ast-space);
+  --ast-header-border: var(--ast-line-dark);
+}

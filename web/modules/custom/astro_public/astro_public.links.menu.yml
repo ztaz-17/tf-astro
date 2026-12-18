@@ -1,0 +1,6 @@
+astro_public.settings:
+  title: 'Публичные страницы'
+  description: 'Магазин, комплект, UTM-метки и тексты раздела «Читать».'
+  route_name: astro_public.settings
+  parent: 'system.admin_config'
+  weight: 10

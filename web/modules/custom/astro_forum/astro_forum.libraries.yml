@@ -1,0 +1,11 @@
+forum:
+  version: VERSION
+  css:
+    component:
+      css/forum.css: {}
+  js:
+    js/forum.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - astro/design

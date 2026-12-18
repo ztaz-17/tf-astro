@@ -1,0 +1,23 @@
+uuid: d4829d00-b0a0-4d68-919e-7e8b33870f3d
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quiz_type
+    - node.type.quiz
+  module:
+    - options
+id: node.quiz.field_quiz_type
+field_name: field_quiz_type
+entity_type: node
+bundle: quiz
+label: 'Тип квиза'
+description: ''
+required: true
+translatable: true
+default_value:
+  -
+    value: classic
+default_value_callback: ''
+settings: {  }
+field_type: list_string

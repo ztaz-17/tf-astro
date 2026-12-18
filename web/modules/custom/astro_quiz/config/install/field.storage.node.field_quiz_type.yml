@@ -1,0 +1,27 @@
+uuid: 42d8f34d-22f3-4b0b-9548-5f62cb788c9b
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_quiz_type
+field_name: field_quiz_type
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: classic
+      label: 'Классический квиз'
+    -
+      value: personality
+      label: 'Личностный тест'
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

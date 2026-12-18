@@ -1,0 +1,11 @@
+uuid: 89b94183-dae0-4cff-9743-7ce304149244
+langcode: ru
+status: true
+dependencies: {  }
+name: Автор
+type: author
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

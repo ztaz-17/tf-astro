@@ -1,0 +1,14 @@
+uuid: aff710ea-95ee-4df8-9f3e-f053765c477d
+langcode: ru
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: taxonomy_term
+label: 'Термин таксономии'
+type: 'canonical_entities:taxonomy_term'
+pattern: '/[term:vocabulary:machine-name]/[term:name]'
+selection_criteria: {  }
+selection_logic: and
+weight: 8
+relationships: {  }

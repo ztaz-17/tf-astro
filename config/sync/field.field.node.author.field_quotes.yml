@@ -1,0 +1,22 @@
+uuid: 33ca1c8e-c3cd-402f-a6b9-784fdc885981
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quotes
+    - node.type.author
+  module:
+    - text
+id: node.author.field_quotes
+field_name: field_quotes
+entity_type: node
+bundle: author
+label: 'Цитаты / интервью'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

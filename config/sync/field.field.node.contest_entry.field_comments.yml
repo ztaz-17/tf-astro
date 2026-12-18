@@ -1,0 +1,33 @@
+uuid: 53f3512c-2bf5-4af0-92f6-b056d048fab9
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_comments
+    - node.type.contest_entry
+  module:
+    - comment
+id: node.contest_entry.field_comments
+field_name: field_comments
+entity_type: node
+bundle: contest_entry
+label: Комментарии
+description: 'Комментарии к работе через astro_community (как у книг и новостей).'
+required: false
+translatable: true
+default_value:
+  -
+    status: 2
+    cid: 0
+    last_comment_timestamp: 0
+    last_comment_name: null
+    last_comment_uid: 0
+    comment_count: 0
+default_value_callback: ''
+settings:
+  default_mode: 1
+  per_page: 50
+  anonymous: 0
+  form_location: true
+  preview: 1
+field_type: comment

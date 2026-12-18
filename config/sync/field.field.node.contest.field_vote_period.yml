@@ -1,0 +1,21 @@
+uuid: 59adbc23-87c7-46ab-a3a3-228885361c6f
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_vote_period
+    - node.type.contest
+  module:
+    - datetime_range
+id: node.contest.field_vote_period
+field_name: field_vote_period
+entity_type: node
+bundle: contest
+label: 'Период голосования'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: daterange

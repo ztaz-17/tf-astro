@@ -1,0 +1,20 @@
+astro_contest.entries_queue:
+  title: 'Заявки на конкурсы'
+  description: 'Очередь заявок: публикация, отклонение и дисквалификация работ.'
+  route_name: astro_contest.entries_queue
+  parent: system.admin_content
+  weight: 14
+
+astro_contest.votes:
+  title: 'Голоса на конкурсах'
+  description: 'Голоса читателей: изменение и аннулирование.'
+  route_name: astro_contest.votes
+  parent: system.admin_content
+  weight: 15
+
+astro_contest.settings:
+  title: 'Конкурсы'
+  description: 'Веса жюри и голосования, ограничения заявок и голосов, критерии оценки по умолчанию.'
+  route_name: astro_contest.settings
+  parent: system.admin_config_content
+  weight: 22

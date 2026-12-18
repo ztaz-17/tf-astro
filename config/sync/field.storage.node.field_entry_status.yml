@@ -1,0 +1,36 @@
+uuid: ddc4b544-fc95-4f4f-b990-feb2cf648177
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_entry_status
+field_name: field_entry_status
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: draft
+      label: Черновик
+    -
+      value: moderation
+      label: 'На модерации'
+    -
+      value: published
+      label: Опубликована
+    -
+      value: rejected
+      label: Отклонена
+    -
+      value: disqualified
+      label: Дисквалифицирована
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

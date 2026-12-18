@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * @file
+ * Установка и обновление модуля Astro Community.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function astro_community_schema(): array {
+  $schema = [];
+
+  // Мягко удалённые комментарии: комментарий остаётся в дереве, но вместо
+  // текста показывается заглушка. Статус комментария не меняется, чтобы
+  // не путать мягкое удаление со скрытием модератором.
+  $schema['astro_community_deleted_comment'] = [
+    'description' => 'Комментарии, мягко удалённые автором при наличии ответов или жалоб.',
+    'fields' => [
+      'cid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID комментария.',
+      ],
+      'uid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'ID автора, удалившего комментарий.',
+      ],
+      'deleted' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Время мягкого удаления (UNIX timestamp).',
+      ],
+    ],
+    'primary key' => ['cid'],
+    'indexes' => [
+      'uid' => ['uid'],
+    ],
+  ];
+
+  // Уже разосланные уведомления по комментарию: чтобы одобрение и
+  // восстановление скрытого комментария не рассылали уведомления повторно.
+  $schema['astro_community_notified_comment'] = [
+    'description' => 'Комментарии, по которым уведомления уже разосланы.',
+    'fields' => [
+      'cid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID комментария.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Время рассылки уведомлений (UNIX timestamp).',
+      ],
+    ],
+    'primary key' => ['cid'],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function astro_community_install(): void {
+  // Право удаления своих комментариев: в ядре Drupal 11.5 такого права нет,
+  // его объявляет модуль. Модератору и администратору оно не требуется:
+  // им доступно любое удаление по праву administer comments. Выдаём
+  // authenticated, если роль уже существует.
+  $roleStorage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $authenticated = $roleStorage->load('authenticated');
+  if ($authenticated !== NULL) {
+    $authenticated->grantPermission('delete own comments');
+    $authenticated->save();
+  }
+
+  // Уникальные индексы для реакций и подписок. Таблицы контент-сущностей
+  // создаются до вызова hook_install().
+  $schema = \Drupal::database()->schema();
+  try {
+    if ($schema->tableExists('astro_community_reaction') && !$schema->indexExists('astro_community_reaction', 'astro_community_reaction_unique')) {
+      $schema->addUniqueKey('astro_community_reaction', 'astro_community_reaction_unique', ['comment', 'uid', 'type']);
+    }
+    if ($schema->tableExists('astro_community_subscription')) {
+      if (!$schema->indexExists('astro_community_subscription', 'astro_community_subscription_unique')) {
+        $schema->addUniqueKey('astro_community_subscription', 'astro_community_subscription_unique', ['uid', 'nid']);
+      }
+      if (!$schema->indexExists('astro_community_subscription', 'astro_community_subscription_nid')) {
+        $schema->addIndex('astro_community_subscription', 'astro_community_subscription_nid', ['nid'], []);
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('astro_community')->warning('Не удалось добавить уникальные индексы сообщества: @message', ['@message' => $e->getMessage()]);
+  }
+}

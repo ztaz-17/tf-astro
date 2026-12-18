@@ -1,0 +1,8 @@
+uuid: 4cfdb11f-270e-48be-b073-5ce5dbe1570a
+langcode: ru
+status: true
+dependencies: {  }
+id: node__book
+label: 'Книга / том'
+tags:
+  description: '[node:field_annotation:value]'

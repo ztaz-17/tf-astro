@@ -1,0 +1,220 @@
+{#
+/**
+ * @file
+ * Шаблон квиза (node--quiz.html.twig).
+ *
+ * Личностный тест (field_quiz_type = personality): пошаговый виджет
+ * прохождения. Один вопрос на экране, выбор варианта, прогресс-бар,
+ * в конце — результат из quiz_result. Архетип считает сервер
+ * (POST /quiz/{node}/submit), веса вариантов в HTML не попадают.
+ *
+ * Классический квиз (classic): MVP — статичный список вопросов и вариантов,
+ * механика прохождения подключается позже.
+ *
+ * Teaser: компактная карточка для листингов.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ * Данные прохождения (endpoint, CSRF-токен, ссылка входа) готовит
+ * astro_quiz_preprocess_node() в переменной astro_quiz.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    'ast-node',
+    'ast-node--' ~ node.bundle|clean_class,
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set quiz_type = node.field_quiz_type.value ?? 'classic' %}
+{% set is_personality = quiz_type == 'personality' %}
+{% set questions = node.field_quiz_questions %}
+{% set total = questions|length %}
+{% set has_results = node.field_quiz_results is defined and node.field_quiz_results|length > 0 %}
+{% set has_intro = (content.field_quiz_intro is defined) and (node.field_quiz_intro is not empty) %}
+{% set has_result_intro = (content.field_quiz_result_intro is defined) and (node.field_quiz_result_intro is not empty) %}
+{% set quiz = astro_quiz|default({}) %}
+{{ attach_library('astro/quiz') }}
+
+{% if view_mode == 'teaser' %}
+  {# Карточка для листингов и представлений. #}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--interactive', 'ast-quiz-teaser') }}>
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ is_personality ? 'Личностный тест'|t : 'Квиз'|t }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_intro %}
+        <div class="ast-card__text ast-quiz-teaser__intro">{{ content.field_quiz_intro }}</div>
+      {% endif %}
+      <a class="ast-card__more" href="{{ url }}">{{ is_personality ? 'Пройти тест'|t : 'Открыть квиз'|t }} →</a>
+    </div>
+  </article>
+
+{% elseif not is_personality %}
+  {# Классический квиз: MVP-заглушка со списком вопросов. #}
+  <article{{ attributes.addClass(classes, 'ast-stack', 'ast-quiz-page') }}>
+    <div class="ast-card ast-card--contest ast-node__hero ast-quiz-hero">
+      <div class="ast-card__body">
+        {{ title_prefix }}
+        <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Квиз'|t }}</p>
+        <h1{{ title_attributes.addClass('ast-node__title', 'ast-quiz-hero__title') }}>{{ label }}</h1>
+        {% if has_intro %}
+          <div class="ast-card__text ast-quiz-hero__intro">{{ content.field_quiz_intro }}</div>
+        {% endif %}
+        {% if total > 0 %}
+          <div class="ast-cluster ast-quiz-hero__meta">
+            <span class="ast-pill">{{ 'Вопросов'|t }}: {{ total }}</span>
+          </div>
+        {% endif %}
+        {{ title_suffix }}
+      </div>
+    </div>
+
+    {% if total > 0 %}
+      <section class="ast-card ast-quiz-classic">
+        <div class="ast-card__body">
+          <p class="ast-eyebrow">{{ 'Вопросы'|t }}</p>
+          <p class="ast-quiz-classic__note">{{ 'Прохождение классического квиза с проверкой ответов появится позже. Пока здесь можно посмотреть вопросы и варианты.'|t }}</p>
+          <ol class="ast-quiz-classic__list">
+            {% for item in questions %}
+              {% set question = item.entity %}
+              <li class="ast-quiz-classic__item">
+                <h2 class="ast-quiz-classic__question">{{ question.field_question_text.value }}</h2>
+                {% if question.field_question_option is not empty %}
+                  <ul class="ast-quiz-classic__options">
+                    {% for option in question.field_question_option %}
+                      <li class="ast-quiz-classic__option">{{ option.value }}</li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </section>
+    {% else %}
+      <div class="ast-empty ast-empty--compact">
+        <p class="ast-empty__title">{{ 'Вопросы пока не добавлены'|t }}</p>
+        <p class="ast-empty__text">{{ 'Квиз скоро наполнится вопросами.'|t }}</p>
+      </div>
+    {% endif %}
+  </article>
+
+{% else %}
+  {# Личностный тест: пошаговый виджет прохождения. #}
+  <article{{ attributes.addClass(classes, 'ast-stack', 'ast-quiz-page') }}>
+    <div class="ast-card ast-card--contest ast-node__hero ast-quiz-hero">
+      <div class="ast-card__body">
+        {{ title_prefix }}
+        <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Личностный тест'|t }}</p>
+        <h1{{ title_attributes.addClass('ast-node__title', 'ast-quiz-hero__title') }}>{{ label }}</h1>
+        {% if has_intro %}
+          <div class="ast-card__text ast-quiz-hero__intro">{{ content.field_quiz_intro }}</div>
+        {% endif %}
+        <div class="ast-cluster ast-quiz-hero__meta">
+          <span class="ast-pill">{{ 'Вопросов'|t }}: {{ total }}</span>
+          <span class="ast-pill">12+</span>
+          <span class="ast-pill">{{ 'Без правильных ответов'|t }}</span>
+        </div>
+        {{ title_suffix }}
+      </div>
+    </div>
+
+    {% if total > 0 and has_results %}
+      <section class="ast-card ast-quiz" data-astro-quiz
+        data-quiz-endpoint="{{ quiz.endpoint|default('') }}"
+        data-quiz-token="{{ quiz.token|default('') }}"
+        data-quiz-total="{{ total }}"
+        data-quiz-login-url="{{ quiz.login_url|default(path('user.login')) }}"
+        aria-labelledby="ast-quiz-heading">
+        <div class="ast-card__body">
+          <h2 id="ast-quiz-heading" class="ast-sr-only">{{ 'Прохождение теста'|t }}</h2>
+
+          <noscript>
+            <p class="ast-quiz__noscript">{{ 'Для прохождения теста нужен JavaScript. Включите его в браузере и обновите страницу.'|t }}</p>
+          </noscript>
+
+          {% if not quiz.authenticated %}
+            <p class="ast-quiz__login-hint" data-quiz-login-hint>
+              {{ 'Вы не вошли в аккаунт: результат покажем сразу, а баллы и сохранение в профиле появятся после входа.'|t }}
+              <a href="{{ quiz.login_url|default(path('user.login')) }}">{{ 'Войти'|t }}</a>
+            </p>
+          {% endif %}
+
+          <div class="ast-quiz__top" data-quiz-progress-wrap>
+            <div class="ast-quiz__counter">
+              <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Вопрос'|t }} <span data-quiz-current>1</span> {{ 'из'|t }} <span data-quiz-total-label>{{ total }}</span></p>
+              <p class="ast-quiz__hint">{{ 'Отвечай честно: правильных ответов здесь нет.'|t }}</p>
+            </div>
+            <div class="ast-progress" role="progressbar" aria-label="{{ 'Пройдено вопросов'|t }}" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="0" aria-valuetext="{{ 'Отвечено 0 из'|t }} {{ total }}" data-quiz-progress>
+              <span class="ast-progress__bar" data-quiz-progress-bar style="width: 0%"></span>
+            </div>
+          </div>
+
+          <p class="ast-quiz__error" data-quiz-error role="alert" hidden></p>
+
+          <form class="ast-quiz__form" data-quiz-form novalidate autocomplete="off">
+            {% for item in questions %}
+              {% set question = item.entity %}
+              {% set q_index = loop.index0 %}
+              <fieldset class="ast-quiz__step" data-quiz-step="{{ q_index }}"{% if not loop.first %} hidden{% endif %}>
+                <legend class="ast-quiz__question" tabindex="-1">
+                  <span class="ast-quiz__question-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                  <span class="ast-quiz__question-text">{{ question.field_question_text.value }}</span>
+                </legend>
+                <div class="ast-quiz__options">
+                  {% for option in question.field_question_option %}
+                    <label class="ast-choice ast-quiz__option">
+                      <input type="radio" name="quiz-{{ node.id }}-q-{{ q_index }}" value="{{ loop.index0 }}" data-quiz-radio>
+                      <span class="ast-choice__label ast-quiz__option-label">{{ option.value }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+
+            <div class="ast-quiz__actions">
+              <button type="button" class="ast-btn ast-btn--ghost ast-quiz__back" data-quiz-back hidden>← {{ 'Назад'|t }}</button>
+              <button type="submit" class="ast-btn ast-btn--primary ast-quiz__next" data-quiz-next disabled>{{ 'Далее'|t }} →</button>
+            </div>
+          </form>
+
+          <div class="ast-quiz__result" data-quiz-result hidden>
+            <div class="ast-quiz__result-head">
+              <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Результат теста'|t }}</p>
+              {% if has_result_intro %}
+                <div class="ast-quiz__result-intro">{{ content.field_quiz_result_intro }}</div>
+              {% endif %}
+              <span class="ast-badge ast-badge--gold ast-badge--dot ast-quiz__result-archetype" data-quiz-result-archetype hidden></span>
+              <h2 class="ast-quiz__result-title" tabindex="-1" data-quiz-result-title></h2>
+            </div>
+
+            <figure class="ast-quiz__result-media" data-quiz-result-media hidden>
+              <img alt="" loading="lazy" data-quiz-result-image>
+            </figure>
+
+            <div class="ast-prose ast-quiz__result-text" data-quiz-result-text></div>
+
+            <p class="ast-quiz__result-note" data-quiz-result-note hidden></p>
+
+            <div class="ast-quiz__actions ast-quiz__actions--result">
+              <a class="ast-btn ast-btn--primary" href="{{ path('user.page') }}" data-quiz-auth-only hidden>{{ 'В профиль'|t }}</a>
+              <a class="ast-btn ast-btn--primary" href="{{ quiz.login_url|default(path('user.login')) }}" data-quiz-guest-only hidden>{{ 'Войти и сохранить'|t }}</a>
+              <button type="button" class="ast-btn ast-btn--secondary" data-quiz-restart>{{ 'Пройти ещё раз'|t }}</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <div class="ast-empty ast-empty--compact">
+        <p class="ast-empty__title">{{ 'Тест пока не готов'|t }}</p>
+        <p class="ast-empty__text">{{ 'Нужны вопросы и результаты — скоро всё появится.'|t }}</p>
+      </div>
+    {% endif %}
+  </article>
+{% endif %}

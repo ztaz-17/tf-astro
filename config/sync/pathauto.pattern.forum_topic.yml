@@ -1,0 +1,23 @@
+uuid: d211084a-bdfa-43c9-9015-70ae9c0f0bc2
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.forum_topic
+  module:
+    - node
+id: forum_topic
+label: 'Тема форума'
+type: 'canonical_entities:node'
+pattern: '/forum/topic/[node:title]'
+selection_criteria:
+  20000000-0000-0000-0000-000000000002:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      forum_topic: forum_topic
+selection_logic: and
+weight: 0
+relationships: {  }

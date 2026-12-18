@@ -1,0 +1,20 @@
+uuid: 38a4fc54-1120-4b50-b8a6-336c0cf68361
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+id: node.field_forum_category
+field_name: field_forum_category
+entity_type: node
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,7 @@
+name: 'Astro Gate'
+type: module
+description: 'Заглушка на время разработки: сайт закрыт паролем, после ввода ставится cookie.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:system

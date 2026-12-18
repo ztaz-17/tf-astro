@@ -1,0 +1,23 @@
+uuid: 01eb4195-92b1-4b99-98db-99b5695522e5
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.article
+  module:
+    - node
+id: article
+label: 'Новость / статья'
+type: 'canonical_entities:node'
+pattern: '/news/[node:title]'
+selection_criteria:
+  016d107e-7c3b-42bd-a543-ce8fe00135a3:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      article: article
+selection_logic: and
+weight: 0
+relationships: {  }

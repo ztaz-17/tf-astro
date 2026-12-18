@@ -1,0 +1,1065 @@
+/* ==========================================================================
+   COMMENTS: обсуждение (astro_community/css/community.css)
+   ==========================================================================
+   Корень: <section class="ast-comments" aria-labelledby="comments-title"
+   data-astro-comments>. Внутри: шапка (счётчик, сортировка, подписка),
+   дерево до 2 уровней, «Показать ещё», основная форма.
+
+   Дерево:
+   <ol class="ast-comment-list">
+     <li class="ast-comment-list__item">
+       <article class="ast-comment ast-comment--level-1" id="comment-101">…</article>
+       <ol class="ast-comment-list ast-comment-list--children">
+         <li class="ast-comment-list__item">
+           <article class="ast-comment ast-comment--level-2" id="comment-102">…</article>
+         </li>
+       </ol>
+     </li>
+   </ol>
+   Уровень 2 вкладывать нельзя: «Ответить» у level-2 не выводится.
+
+   Состояния (модификаторы article):
+   - .ast-comment--pending  - на модерации (видит автор и модератор);
+   - .ast-comment--hidden   - скрыт модератором (заглушка; причина - автору);
+   - .ast-comment--deleted  - мягко удалён (заглушка, если есть ответы).
+   ========================================================================== */
+
+.ast-comments {
+  margin-top: clamp(32px, 5vw, 48px);
+  scroll-margin-top: calc(var(--ast-header-h) + var(--ast-space-5));
+}
+
+.ast-comments__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin-bottom: var(--ast-space-5);
+}
+
+.ast-comments__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ast-space-2);
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+}
+
+.ast-comments__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg-muted);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.ast-comments__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+/* Сортировка: группа чипов-ссылок; активный - .is-active + aria-current. */
+.ast-sort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-1);
+}
+
+.ast-sort .ast-chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-subscribe {
+  gap: 8px;
+}
+
+.ast-subscribe svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ast-subscribe.is-subscribed,
+.ast-subscribe[aria-pressed='true'] {
+  border-color: var(--ast-link);
+  background-color: var(--ast-info-bg);
+  color: var(--ast-link-hover);
+}
+
+.ast-comments__sub-note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-comments__settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ast-tap-min);
+  color: var(--ast-link);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+}
+
+.ast-comments__settings svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ast-comments__settings:hover {
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- Дерево ------------------------------------------------------------- */
+.ast-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-comment-list__item {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Ответы: отступ + вертикальная линия. На 360 - минимальный отступ. */
+.ast-comment-list--children {
+  margin-top: var(--ast-space-3);
+  margin-inline-start: 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--ast-border);
+}
+
+/* ---- Комментарий -------------------------------------------------------- */
+.ast-comment {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 18px);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg);
+  scroll-margin-top: calc(var(--ast-header-h) + var(--ast-space-5));
+}
+
+/* Переход по ссылке на комментарий (#comment-N): мягкая подсветка. */
+.ast-comment:target {
+  border-color: var(--ast-link);
+  background-color: var(--ast-info-bg);
+}
+
+.ast-comment__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+}
+
+.ast-comment__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--ast-space-2);
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.ast-comment__author {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.ast-comment__author:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ast-comment__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+.ast-comment__meta time {
+  white-space: nowrap;
+}
+
+.ast-comment__edited {
+  color: var(--ast-fg-muted);
+  font-style: italic;
+}
+
+.ast-comment__body {
+  margin-top: var(--ast-space-3);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ast-comment__body > :first-child {
+  margin-top: 0;
+}
+
+.ast-comment__body > :last-child {
+  margin-bottom: 0;
+}
+
+.ast-comment__body .ast-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* Упоминание @ник: ссылка на профиль, заметная, но не кричащая. */
+.ast-mention {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.ast-mention:hover {
+  color: var(--ast-link-hover);
+  text-decoration-thickness: 0.12em;
+}
+
+/* ---- Действия ----------------------------------------------------------- */
+.ast-comment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1);
+  margin-top: var(--ast-space-2);
+  margin-inline-start: calc(var(--ast-space-2) * -1);
+}
+
+.ast-comment__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--ast-radius-pill);
+  background-color: transparent;
+  color: var(--ast-fg-muted);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ast-dur) ease,
+    color var(--ast-dur) ease;
+}
+
+.ast-comment__action svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ast-comment__action:hover {
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-comment__action--reply:hover {
+  color: var(--ast-link);
+}
+
+.ast-comment__action--danger {
+  color: var(--ast-danger);
+}
+
+.ast-comment__action--danger:hover {
+  background-color: var(--ast-danger-bg);
+  color: var(--ast-danger);
+}
+
+.ast-comment__action[aria-expanded='true'] {
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg);
+}
+
+/* Лайк: пилюля с сердцем и счётчиком. Состояние - aria-pressed. */
+.ast-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-inline-end: var(--ast-space-1);
+  padding: 6px 13px;
+  border: 1px solid var(--ast-border-strong);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease;
+}
+
+.ast-like svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ast-fg-muted);
+  transition: color var(--ast-dur) ease, fill var(--ast-dur) ease;
+}
+
+.ast-like:hover {
+  border-color: var(--ast-link);
+  color: var(--ast-link-hover);
+}
+
+.ast-like:hover svg {
+  color: var(--ast-link);
+}
+
+.ast-like[aria-pressed='true'] {
+  border-color: var(--ast-link);
+  background-color: var(--ast-info-bg);
+  color: var(--ast-link-hover);
+}
+
+.ast-like[aria-pressed='true'] svg {
+  color: var(--ast-link);
+  fill: currentColor;
+}
+
+.ast-like__count {
+  min-width: 1ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.ast-like[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* ---- Формы: ответ, новый комментарий, ошибки ----------------------------- */
+.ast-reply {
+  margin-top: var(--ast-space-3);
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin: 0;
+}
+
+.ast-comment > .ast-comment-form {
+  margin-top: var(--ast-space-3);
+}
+
+.ast-comment-form__title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.3;
+}
+
+.ast-comment-form .ast-textarea {
+  min-height: 112px;
+}
+
+.ast-comment-form--new {
+  margin-top: var(--ast-space-8);
+  padding: clamp(18px, 2.5vw, 24px);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-xl);
+  background-color: var(--ast-card-bg);
+  scroll-margin-top: calc(var(--ast-header-h) + var(--ast-space-5));
+}
+
+.ast-comment-form--new .ast-textarea {
+  min-height: 132px;
+}
+
+.ast-comment-form__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.ast-comment-form__hint-count {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  font-weight: var(--ast-fw-regular);
+}
+
+.ast-comment-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-comment-form__rules {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-comment-form__rules a {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* Общий блок ошибок формы (несколько сообщений антиспама сразу). */
+.ast-form-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px 10px 14px;
+  border-inline-start: 3px solid var(--ast-danger);
+  border-radius: var(--ast-radius-xs);
+  background-color: var(--ast-danger-bg);
+  color: var(--ast-danger);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+  list-style: none;
+}
+
+.ast-form-errors li {
+  margin: 0;
+}
+
+/* Поле с ошибкой: рамка + текст .ast-field__error; цвет не единственный. */
+.ast-comment-form .ast-field--error .ast-textarea,
+.ast-comment-form .ast-textarea[aria-invalid='true'] {
+  border-color: var(--ast-field-border-error);
+}
+
+/* ---- Статусы: на модерации / скрыт / удалён ------------------------------ */
+.ast-comment--pending {
+  border-style: dashed;
+  border-color: var(--ast-border-strong);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-comment--hidden {
+  border-style: dashed;
+  border-color: var(--ast-border-strong);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-comment--deleted {
+  border-style: dashed;
+  border-color: var(--ast-border);
+  background-color: var(--ast-bg-alt);
+}
+
+/* Плашка статуса под шапкой (pending, hidden). */
+.ast-comment__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-2);
+  margin-top: var(--ast-space-3);
+  padding: var(--ast-space-2) var(--ast-space-3);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-gold-bg);
+  color: var(--ast-gold-fg);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-comment__notice svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+.ast-comment__notice strong {
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-comment__notice--muted {
+  background-color: var(--ast-neutral-bg);
+  color: var(--ast-fg-muted);
+}
+
+/* Заглушка удалённого/скрытого комментария: сохраняет дерево. */
+.ast-comment__stub {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-3);
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px dashed var(--ast-border-strong);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-comment__stub > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--ast-fg-muted);
+}
+
+.ast-comment__stub-body {
+  min-width: 0;
+}
+
+.ast-comment__stub-title {
+  display: block;
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-comment__stub-text {
+  display: block;
+  margin-top: 2px;
+}
+
+.ast-comment__stub-reason {
+  display: block;
+  margin-top: 4px;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-comment__stub a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* ---- «Показать ещё», пустое состояние, гость ----------------------------- */
+.ast-comments__more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--ast-space-5);
+}
+
+.ast-comments__more {
+  min-width: min(280px, 100%);
+}
+
+.ast-comments__empty {
+  margin-top: var(--ast-space-2);
+}
+
+.ast-comments__empty .ast-empty {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.ast-comments__empty .ast-empty__actions {
+  justify-content: flex-start;
+}
+
+/* Гость: форма и лайки скрыты, вместо них - приглашение войти. */
+.ast-comments__guest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-3) var(--ast-space-4);
+  margin-top: var(--ast-space-6);
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-comments__guest-text {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-comments__guest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-2);
+}
+
+/* ---- Диалоги (жалоба, подтверждение удаления) ---------------------------- */
+.ast-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(720px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-xl);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg);
+  box-shadow: var(--ast-shadow-raise);
+}
+
+.ast-dialog::backdrop {
+  background-color: rgba(6, 20, 47, 0.62);
+}
+
+.ast-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  padding: clamp(18px, 3vw, 24px);
+}
+
+.ast-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ast-space-3);
+}
+
+.ast-dialog__title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-xl);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.25;
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+.ast-dialog__close {
+  margin: -6px -6px 0 0;
+}
+
+.ast-dialog__text {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.55;
+}
+
+.ast-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ast-space-2);
+  margin-top: var(--ast-space-1);
+}
+
+/* Форма жалобы. */
+.ast-dialog__quote {
+  margin: 0;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border-inline-start: 2px solid var(--ast-border-strong);
+  border-radius: var(--ast-radius-xs);
+  background-color: var(--ast-bg-alt);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ast-report-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  margin: 0;
+}
+
+.ast-report-form__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ast-report-form__legend {
+  display: block;
+  margin-bottom: var(--ast-space-2);
+  padding: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-report-form__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ast-report-form__reasons .ast-choice {
+  min-height: 44px;
+  padding-block: 6px;
+  border-radius: var(--ast-radius-xs);
+}
+
+.ast-report-form__reasons .ast-choice:hover {
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-report-form__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-report-form .ast-textarea {
+  min-height: 88px;
+}
+
+/* ---- Настройки уведомлений в профиле (/user/{uid}/edit) ------------------ */
+.ast-notify-settings {
+  width: 100%;
+  max-width: 760px;
+}
+
+.ast-notify-settings .ast-card__body {
+  gap: var(--ast-space-4);
+}
+
+.ast-notify-settings__group {
+  min-width: 0;
+  margin: 0;
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+}
+
+.ast-notify-settings__legend {
+  padding-inline: var(--ast-space-2);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-notify-settings__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-notify-settings__item {
+  margin: 0;
+}
+
+.ast-notify-settings .ast-choice {
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  min-height: 48px;
+  padding-block: var(--ast-space-2);
+}
+
+.ast-notify-settings .ast-choice input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+
+.ast-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ast-choice__title {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-choice__desc {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-notify-settings__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+/* ---- Адаптив ------------------------------------------------------------ */
+@media (min-width: 768px) {
+  .ast-comments__head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--ast-space-3) var(--ast-space-5);
+  }
+
+  .ast-comment-list--children {
+    margin-inline-start: 28px;
+    padding-inline-start: 18px;
+  }
+
+  .ast-comment__actions {
+    margin-inline-start: -10px;
+  }
+
+  .ast-comment__action {
+    min-height: 44px;
+    padding-inline: var(--ast-space-3);
+  }
+
+  .ast-like {
+    min-height: 44px;
+    padding-inline: var(--ast-space-4);
+  }
+}
+
+@media (max-width: 479px) {
+  .ast-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .ast-dialog__actions .ast-btn {
+    flex: 1 1 100%;
+  }
+
+  .ast-comment__action {
+    padding-inline: 8px;
+  }
+
+  .ast-subscribe {
+    width: 100%;
+  }
+
+  .ast-comments__guest .ast-btn {
+    flex: 1 1 auto;
+  }
+}
+
+
+
+/* ==========================================================================
+   Адаптация стилей под реальную разметку Drupal (формы, ошибки, профиль)
+   ========================================================================== */
+
+/* Комментарий: мета-строка (время, «изменён») рядом с автором. */
+.ast-comment__head {
+  flex-wrap: wrap;
+}
+
+.ast-comment__meta .ast-badge {
+  margin-inline-start: 2px;
+}
+
+/* Подписка: подсказка занимает отдельную строку в блоке управления. */
+.ast-comments__controls .ast-comments__sub-note {
+  flex-basis: 100%;
+  order: 10;
+}
+
+.ast-comments__more.is-loading,
+.ast-comments__more[aria-busy='true'] {
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+.ast-comments__all-loaded {
+  margin: var(--ast-space-5) 0 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  text-align: center;
+}
+
+/* Форма комментария: ядро выводит .form-item, .form-actions, .description. */
+.ast-comments .ast-comment-form .form-item {
+  margin: 0;
+}
+
+.ast-comments .ast-comment-form .form-item > label,
+.ast-comments .ast-comment-form .form-item > .form-item__label {
+  display: block;
+  margin-bottom: var(--ast-space-2);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-comments .ast-comment-form .form-item .description {
+  margin-top: var(--ast-space-2);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-comments .ast-comment-form .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+  margin: 0;
+}
+
+.ast-comments .ast-comment-form .form-actions .ast-btn,
+.ast-comments .ast-comment-form .form-actions .button {
+  margin: 0;
+}
+
+.ast-comments .ast-comment-form .form-item--error > label,
+.ast-comments .ast-comment-form .form-item--error > .form-item__label {
+  color: var(--ast-danger);
+}
+
+.ast-comments .ast-comment-form .ast-textarea.error,
+.ast-comments .ast-comment-form .ast-textarea[aria-invalid='true'],
+.ast-comments .ast-comment-form .form-item--error .ast-textarea {
+  border-color: var(--ast-field-border-error);
+}
+
+.ast-comments .ast-comment-form .form-item--error-message,
+.ast-comments .ast-comment-form .form-item__error-message,
+.ast-comments .ast-comment-form .error-message {
+  margin-top: var(--ast-space-2);
+  color: var(--ast-danger);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.45;
+}
+
+/* Форма может прийти с серверными сообщениями об ошибках. */
+.ast-comments .messages--error,
+.ast-comment-form .messages--error {
+  margin-bottom: var(--ast-space-3);
+}
+
+/* Настройки уведомлений в профиле: details + ядровые form-item. */
+.ast-notify-settings {
+  padding: 0;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-card-bg);
+}
+
+.ast-notify-settings > summary {
+  padding: var(--ast-space-4) var(--ast-space-5);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-semibold);
+  cursor: pointer;
+}
+
+.ast-notify-settings > .details-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  padding: 0 var(--ast-space-5) var(--ast-space-5);
+}
+
+.ast-notify-settings .ast-notify-settings__desc,
+.ast-notify-settings .ast-notify-settings__note,
+.ast-notify-settings .ast-notify-settings__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-notify-settings .form-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: var(--ast-space-3);
+  row-gap: 2px;
+  align-items: start;
+  margin: 0;
+  padding-block: var(--ast-space-2);
+}
+
+.ast-notify-settings .form-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ast-blue-text);
+  cursor: pointer;
+}
+
+.ast-notify-settings .form-item > label,
+.ast-notify-settings .form-item > .form-item__label {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.ast-notify-settings .form-item .description {
+  grid-column: 2;
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+/* Статус после AJAX-отправки комментария (без перезагрузки). */
+.ast-comments__status {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid rgba(46, 125, 91, 0.35);
+  border-radius: var(--ast-radius, 10px);
+  background: rgba(46, 125, 91, 0.08);
+  color: var(--ast-fg, #1f2933);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ast-comment-form .ast-comment-form__ajax-errors {
+  margin: 0 0 14px;
+}

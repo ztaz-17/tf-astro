@@ -1,0 +1,36 @@
+uuid: 1df92f48-b7e7-449b-8af4-770853a54c3b
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quiz_results
+    - node.type.quiz
+    - paragraphs.paragraphs_type.quiz_result
+  module:
+    - entity_reference_revisions
+_core:
+  default_config_hash: PKr1E0V5oZi2uGEee8Qv3yOsqua_Jr1S5rbbbhar7ng
+id: node.quiz.field_quiz_results
+field_name: field_quiz_results
+entity_type: node
+bundle: quiz
+label: 'Результаты (для личностного теста)'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      quiz_result: quiz_result
+    negate: 0
+    target_bundles_drag_drop:
+      quiz_question:
+        weight: 0
+        enabled: false
+      quiz_result:
+        weight: 1
+        enabled: true
+field_type: entity_reference_revisions

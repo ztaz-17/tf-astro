@@ -1,0 +1,38 @@
+uuid: 96a7da20-6785-46c1-993a-0b568a78e8ee
+langcode: ru
+status: true
+dependencies:
+  config:
+    - comment.type.comment
+    - field.storage.comment.field_comment_images
+  module:
+    - image
+id: comment.comment.field_comment_images
+field_name: field_comment_images
+entity_type: comment
+bundle: comment
+label: 'Изображения к ответу'
+description: 'Показывать только у комментариев к forum_topic. До 3 изображений, JPG/PNG/WebP, до 5 МБ каждое. В форме комментария к другим типам материалов поле скрывать.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: '[date:custom:Y]-[date:custom:m]'
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '5 MB'
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: false
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: null
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

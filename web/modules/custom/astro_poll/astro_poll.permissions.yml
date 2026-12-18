@@ -1,0 +1,4 @@
+export astro_poll results:
+  title: 'Экспорт результатов опросов'
+  description: 'Выгрузка агрегированных результатов опросов в CSV и XLSX. Ссылки на выгрузку видны на страницах опросов.'
+  restrict access: true

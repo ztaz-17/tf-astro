@@ -1,0 +1,22 @@
+uuid: 9b72a18a-0766-47a4-846f-4211180fffb2
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_bio
+    - node.type.author
+  module:
+    - text
+id: node.author.field_bio
+field_name: field_bio
+entity_type: node
+bundle: author
+label: Биография
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

@@ -1,0 +1,131 @@
+uuid: b46cd997-28fe-4888-872b-c5fa0660a9f9
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.quiz.field_quiz_intro
+    - field.field.node.quiz.field_quiz_questions
+    - field.field.node.quiz.field_quiz_result_intro
+    - field.field.node.quiz.field_quiz_results
+    - field.field.node.quiz.field_quiz_type
+    - node.type.quiz
+  module:
+    - paragraphs
+    - path
+    - text
+_core:
+  default_config_hash: n46Dxge_9P2Vy3uC99V4cmTmT-X2xaFJjanpIp63vg0
+id: node.quiz.default
+targetEntityType: node
+bundle: quiz
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_quiz_intro:
+    type: text_textarea
+    weight: 5
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_quiz_questions:
+    type: paragraphs
+    weight: 15
+    region: content
+    settings:
+      title: Вопрос
+      title_plural: Вопросы
+      edit_mode: open
+      closed_mode: summary
+      autocollapse: none
+      closed_mode_threshold: 0
+      add_mode: dropdown
+      form_display_mode: default
+      default_paragraph_type: quiz_question
+      features:
+        add_above: '0'
+        collapse_edit_all: collapse_edit_all
+        convert: convert
+        duplicate: duplicate
+    third_party_settings: {  }
+  field_quiz_result_intro:
+    type: text_textarea
+    weight: 10
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_quiz_results:
+    type: paragraphs
+    weight: 20
+    region: content
+    settings:
+      title: Результат
+      title_plural: Результаты
+      edit_mode: open
+      closed_mode: summary
+      autocollapse: none
+      closed_mode_threshold: 0
+      add_mode: dropdown
+      form_display_mode: default
+      default_paragraph_type: quiz_result
+      features:
+        add_above: '0'
+        collapse_edit_all: collapse_edit_all
+        convert: convert
+        duplicate: duplicate
+    third_party_settings: {  }
+  field_quiz_type:
+    type: options_select
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 40
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 120
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 35
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  promote: true
+  sticky: true

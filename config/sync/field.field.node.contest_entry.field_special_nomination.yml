@@ -1,0 +1,19 @@
+uuid: 9bb23247-ee68-45f0-96ef-4acd1692a112
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_special_nomination
+    - node.type.contest_entry
+id: node.contest_entry.field_special_nomination
+field_name: field_special_nomination
+entity_type: node
+bundle: contest_entry
+label: 'Специальная номинация'
+description: 'Заполняет модератор или редактор. Выводится бейджем на работе и в блоке итогов.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

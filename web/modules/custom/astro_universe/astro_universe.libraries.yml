@@ -1,0 +1,9 @@
+universe:
+  version: VERSION
+  css:
+    component:
+      css/universe.css: {}
+  js:
+    js/universe.js: {}
+  dependencies:
+    - core/drupal

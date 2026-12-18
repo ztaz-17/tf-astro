@@ -1,0 +1,22 @@
+uuid: 2a265d0f-3127-4805-ac0e-8dd52a393b8a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_description
+    - node.type.contest_entry
+  module:
+    - text
+id: node.contest_entry.field_description
+field_name: field_description
+entity_type: node
+bundle: contest_entry
+label: 'Описание работы'
+description: 'Обязательное поле, 1..10 000 знаков. Для рассказа можно привести текст, для рисунка или комикса - описание и замысел.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

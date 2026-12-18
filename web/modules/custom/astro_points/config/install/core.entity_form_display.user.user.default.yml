@@ -1,0 +1,34 @@
+uuid: 41646738-b9e7-4686-a5d4-bee250e36b9c
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.user.user.field_level
+    - field.field.user.user.field_points
+  module:
+    - path
+    - user
+id: user.user.default
+targetEntityType: user
+bundle: user
+mode: default
+content:
+  account:
+    weight: -10
+    region: content
+  language:
+    weight: 0
+    region: content
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  timezone:
+    weight: 6
+    region: content
+hidden:
+  field_level: true
+  field_points: true
+  langcode: true

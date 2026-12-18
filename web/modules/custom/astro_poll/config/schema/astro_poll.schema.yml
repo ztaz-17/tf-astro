@@ -1,0 +1,16 @@
+astro_poll.settings:
+  type: config_object
+  label: 'Настройки опросов'
+  mapping:
+    allow_change:
+      type: boolean
+      label: 'Разрешить менять голос'
+    anonymous_voting:
+      type: boolean
+      label: 'Разрешить голосовать без регистрации'
+    anonymous_captcha:
+      type: boolean
+      label: 'Спрашивать пример у гостей'
+    anonymous_by_ip:
+      type: boolean
+      label: 'Учитывать IP, если cookie недоступна'

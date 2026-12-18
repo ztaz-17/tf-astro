@@ -1,0 +1,34 @@
+astro_community.settings:
+  type: config_object
+  label: 'Настройки сообщества'
+  mapping:
+    edit_window:
+      type: integer
+      label: 'Окно редактирования и удаления, сек.'
+    min_length:
+      type: integer
+      label: 'Минимальная длина комментария, знаков'
+    max_links:
+      type: integer
+      label: 'Максимум ссылок в комментарии'
+    stop_words:
+      type: sequence
+      label: 'Стоп-слова'
+      sequence:
+        type: string
+        label: 'Слово или фраза'
+    flood_limit:
+      type: integer
+      label: 'Лимит комментариев за окно'
+    flood_window:
+      type: integer
+      label: 'Окно антифлуда, сек.'
+    duplicate_window:
+      type: integer
+      label: 'Окно повторов, сек.'
+    premoderate_new:
+      type: boolean
+      label: 'Проверять комментарии новых читателей'
+    default_sort:
+      type: string
+      label: 'Сортировка по умолчанию: new или old'

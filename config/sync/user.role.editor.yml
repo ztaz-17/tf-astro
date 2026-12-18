@@ -1,0 +1,51 @@
+uuid: 9b1a9c39-a71e-4434-9a96-149d3529f12b
+langcode: ru
+status: true
+dependencies:
+  config:
+    - filter.format.filtered_html
+    - node.type.article
+    - node.type.author
+    - node.type.book
+    - node.type.contest
+    - node.type.event
+    - node.type.forum_topic
+    - node.type.page
+    - node.type.universe_point
+    - taxonomy.vocabulary.tags
+  module:
+    - astro_contest
+    - astro_poll
+    - comment
+    - filter
+    - node
+    - taxonomy
+id: editor
+label: Контент-редактор
+weight: 5
+is_admin: false
+permissions:
+  - 'access comments'
+  - 'access content overview'
+  - 'create article content'
+  - 'create author content'
+  - 'create book content'
+  - 'create contest content'
+  - 'create event content'
+  - 'create forum_topic content'
+  - 'create page content'
+  - 'create terms in tags'
+  - 'create universe_point content'
+  - 'edit any article content'
+  - 'edit any author content'
+  - 'edit any book content'
+  - 'edit any contest content'
+  - 'edit any event content'
+  - 'edit any forum_topic content'
+  - 'edit any page content'
+  - 'edit any universe_point content'
+  - 'edit terms in tags'
+  - 'export astro_poll results'
+  - 'moderate contests'
+  - 'post comments'
+  - 'use text format filtered_html'

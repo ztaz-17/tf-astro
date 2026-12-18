@@ -1,0 +1,22 @@
+uuid: 2826d3ea-6287-4b8a-b85f-328e2f981277
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_description
+    - node.type.universe_point
+  module:
+    - text
+id: node.universe_point.field_description
+field_name: field_description
+entity_type: node
+bundle: universe_point
+label: Описание
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

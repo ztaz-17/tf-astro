@@ -1,0 +1,7 @@
+services:
+  astro_notify.manager:
+    class: Drupal\astro_notify\NotificationManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@Drupal\filter\FilterFormatRepositoryInterface'

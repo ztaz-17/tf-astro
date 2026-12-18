@@ -1,0 +1,62 @@
+uuid: b621bdef-9792-410c-9bfa-bb801512c88c
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.quiz.field_quiz_intro
+    - field.field.node.quiz.field_quiz_questions
+    - field.field.node.quiz.field_quiz_result_intro
+    - field.field.node.quiz.field_quiz_results
+    - field.field.node.quiz.field_quiz_type
+    - node.type.quiz
+  module:
+    - entity_reference_revisions
+    - text
+    - user
+_core:
+  default_config_hash: 3ebp1TBDQq1Zg1Gi3isF-U3ituA0GPD_vJURrzmZeCM
+id: node.quiz.default
+targetEntityType: node
+bundle: quiz
+mode: default
+content:
+  field_quiz_intro:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_quiz_questions:
+    type: entity_reference_revisions_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: ''
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_quiz_result_intro:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_quiz_results:
+    type: entity_reference_revisions_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: ''
+    third_party_settings: {  }
+    weight: 30
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  field_quiz_type: true
+  langcode: true

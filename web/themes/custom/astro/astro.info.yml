@@ -1,0 +1,29 @@
+name: Астровитянка
+type: theme
+'base theme': false
+version: 1.0.0
+libraries:
+  - astro/design
+  - astro/base
+  - astro/layout
+  - astro/passport
+  - astro/messages
+  - core/normalize
+libraries-extend:
+  user/drupal.user:
+    - astro/user
+  core/drupal.dropbutton:
+    - astro/dropbutton
+  core/drupal.dialog:
+    - astro/dialog
+  file/drupal.file:
+    - astro/file
+  core/drupal.item-list:
+    - astro/item-list
+  core/drupal.progress:
+    - astro/progress
+  core/drupal.tablesort:
+    - astro/drupal.tablesort
+description: 'Стартовый каркас темы; будет заменён темой по макетам'
+core_version_requirement: ^11
+generator: 'starterkit_theme:11.5.1'

@@ -1,0 +1,101 @@
+{#
+/**
+ * @file
+ * Очередь заявок (/admin/community/contest-entries): фильтр по статусу,
+ * карточки работ, действия «Опубликовать» / «Отклонить» / «Дисквалифицировать»
+ * с обязательной причиной (inline-формы Form API с CSRF).
+ */
+#}
+{% set status_modifiers = {
+  'moderation': 'ast-badge--gold',
+  'published': 'ast-badge--success',
+  'rejected': 'ast-badge--danger',
+  'disqualified': 'ast-badge--danger',
+  'draft': 'ast-badge--neutral'
+} %}
+<div class="ast-admin-page ast-admin-page--queue">
+  <header class="ast-forum__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Модерация конкурсов'|t }}</p>
+    <h1>{{ 'Очередь заявок'|t }}</h1>
+    <p class="ast-lead">{{ 'Проверьте работу, опубликуйте или отклоните/дисквалифицируйте с обязательной причиной. Автор получит уведомление, причина появится в «Моих заявках», действие - в журнале.'|t }}</p>
+    <div class="ast-contest-actions">
+      <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ votes_url }}">{{ 'Голоса на конкурсах'|t }}</a>
+      {% if reports_url %}<a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ reports_url }}">{{ 'Жалобы на работы'|t }}</a>{% endif %}
+      {% if log_url %}<a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ log_url }}">{{ 'Журнал модерации'|t }}</a>{% endif %}
+    </div>
+  </header>
+
+  <div class="ast-queue-filters" role="group" aria-label="{{ 'Статус заявок'|t }}">
+    {% for filter in filters %}
+      <a class="ast-chip{{ filter.active ? ' is-active' }}" href="{{ filter.url }}"{% if filter.active %} aria-current="true"{% endif %}>{{ filter.label }} <span>{{ filter.count }}</span></a>
+    {% endfor %}
+  </div>
+
+  {% if has_cards %}
+    <ul class="ast-queue-list">
+      {% for card in cards %}
+        <li>
+          <article class="ast-queue-card ast-queue-card--{{ card.status }}" id="entry-{{ card.id }}">
+            <div class="ast-queue-card__head">
+              <span class="ast-queue-card__id">#{{ card.id }}</span>
+              <span class="ast-badge {{ status_modifiers[card.status]|default('ast-badge--neutral') }}">{{ card.status_label }}</span>
+              {% if card.nomination.name %}<span class="ast-tag">{{ card.nomination.name }}</span>{% endif %}
+              {% if card.age %}<span class="ast-tag ast-tag--neutral">{{ card.age.name }}</span>{% endif %}
+              {% if card.created_label %}<span class="ast-queue-card__date">{{ card.created_label }}</span>{% endif %}
+            </div>
+            <h2 class="ast-queue-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h2>
+            <p class="ast-queue-card__meta">
+              {{ 'Автор'|t }}: <b>{{ card.author ? card.author.name : '—' }}</b>
+              {% if card.contest %}
+                <span aria-hidden="true">·</span> {{ 'Конкурс'|t }}: <a class="ast-admin-table__link" href="{{ card.contest.url }}">{{ card.contest.title }}</a>
+              {% endif %}
+            </p>
+            {% if card.excerpt %}<p class="ast-queue-card__excerpt">{{ card.excerpt }}</p>{% endif %}
+            {% if card.special %}
+              <p class="ast-queue-card__meta">{{ 'Специальная номинация'|t }}: <span class="ast-badge ast-badge--gold">{{ card.special }}</span></p>
+            {% endif %}
+            {% if card.file or card.link %}
+              <p class="ast-queue-card__meta">
+                {% if card.file %}
+                  {{ 'Файл'|t }}: <a class="ast-admin-table__link" href="{{ card.file.url }}" target="_blank" rel="noopener noreferrer">{{ card.file.name }} ({{ card.file.size_label }})</a>
+                {% endif %}
+                {% if card.file and card.link %}<span aria-hidden="true">·</span>{% endif %}
+                {% if card.link %}
+                  {{ 'Ссылка'|t }}: <a class="ast-admin-table__link" href="{{ card.link.url }}" target="_blank" rel="noopener noreferrer">{{ card.link.url }}</a>
+                {% endif %}
+              </p>
+            {% endif %}
+            {% if card.reject_reason and (card.status == 'rejected' or card.status == 'disqualified') %}
+              <p class="ast-queue-card__reason"><strong>{{ 'Причина'|t }}:</strong> {{ card.reject_reason }}</p>
+            {% endif %}
+
+            <div class="ast-queue-card__actions">
+              {% if card.forms.publish %}{{ card.forms.publish }}{% endif %}
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ card.edit_url }}">{{ 'Редактировать'|t }}</a>
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ card.url }}">{{ 'Открыть работу'|t }}</a>
+            </div>
+
+            {% if card.forms.reject %}
+              <div class="ast-queue-card__action">
+                <h3 class="ast-queue-card__action-title">{{ 'Отклонить заявку'|t }}</h3>
+                {{ card.forms.reject }}
+              </div>
+            {% endif %}
+            {% if card.forms.disqualify %}
+              <div class="ast-queue-card__action">
+                <h3 class="ast-queue-card__action-title">{{ 'Дисквалифицировать работу'|t }}</h3>
+                {{ card.forms.disqualify }}
+              </div>
+            {% endif %}
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="ast-empty">
+      <h2 class="ast-empty__title">{{ 'Заявок с этим статусом нет'|t }}</h2>
+      <p class="ast-empty__text">{{ 'Выберите другой фильтр: например, «На модерации» или «Все».'|t }}</p>
+      <a class="ast-btn ast-btn--secondary" href="{{ filters|last.url }}">{{ 'Показать все'|t }}</a>
+    </div>
+  {% endif %}
+</div>

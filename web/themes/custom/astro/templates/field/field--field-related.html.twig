@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * Связанные материалы (field_related) для статьи и точки карты.
+ *
+ * Два режима:
+ * - display выводит ссылки (entity_reference_label) — колонка ссылок
+ *   .ast-card__more (длинные названия переносятся, без nowrap-кнопок);
+ * - display выводит сущности (rendered entity, например teaser) — сетка
+ *   .ast-grid--3, каждая карточка становится ячейкой.
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+    label_display == 'above' ? 'ast-stack',
+  ]
+%}
+{% set first_item = items|first %}
+{% set first_content = first_item.content %}
+<div{{ attributes.addClass(classes) }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', 'ast-eyebrow') }}>{{ label }}</div>
+  {% endif %}
+  {% if first_content['#type'] is defined and first_content['#type'] == 'link' %}
+    {# Ссылки: колонка ссылок .ast-card__more — длинные названия переносятся,
+       без nowrap-кнопок, которые ломают узкий экран. #}
+    <div class="ast-stack">
+      {% for item in items %}
+        {% set item_content = item.content %}
+        {% if item_content['#type'] is defined and item_content['#type'] == 'link' and item_content['#url'] is defined and item_content['#title'] is defined %}
+          {{ link(item_content['#title'] ~ ' →', item_content['#url'], {'class': ['ast-card__more']}) }}
+        {% else %}
+          <div{{ item.attributes.addClass('field__item') }}>{{ item_content }}</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ast-grid ast-grid--3">
+      {% for item in items %}
+        {{ item.content }}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

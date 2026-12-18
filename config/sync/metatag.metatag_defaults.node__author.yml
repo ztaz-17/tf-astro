@@ -1,0 +1,8 @@
+uuid: 20a89e12-7305-422a-96ad-cf838911538c
+langcode: ru
+status: true
+dependencies: {  }
+id: node__author
+label: Автор
+tags:
+  description: '[node:field_bio:value]'

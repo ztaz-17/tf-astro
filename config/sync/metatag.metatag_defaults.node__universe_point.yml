@@ -1,0 +1,8 @@
+uuid: abb45e55-ea54-49e1-ae36-ba33ab23132c
+langcode: ru
+status: true
+dependencies: {  }
+id: node__universe_point
+label: 'Точка вселенной'
+tags:
+  description: '[node:field_description:value]'

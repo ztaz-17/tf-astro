@@ -1,0 +1,16 @@
+_core:
+  default_config_hash: uoPSkgNFufcC89Cl9mlrGPvZOnQfdLb4lc5NKveNUDc
+min_title: 10
+min_body: 30
+max_links: 2
+stop_words:
+  - казино
+  - промокод
+  - 'заработок без вложений'
+  - крипто-сигналы
+  - 'ставки на спорт'
+flood_limit: 3
+flood_window: 300
+duplicate_window: 300
+topic_captcha: true
+rules_version: '1'

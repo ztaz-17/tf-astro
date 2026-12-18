@@ -1,0 +1,14 @@
+edit_window: 900
+min_length: 10
+max_links: 2
+flood_limit: 3
+flood_window: 300
+duplicate_window: 300
+premoderate_new: true
+default_sort: new
+stop_words:
+  - казино
+  - промокод
+  - заработок без вложений
+  - крипто-сигналы
+  - ставки на спорт

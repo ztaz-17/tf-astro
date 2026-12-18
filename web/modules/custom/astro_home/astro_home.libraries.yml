@@ -1,0 +1,9 @@
+home:
+  version: VERSION
+  css:
+    theme:
+      css/home.css: {}
+  js:
+    js/home.js: {}
+  dependencies:
+    - core/drupal

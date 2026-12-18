@@ -1,0 +1,965 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля Astro Community: комментарии, лайки, ответы, подписки, антиспам.
+ */
+
+declare(strict_types=1);
+
+use Drupal\astro_community\Form\AstroCommentForm;
+use Drupal\astro_community\Form\CommentDeleteForm;
+use Drupal\astro_community\Service\CommunityManager;
+use Drupal\comment\CommentInterface;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Database\Query\AlterableInterface;
+use Drupal\Core\Database\Query\SelectInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityFormInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function astro_community_theme(): array {
+  return [
+    'astro_community_like' => [
+      'variables' => ['like' => []],
+      'template' => 'astro-community-like',
+    ],
+    'astro_community_subscribe' => [
+      'variables' => ['subscribe' => []],
+      'template' => 'astro-community-subscribe',
+    ],
+    'astro_community_comment_tree' => [
+      'variables' => ['tree' => []],
+      'template' => 'comment-tree',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_entity_type_alter().
+ *
+ * Подменяет форму удаления комментария: при ответах или жалобах она должна
+ * делать мягкое удаление, а не физическое.
+ */
+function astro_community_entity_type_alter(array &$entity_types): void {
+  if (isset($entity_types['comment']) && $entity_types['comment'] instanceof EntityTypeInterface) {
+    $entity_types['comment']->setFormClass('delete', CommentDeleteForm::class);
+    $entity_types['comment']->setFormClass('default', AstroCommentForm::class);
+  }
+}
+
+/**
+ * Implements hook_query_TAG_alter() for comment_filter.
+ *
+ * Сортировка верхнего уровня: «Сначала новые» (по умолчанию) или «Сначала
+ * старые». Вложенные ответы всегда идут в хронологическом порядке.
+ */
+function astro_community_query_comment_filter_alter(AlterableInterface $query): void {
+  if (!$query instanceof SelectInterface) {
+    return;
+  }
+  $entity = $query->getMetaData('entity');
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+
+  $order = &$query->getOrderBy();
+  if (empty($order)) {
+    return;
+  }
+
+  try {
+    $sort = \Drupal::service('astro_community.manager')->currentSort();
+  }
+  catch (\Throwable $e) {
+    return;
+  }
+
+  if (isset($order['thread_order'])) {
+    if ($sort === 'old') {
+      return;
+    }
+    $order = [];
+    if ($sort === 'popular') {
+      // Верхний уровень - по лайкам корневого комментария (больше - выше),
+      // при равенстве - новые ветки сверху, внутри ветки - хронология.
+      $root_expr = "SUBSTRING_INDEX(SUBSTRING(c.thread, 1, LENGTH(c.thread) - 1), '.', 1)";
+      $query->addExpression($root_expr, 'root_thread_order');
+      $query->addExpression(
+        "(SELECT COUNT(*) FROM astro_community_reaction r JOIN comment_field_data cr ON cr.cid = r.comment WHERE r.type = 'like' AND SUBSTRING(cr.thread, 1, LENGTH(cr.thread) - 1) = $root_expr)",
+        'root_likes_count'
+      );
+      $query->orderBy('root_likes_count', 'DESC');
+      $query->orderBy('root_thread_order', 'DESC');
+      $query->orderBy('thread_order', 'ASC');
+      return;
+    }
+    // Новые ветки сверху, внутри ветки - прямые ответы по порядку.
+    $query->addExpression("SUBSTRING_INDEX(SUBSTRING(c.thread, 1, LENGTH(c.thread) - 1), '.', 1)", 'root_thread_order');
+    $query->orderBy('root_thread_order', 'DESC');
+    $query->orderBy('thread_order', 'ASC');
+  }
+  elseif (isset($order['c.cid'])) {
+    // Плоский режим комментариев (если его включат в настройках поля).
+    if ($sort === 'new' || $sort === 'popular') {
+      $order = [];
+      if ($sort === 'popular') {
+        $query->addExpression("(SELECT COUNT(*) FROM astro_community_reaction r WHERE r.comment = c.cid AND r.type = 'like')", 'comment_likes_count');
+        $query->orderBy('comment_likes_count', 'DESC');
+      }
+      $query->orderBy('c.cid', 'DESC');
+    }
+  }
+}
+
+/**
+ * Implements hook_entity_access().
+ *
+ * Окно редактирования и удаления своих комментариев; модераторы и
+ * администраторы - без ограничения по времени.
+ */
+function astro_community_entity_access(EntityInterface $entity, $operation, \Drupal\Core\Session\AccountInterface $account): AccessResultInterface {
+  if (!$entity instanceof CommentInterface || !in_array($operation, ['update', 'delete'], TRUE)) {
+    return AccessResult::neutral();
+  }
+
+  $manager = \Drupal::service('astro_community.manager');
+  $cid = (int) $entity->id();
+  $is_moderator = $account->hasPermission('administer comments') || $account->hasPermission('moderate comments');
+
+  if ($is_moderator) {
+    if ($manager->isDeleted($cid)) {
+      return AccessResult::forbidden('Комментарий удалён.')
+        ->cachePerPermissions()
+        ->addCacheableDependency($entity);
+    }
+    return AccessResult::allowed()
+      ->cachePerPermissions()
+      ->addCacheableDependency($entity);
+  }
+
+  $is_owner = $account->isAuthenticated() && (int) $entity->getOwnerId() === (int) $account->id();
+  if (!$is_owner) {
+    // Решение для чужих комментариев остаётся за ядром.
+    return AccessResult::neutral();
+  }
+
+  $permission = $operation === 'update' ? 'edit own comments' : 'delete own comments';
+  if (!$account->hasPermission($permission)) {
+    return AccessResult::neutral();
+  }
+
+  // Время проверяем при каждом запросе: результат не должен кэшироваться.
+  if ($manager->isDeleted($cid) || !$entity->isPublished()) {
+    return AccessResult::forbidden('Комментарий недоступен для изменения.')
+      ->cachePerUser()
+      ->addCacheableDependency($entity)
+      ->setCacheMaxAge(0);
+  }
+
+  $window = $manager->getEditWindow();
+  $now = \Drupal::service('datetime.time')->getCurrentTime();
+  if ($window > 0 && ($now - (int) $entity->getCreatedTime()) <= $window) {
+    return AccessResult::allowed()
+      ->cachePerUser()
+      ->addCacheableDependency($entity)
+      ->setCacheMaxAge(0);
+  }
+
+  return AccessResult::forbidden('С момента публикации прошло больше времени, чем позволяет окно редактирования.')
+    ->cachePerUser()
+    ->addCacheableDependency($entity)
+    ->setCacheMaxAge(0);
+}
+
+/**
+ * Implements hook_entity_presave().
+ */
+function astro_community_entity_presave(EntityInterface $entity): void {
+  if (!$entity instanceof CommentInterface) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  \Drupal::service('astro_community.manager')->applyPremoderation($entity, $account);
+
+  // Автор редактирует только текст: статус, дату публикации и владельца
+  // сохраняем из исходной версии, даже если форма прислала другие значения.
+  if (!$entity->isNew() && $account->isAuthenticated()
+    && (int) $entity->getOwnerId() === (int) $account->id()
+    && !$account->hasPermission('administer comments')) {
+    $original = method_exists($entity, 'getOriginal') ? $entity->getOriginal() : (isset($entity->original) ? $entity->original : NULL);
+    if ($original instanceof CommentInterface) {
+      $entity->set('status', $original->isPublished() ? 1 : 0);
+      $entity->setCreatedTime($original->getCreatedTime());
+      $entity->setOwnerId($original->getOwnerId());
+      $entity->setAuthorName($original->getAuthorName());
+    }
+  }
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function astro_community_entity_insert(EntityInterface $entity): void {
+  if (!$entity instanceof CommentInterface) {
+    return;
+  }
+  $manager = \Drupal::service('astro_community.manager');
+  $uid = (int) $entity->getOwnerId();
+  if ($uid > 0) {
+    $manager->registerFlood($uid);
+  }
+  if ($entity->isPublished()) {
+    \Drupal::service('astro_community.notifications')->handleNewComment($entity);
+  }
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+function astro_community_entity_update(EntityInterface $entity): void {
+  if (!$entity instanceof CommentInterface) {
+    return;
+  }
+  $original = isset($entity->original) ? $entity->original : (method_exists($entity, 'getOriginal') ? $entity->getOriginal() : NULL);
+  if (!$original instanceof CommentInterface) {
+    return;
+  }
+  $notifier = \Drupal::service('astro_community.notifications');
+
+  if (!$original->isPublished() && $entity->isPublished()) {
+    // Новый комментарий одобрен; восстановление скрытого не рассылает
+    // уведомления повторно (см. проверку isNotified в notifier).
+    $notifier->handleNewComment($entity);
+    return;
+  }
+
+  if ($original->isPublished() && $entity->isPublished()) {
+    $old_body = (string) ($original->get('comment_body')->value ?? '');
+    $new_body = (string) ($entity->get('comment_body')->value ?? '');
+    if ($old_body !== $new_body) {
+      $notifier->handleEditedComment($entity, $old_body);
+    }
+  }
+}
+
+/**
+ * Implements hook_entity_delete().
+ */
+function astro_community_entity_delete(EntityInterface $entity): void {
+  $manager = \Drupal::service('astro_community.manager');
+  if ($entity instanceof CommentInterface) {
+    $cid = (int) $entity->id();
+    if ($cid > 0) {
+      try {
+        $storage = \Drupal::entityTypeManager()->getStorage('comment_reaction');
+        $ids = $storage->getQuery()
+          ->accessCheck(FALSE)
+          ->condition('comment', $cid)
+          ->execute();
+        if ($ids !== []) {
+          $storage->delete($storage->loadMultiple($ids));
+        }
+      }
+      catch (\Throwable $e) {
+        // Реакции на удалённый комментарий не должны мешать удалению.
+      }
+      \Drupal\Core\Cache\Cache::invalidateTags($manager->likeCacheTags($cid));
+    }
+    return;
+  }
+
+  if ($entity instanceof NodeInterface) {
+    $nid = (int) $entity->id();
+    if ($nid > 0) {
+      try {
+        $storage = \Drupal::entityTypeManager()->getStorage('comment_subscription');
+        $ids = $storage->getQuery()
+          ->accessCheck(FALSE)
+          ->condition('nid', $nid)
+          ->execute();
+        if ($ids !== []) {
+          $storage->delete($storage->loadMultiple($ids));
+        }
+      }
+      catch (\Throwable $e) {
+        // Подписки на удалённый материал не должны мешать удалению.
+      }
+      \Drupal\Core\Cache\Cache::invalidateTags($manager->subscriptionCacheTags($nid));
+    }
+  }
+}
+
+/**
+ * Implements hook_comment_view().
+ */
+function astro_community_comment_view(array &$build, CommentInterface $comment, EntityViewDisplayInterface $display, $view_mode): void {
+  $manager = \Drupal::service('astro_community.manager');
+  $account = \Drupal::currentUser();
+  $cid = (int) $comment->id();
+
+  $build['#attached']['library'][] = 'astro_community/community';
+  $build['#cache']['contexts'][] = 'user';
+  if ($account->isAuthenticated()) {
+    $build['#cache']['contexts'][] = 'session';
+  }
+
+  // Ядровые ссылки заменяем своими действиями в шаблоне.
+  unset($build['links']);
+
+  $like = $manager->likeContext($comment, $account);
+  if ($like !== []) {
+    $build['community_like'] = [
+      '#theme' => 'astro_community_like',
+      '#like' => $like,
+      '#cache' => [
+        'contexts' => ['user', 'session'],
+        'tags' => $manager->likeCacheTags($cid),
+      ],
+    ];
+  }
+
+  if ($manager->canReply($comment, $account)) {
+    $build['community_reply'] = [
+      '#lazy_builder' => ['astro_community.lazy_builders:renderReplyForm', [$cid]],
+      '#create_placeholder' => TRUE,
+      '#cache' => [
+        'contexts' => ['user', 'session'],
+        'tags' => ['comment:' . $cid],
+      ],
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_comment().
+ */
+function astro_community_preprocess_comment(array &$variables): void {
+  $comment = $variables['comment'] ?? NULL;
+  if (!$comment instanceof CommentInterface) {
+    return;
+  }
+  $manager = \Drupal::service('astro_community.manager');
+  $variables['community'] = $manager->commentFlags($comment, \Drupal::currentUser());
+  $variables['community']['like'] = $variables['content']['community_like'] ?? [];
+  $variables['community']['reply_form'] = $variables['content']['community_reply'] ?? [];
+  $variables['#attached']['library'][] = 'astro_community/community';
+}
+
+/**
+ * Implements hook_preprocess_field().
+ */
+function astro_community_preprocess_field(array &$variables): void {
+  $element = $variables['element'] ?? [];
+  if (($element['#field_type'] ?? '') !== 'comment') {
+    return;
+  }
+  $items = $element['#items'] ?? NULL;
+  if (!$items instanceof FieldItemListInterface) {
+    return;
+  }
+  $entity = $items->getEntity();
+  if (!$entity instanceof NodeInterface) {
+    return;
+  }
+
+  $manager = \Drupal::service('astro_community.manager');
+  $account = \Drupal::currentUser();
+  $field_name = (string) ($element['#field_name'] ?? 'field_comments');
+  if (!$entity->hasField($field_name)) {
+    return;
+  }
+  $field = $entity->get($field_name);
+  $status = (int) $field->status;
+  $is_moderator = $account->hasPermission('administer comments') || $account->hasPermission('moderate comments');
+  $can_view = $account->hasPermission('access comments') || $is_moderator;
+  $can_post = $status === 2 && $account->hasPermission('post comments');
+
+  $comments_build = $element[0]['comments'] ?? [];
+  // Ядро откладывает сборку комментариев до #pre_render; чтобы разложить
+  // их по дереву уровней, собираем render-массивы заранее (это тот же
+  // публичный buildMultiple, который вызвал бы рендерер).
+  if (is_array($comments_build) && $comments_build !== []) {
+    try {
+      $comments_build = \Drupal::entityTypeManager()->getViewBuilder('comment')->buildMultiple($comments_build);
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('astro_community')->error('Не удалось собрать комментарии материала @nid: @message', [
+        '@nid' => $entity->id(),
+        '@message' => $e->getMessage(),
+      ]);
+      $comments_build = [];
+    }
+  }
+  $tree_data = $manager->tree(is_array($comments_build) ? $comments_build : []);
+  $count = $manager->getCommentCount($entity, $field_name, $is_moderator);
+  $has_comments = $tree_data !== [];
+
+  $show = $can_view && ($count > 0 || $can_post || $is_moderator);
+  if (!$show && !$can_view) {
+    return;
+  }
+
+  $sort = $manager->currentSort();
+  $base_query = \Drupal::request()->query->all();
+  unset($base_query['page']);
+  $sort_links = [];
+  foreach (['new' => 'Сначала новые', 'old' => 'Сначала старые', 'popular' => 'Популярные'] as $key => $label) {
+    $query = $base_query;
+    $query['sort'] = $key;
+    $sort_links[] = [
+      'key' => $key,
+      'label' => $label,
+      'url' => astro_community_current_url($query),
+      'active' => $sort === $key,
+    ];
+  }
+
+  $more = [];
+  $per_page = (int) $entity->getFieldDefinition($field_name)->getSetting('per_page');
+  $more_info = $manager->getMoreInfo($entity, $field_name, $per_page, $is_moderator);
+  if ($more_info['has_more']) {
+    $query = \Drupal::request()->query->all();
+    $query['page'] = $more_info['next_page'];
+    $more = [
+      'url' => astro_community_current_url($query),
+      'label' => 'Показать ещё (' . $more_info['remaining'] . ')',
+      'remaining' => $more_info['remaining'],
+    ];
+  }
+
+  $subscribe_context = $manager->subscribeContext($entity, $field_name, $account);
+  $subscribe_render = [];
+  if ($subscribe_context !== []) {
+    $subscribe_render = [
+      '#theme' => 'astro_community_subscribe',
+      '#subscribe' => $subscribe_context,
+      '#cache' => [
+        'contexts' => ['user', 'session'],
+        'tags' => $manager->subscriptionCacheTags((int) $entity->id()),
+      ],
+    ];
+  }
+
+  $tree_render = [];
+  if ($has_comments) {
+    $tree_render = [
+      '#theme' => 'astro_community_comment_tree',
+      '#tree' => $tree_data,
+    ];
+  }
+
+  $settings_url = NULL;
+  if ($account->isAuthenticated()) {
+    try {
+      $settings_url = Url::fromRoute('entity.user.edit_form', ['user' => $account->id()], ['fragment' => 'astro-notify-settings'])->toString();
+    }
+    catch (\Throwable $e) {
+      $settings_url = NULL;
+    }
+  }
+
+  $guest = $account->isAnonymous() && $has_comments;
+  $login_url = NULL;
+  $register_url = NULL;
+  if ($guest) {
+    try {
+      $login_url = Url::fromRoute('user.login')->toString();
+      $register_url = Url::fromRoute('user.register')->toString();
+    }
+    catch (\Throwable $e) {
+      $login_url = base_path() . 'user/login';
+      $register_url = base_path() . 'user/register';
+    }
+  }
+
+  $variables['community'] = [
+    'show' => $show,
+    'count' => $count,
+    'has_comments' => $has_comments,
+    'tree' => $tree_render,
+    'sort' => $sort,
+    'sort_links' => $sort_links,
+    'more' => $more,
+    'subscribe' => $subscribe_render,
+    'subscribe_context' => $subscribe_context,
+    'settings_url' => $settings_url,
+    'can_post' => $can_post,
+    'is_moderator' => $is_moderator,
+    'guest' => $guest,
+    'login_url' => $login_url,
+    'register_url' => $register_url,
+    'title' => 'Комментарии',
+    'guest_text' => 'Комментировать могут только зарегистрированные читатели.',
+    'login_label' => 'Войти',
+    'register_label' => 'Зарегистрироваться',
+    'empty_title' => 'Комментариев пока нет',
+    'empty_text' => 'Будьте первым, кто начнёт разговор: расскажите, что думаете о материале.',
+    'empty_cta' => 'Написать комментарий',
+    'comment_form_title' => 'Оставить комментарий',
+    'sort_label' => 'Сортировка',
+    'sort_aria' => 'Порядок комментариев',
+    'settings_label' => 'Настройки уведомлений',
+  ];
+
+  // Кэш зависит от пользователя (подписка, лайки, права) и сессии (CSRF
+  // в формах подписки/лайка). Для гостей сессионный контекст не нужен.
+  $variables['#cache']['contexts'][] = 'user';
+  if ($account->isAuthenticated()) {
+    $variables['#cache']['contexts'][] = 'session';
+  }
+  $variables['#cache']['tags'][] = 'node:' . (int) $entity->id();
+  $variables['#cache']['tags'][] = 'comment_list';
+  $variables['#cache']['tags'][] = 'astro_community_subscription:' . (int) $entity->id();
+  // Формы лайка/ответа/подписки несут CSRF-токены и состояние ошибок,
+  // поэтому страницу с обсуждением для авторизованных не кэшируем целиком:
+  // иначе после ошибки валидации форма ответа осталась бы скрытой, а токены
+  // устарели бы. Гостевые страницы без комментариев сюда не доходят.
+  $variables['#cache']['max-age'] = 0;
+  $variables['#attached']['library'][] = 'astro_community/community';
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function astro_community_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  // Основная форма, редактирование и встроенные формы ответа (у последних
+  // уникальный form_id с суффиксом _reply_{cid}).
+  if ($form_id === 'comment_comment_form' || str_starts_with($form_id, 'comment_comment_form_reply_')) {
+    astro_community_comment_form_alter($form, $form_state);
+    return;
+  }
+  if ($form_id === 'user_form') {
+    astro_community_user_form_alter($form, $form_state);
+  }
+}
+
+/**
+ * Дорабатывает форму добавления, ответа и редактирования комментария.
+ */
+function astro_community_comment_form_alter(array &$form, FormStateInterface $form_state): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof EntityFormInterface) {
+    return;
+  }
+  $comment = $form_object->getEntity();
+  if (!$comment instanceof CommentInterface) {
+    return;
+  }
+
+  $account = \Drupal::currentUser();
+  $manager = \Drupal::service('astro_community.manager');
+  $is_new = $comment->isNew();
+  $parent = $comment->getParentComment();
+  $is_reply = $parent instanceof CommentInterface;
+  $is_edit = !$is_new;
+
+  $form['#astro_community_is_new'] = $is_new;
+  // Текущая сортировка: переносим её в форму, чтобы после отправки с
+  // ?sort=old|popular редирект вёл на правильную страницу и сохранял порядок.
+  $form['astro_community_sort'] = [
+    '#type' => 'hidden',
+    '#value' => $manager->currentSort(),
+    '#weight' => -99,
+  ];
+  // Основная форма отправляется на /comment/reply/..., URL без ?sort.
+  // Добавляем сортировку в action, чтобы после POST знать, куда возвращать.
+  $sort_now = $manager->currentSort();
+  if ($sort_now !== $manager->getDefaultSort() && isset($form['#action']) && is_string($form['#action'])) {
+    $form['#action'] .= (str_contains($form['#action'], '?') ? '&' : '?') . 'sort=' . rawurlencode($sort_now);
+  }
+  $form['#attributes']['class'][] = 'ast-comment-form';
+  $form['#attributes']['class'][] = 'ast-comment-form--' . ($is_edit ? 'edit' : ($is_reply ? 'reply' : 'new'));
+
+  if ($is_new) {
+    // AJAX-отправка (прогрессивное улучшение): контекст и токен для
+    // /comment/ajax. Без JavaScript форма отправляется обычным POST.
+    try {
+      $endpoint = Url::fromRoute('astro_community.comment_ajax')->toString();
+    }
+    catch (\Throwable $e) {
+      $endpoint = '';
+    }
+    if ($endpoint !== '') {
+      $form['astro_community_ajax'] = [
+        '#type' => 'hidden',
+        '#value' => json_encode([
+          'entity_type' => $comment->getCommentedEntityTypeId(),
+          'entity_id' => (int) $comment->getCommentedEntityId(),
+          'field_name' => $comment->getFieldName(),
+          'pid' => $parent instanceof CommentInterface ? (int) $parent->id() : 0,
+          'sort' => $manager->currentSort(),
+          'endpoint' => $endpoint,
+        ]),
+        '#weight' => -98,
+      ];
+      $form['astro_community_ajax_token'] = [
+        '#type' => 'hidden',
+        '#value' => \Drupal::csrfToken()->get('astro_community:ajax:comment'),
+        '#weight' => -97,
+      ];
+      $form['#attributes']['data-astro-ajax-comment'] = 'true';
+    }
+  }
+  $form['#attached']['library'][] = 'astro_community/community';
+
+  // Тема комментария не используется: заголовок берётся из текста.
+  unset($form['subject']);
+
+  // Обычные читатели не должны менять автора, дату и статус. Поле status
+  // убираем совсем: иначе его значение из формы перезапишет публикацию
+  // комментария при редактировании.
+  if (!$account->hasPermission('administer comments') && isset($form['author'])) {
+    $form['author']['#access'] = FALSE;
+    unset($form['author']['status'], $form['author']['uid'], $form['author']['date']);
+  }
+
+  if ($is_reply && $parent instanceof CommentInterface) {
+    // По этому полю шаблон понимает, какую форму ответа открыть после
+    // ошибки валидации (форма перезагружается без JavaScript).
+    $form['astro_community_reply_pid'] = [
+      '#type' => 'hidden',
+      '#value' => (int) $parent->id(),
+      '#weight' => -100,
+    ];
+  }
+
+  // Подсказки и placeholder под текстом комментария.
+  $placeholder = $is_edit
+    ? 'Измените текст комментария...'
+    : ($is_reply ? 'Напишите ответ...' : 'Поделитесь мыслями о материале...');
+
+  $hints = ['Пишите по делу и уважайте собеседников. Упомянуть читателя можно через @имя.'];
+  $max_links = $manager->getMaxLinks();
+  if ($max_links > 0) {
+    $hints[] = new TranslatableMarkup('Не больше @max ссылок в одном комментарии.', ['@max' => $max_links]);
+  }
+  else {
+    $hints[] = new TranslatableMarkup('Ссылки в комментариях запрещены.');
+  }
+  if ($is_edit) {
+    $window = $manager->getEditWindow();
+    if ($window > 0 && !$account->hasPermission('administer comments') && !$account->hasPermission('moderate comments')) {
+      $minutes = max(1, (int) ceil($window / 60));
+      $hints[] = new TranslatableMarkup('Редактировать и удалять свой комментарий можно в течение @minutes мин. после публикации.', ['@minutes' => $minutes]);
+    }
+  }
+  if ($manager->isPremoderationEnabled() && !$account->hasPermission('skip comment approval')) {
+    $hints[] = new TranslatableMarkup('Комментарий появится после проверки модератором.');
+  }
+  $hint_text = implode(' ', array_map(static fn($part): string => (string) $part, $hints));
+
+  if (isset($form['comment_body']['widget'][0]) && is_array($form['comment_body']['widget'][0])) {
+    $textarea = &$form['comment_body']['widget'][0];
+    $textarea['#placeholder'] = $placeholder;
+    $textarea['#description'] = $hint_text;
+    $textarea['#rows'] = 4;
+    $textarea['#attributes']['class'][] = 'ast-textarea';
+    // Пустоту и длину проверяет наш валидатор с понятными сообщениями.
+    $textarea['#required'] = FALSE;
+    unset($textarea);
+  }
+
+  if (isset($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = $is_edit ? 'Сохранить изменения' : ($is_reply ? 'Ответить' : 'Отправить');
+    $form['actions']['submit']['#attributes']['class'][] = 'ast-btn';
+    $form['actions']['submit']['#attributes']['class'][] = 'ast-btn--primary';
+  }
+  if (isset($form['actions']['preview'])) {
+    $form['actions']['preview']['#value'] = 'Предпросмотр';
+    $form['actions']['preview']['#attributes']['class'][] = 'ast-btn';
+    $form['actions']['preview']['#attributes']['class'][] = 'ast-btn--ghost';
+    $form['actions']['preview']['#attributes']['class'][] = 'ast-btn--sm';
+  }
+
+  if ($is_reply && $parent instanceof CommentInterface && $comment->getCommentedEntity() instanceof NodeInterface) {
+    // Отмена - ссылка на материал: без JavaScript она просто уводит со
+    // страницы ответа и ничего не отправляет, с JavaScript - закрывает форму.
+    $form['actions']['cancel'] = [
+      '#type' => 'link',
+      '#title' => 'Отменить ответ',
+      '#url' => $comment->getCommentedEntity()->toUrl('canonical', ['fragment' => 'comment-' . $parent->id()]),
+      '#weight' => 20,
+      '#attributes' => [
+        'class' => ['ast-btn', 'ast-btn--ghost', 'ast-btn--sm', 'ast-comment-form__cancel'],
+        'data-astro-reply-cancel' => 'true',
+      ],
+    ];
+  }
+  elseif ($is_edit && $comment->getCommentedEntity() instanceof NodeInterface) {
+    $form['actions']['cancel'] = [
+      '#type' => 'link',
+      '#title' => 'Отменить изменения',
+      '#url' => $comment->getCommentedEntity()->toUrl('canonical', ['fragment' => 'comment-' . $comment->id()]),
+      '#weight' => 20,
+      '#attributes' => [
+        'class' => ['ast-btn', 'ast-btn--ghost', 'ast-btn--sm', 'ast-comment-form__cancel'],
+      ],
+    ];
+  }
+
+  $form['#validate'][] = 'astro_community_comment_form_validate';
+  $form['#submit'][] = 'astro_community_comment_form_submit';
+  // Кнопки сущности несут собственный список #submit, поэтому обработчик
+  // нужно добавить и на кнопку отправки, иначе он не выполнится.
+  if (isset($form['actions']['submit']) && is_array($form['actions']['submit'])) {
+    $form['actions']['submit']['#submit'][] = 'astro_community_comment_form_submit';
+  }
+}
+
+/**
+ * Валидация комментария: глубина ответа, окно правки, антиспам.
+ */
+function astro_community_comment_form_validate(array &$form, FormStateInterface $form_state): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof EntityFormInterface) {
+    return;
+  }
+  $comment = $form_object->getEntity();
+  if (!$comment instanceof CommentInterface) {
+    return;
+  }
+
+  $account = \Drupal::currentUser();
+  $manager = \Drupal::service('astro_community.manager');
+  $is_moderator = $account->hasPermission('administer comments') || $account->hasPermission('moderate comments');
+
+  $trigger = $form_state->getTriggeringElement();
+  $is_preview = is_array($trigger) && str_contains((string) ($trigger['#id'] ?? ''), 'preview');
+
+  $raw = $form_state->getValue(['comment_body', 0, 'value']);
+  $raw = is_string($raw) ? $raw : '';
+
+  // Глубина: отвечать можно только на комментарий первого уровня.
+  if ($comment->isNew()) {
+    $parent = $comment->getParentComment();
+    $pid = (int) ($comment->get('pid')->value ?? 0);
+    if ($parent instanceof CommentInterface) {
+      $parent_id = (int) $parent->id();
+      if ($manager->isDeleted($parent_id)) {
+        $form_state->setErrorByName('comment_body', new TranslatableMarkup('Комментарий удалён, отвечать на него нельзя.'));
+        return;
+      }
+      if (!$parent->isPublished()) {
+        $form_state->setErrorByName('comment_body', new TranslatableMarkup('Комментарий скрыт модератором, отвечать на него нельзя.'));
+        return;
+      }
+      if ($manager->getCommentDepth($parent) >= 2) {
+        $form_state->setErrorByName('comment_body', new TranslatableMarkup('На этот комментарий уже нельзя ответить: ответы вкладываются не глубже двух уровней. Ответьте на комментарий выше.'));
+        return;
+      }
+    }
+    elseif ($pid > 0) {
+      $form_state->setErrorByName('comment_body', new TranslatableMarkup('Комментарий не найден. Возможно, его уже удалили.'));
+      return;
+    }
+  }
+  else {
+    // Правка: окно считается от публикации; модераторы не ограничены.
+    if (!$is_moderator) {
+      $window = $manager->getEditWindow();
+      $now = \Drupal::service('datetime.time')->getCurrentTime();
+      if ($window <= 0 || ($now - (int) $comment->getCreatedTime()) > $window) {
+        $minutes = max(1, (int) ceil($window / 60));
+        $form_state->setErrorByName('comment_body', new TranslatableMarkup('С момента публикации прошло больше @minutes мин. Редактировать и удалять комментарий уже нельзя. Напишите новый комментарий, если нужно что-то уточнить.', ['@minutes' => $minutes]));
+        return;
+      }
+    }
+  }
+
+  $errors = $manager->validateCommentText(
+    $raw,
+    (int) $account->id(),
+    $comment->isNew() ? NULL : $comment,
+    !$is_preview && !$is_moderator,
+    !$is_preview && !$is_moderator && $comment->isNew(),
+  );
+  if ($errors !== []) {
+    $messages = array_map(static fn($error): string => (string) $error, array_values($errors));
+    $form_state->setErrorByName('comment_body', new TranslatableMarkup(implode(' ', $messages)));
+  }
+}
+
+/**
+ * Подменяет стандартные сообщения после сохранения комментария.
+ */
+function astro_community_comment_form_submit(array &$form, FormStateInterface $form_state): void {
+  if ($form_state->isRebuilding()) {
+    return;
+  }
+  $redirect = $form_state->getRedirect();
+  if ($redirect === NULL) {
+    return;
+  }
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof EntityFormInterface) {
+    return;
+  }
+  $comment = $form_object->getEntity();
+  if (!$comment instanceof CommentInterface || $comment->isNew()) {
+    return;
+  }
+
+  $was_new = !empty($form['#astro_community_is_new']);
+  $is_reply = $comment->hasParentComment();
+  if ($was_new) {
+    if ($comment->isPublished()) {
+      $message = $is_reply ? 'Ответ опубликован.' : 'Комментарий опубликован.';
+    }
+    else {
+      $message = $is_reply
+        ? 'Ответ отправлен на проверку. Он появится в обсуждении после одобрения модератором.'
+        : 'Комментарий отправлен на проверку. Он появится в обсуждении после одобрения модератором.';
+    }
+  }
+  else {
+    $message = 'Комментарий обновлён.';
+  }
+
+  $messenger = \Drupal::messenger();
+  // Убираем стандартное сообщение ядра, чтобы не дублировать его.
+  $messenger->deleteByType('status');
+  $messenger->addStatus($message);
+
+  // При сортировке «Сначала новые» страница комментария считается иначе,
+  // чем в ядре (по thread); пересчитываем её для редиректа.
+  $manager = \Drupal::service('astro_community.manager');
+  if ($redirect instanceof Url) {
+    $sort = $manager->currentSort();
+    $include_unpublished = \Drupal::currentUser()->hasPermission('administer comments');
+    $page = $manager->getDisplayPage($comment, $sort, $include_unpublished);
+    $query = $redirect->getOption('query') ?: [];
+    if ($page > 0) {
+      $query['page'] = $page;
+    }
+    else {
+      unset($query['page']);
+    }
+    if ($sort !== $manager->getDefaultSort()) {
+      $query['sort'] = $sort;
+    }
+    else {
+      unset($query['sort']);
+    }
+    $redirect->setOption('query', $query);
+    $redirect->setOption('fragment', 'comment-' . $comment->id());
+    $form_state->setRedirectUrl($redirect);
+  }
+}
+
+/**
+ * Добавляет настройки уведомлений в форму редактирования пользователя.
+ */
+function astro_community_user_form_alter(array &$form, FormStateInterface $form_state): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof EntityFormInterface) {
+    return;
+  }
+  $user = $form_object->getEntity();
+  if (!$user instanceof UserInterface || $user->isNew()) {
+    return;
+  }
+
+  $manager = \Drupal::service('astro_community.manager');
+  $settings = $manager->getNotificationSettings((int) $user->id());
+
+  $form['astro_community_notifications'] = [
+    '#type' => 'details',
+    '#title' => new TranslatableMarkup('Уведомления'),
+    '#open' => TRUE,
+    '#weight' => 20,
+    '#tree' => TRUE,
+    '#attributes' => ['class' => ['ast-notify-settings'], 'id' => 'astro-notify-settings'],
+    'description' => [
+      '#markup' => '<p class="ast-notify-settings__desc">' . new TranslatableMarkup('Выберите, о каких событиях сообщать в центре уведомлений на сайте. Настройки действуют для всех обсуждений.') . '</p>',
+    ],
+    'replies' => [
+      '#type' => 'checkbox',
+      '#title' => new TranslatableMarkup('Ответы на мои комментарии'),
+      '#description' => new TranslatableMarkup('Когда кто-то отвечает на ваш комментарий.'),
+      '#default_value' => $settings['replies'],
+      '#attributes' => ['class' => ['ast-notify-settings__checkbox']],
+    ],
+    'mentions' => [
+      '#type' => 'checkbox',
+      '#title' => new TranslatableMarkup('Упоминания'),
+      '#description' => new TranslatableMarkup('Когда вас упоминают через @имя.'),
+      '#default_value' => $settings['mentions'],
+      '#attributes' => ['class' => ['ast-notify-settings__checkbox']],
+    ],
+    'subscriptions' => [
+      '#type' => 'checkbox',
+      '#title' => new TranslatableMarkup('Подписки'),
+      '#description' => new TranslatableMarkup('Когда в обсуждении, на которое вы подписались, появляется новый комментарий.'),
+      '#default_value' => $settings['subscriptions'],
+      '#attributes' => ['class' => ['ast-notify-settings__checkbox']],
+    ],
+    'note' => [
+      '#markup' => '<p class="ast-notify-settings__note">' . new TranslatableMarkup('Если снять все три галочки, уведомления об обсуждениях приходить не будут. Настройки применяются к новым уведомлениям.') . '</p>',
+    ],
+    'hint' => [
+      '#markup' => '<p class="ast-notify-settings__hint">' . new TranslatableMarkup('Уведомления приходят в центр уведомлений на сайте. Письма на почту пока не отправляются.') . '</p>',
+    ],
+  ];
+
+  $form['#submit'][] = 'astro_community_user_form_submit';
+  if (isset($form['actions']['submit']) && is_array($form['actions']['submit'])) {
+    $form['actions']['submit']['#submit'][] = 'astro_community_user_form_submit';
+  }
+  $form['#attached']['library'][] = 'astro_community/community';
+}
+
+/**
+ * Сохраняет настройки уведомлений из формы пользователя.
+ */
+function astro_community_user_form_submit(array &$form, FormStateInterface $form_state): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof EntityFormInterface) {
+    return;
+  }
+  $user = $form_object->getEntity();
+  if (!$user instanceof UserInterface || $user->id() === NULL) {
+    return;
+  }
+  $values = $form_state->getValue('astro_community_notifications');
+  if (!is_array($values)) {
+    return;
+  }
+  \Drupal::service('astro_community.manager')->saveNotificationSettings((int) $user->id(), [
+    'replies' => !empty($values['replies']),
+    'mentions' => !empty($values['mentions']),
+    'subscriptions' => !empty($values['subscriptions']),
+  ]);
+}
+
+/**
+ * Строит URL текущей страницы с учётом base path и новых query-параметров.
+ */
+function astro_community_current_url(array $query = []): string {
+  $path = \Drupal::request()->getPathInfo();
+  if ($path === '') {
+    $path = '/';
+  }
+  try {
+    return Url::fromUserInput($path, ['query' => $query])->toString();
+  }
+  catch (\Throwable $e) {
+    try {
+      return Url::fromRoute('<current>', [], ['query' => $query])->toString();
+    }
+    catch (\Throwable $e) {
+      return base_path() . ltrim($path, '/') . ($query !== [] ? '?' . http_build_query($query) : '');
+    }
+  }
+}

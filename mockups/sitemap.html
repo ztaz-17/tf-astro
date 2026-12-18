@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:#f4f8ff;padding:44px 0 50px}
+.sheet{width:1320px;margin:0 auto}
+.head{margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-end}
+.head h1{font-family:'Unbounded',sans-serif;font-size:38px;letter-spacing:-.05em;font-weight:500;margin:8px 0 10px}
+.head p{font-size:13px;color:var(--muted);max-width:560px;margin:0;line-height:1.6}
+.head-note{font-size:11px;color:#7e90ad;line-height:1.8;text-align:right}
+.band{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;display:grid;grid-template-columns:176px 1fr;gap:20px;align-items:start}
+.band-label .num{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:11px;margin-bottom:12px}
+.band-label h2{font-family:'Unbounded',sans-serif;font-size:16px;letter-spacing:-.03em;font-weight:500;margin:0 0 6px}
+.band-label small{font-size:11px;color:var(--muted);line-height:1.5;display:block}
+.public .num{background:#e5efff;color:#2f6bff}
+.user .num{background:#e3f8f3;color:#177c6a}
+.admin .num{background:#e9e5ff;color:#5942c7}
+.cards{display:grid;gap:10px}
+.public .cards{grid-template-columns:repeat(6,1fr)}
+.user .cards{grid-template-columns:repeat(4,1fr)}
+.admin .cards{grid-template-columns:repeat(6,1fr)}
+.card{background:#fbfdff;border:1px solid #e4edfa;border-radius:14px;padding:14px}
+.card h3{font-size:12px;margin:0 0 9px;font-weight:600;color:#1a3158}
+.card ul{list-style:none;margin:0;padding:0;font-size:10px;line-height:1.7;color:#6b7d99}
+.card li:before{content:"·";color:#2f6bff;margin-right:5px;font-weight:700}
+.integrations{display:flex;gap:10px;align-items:center;background:#06142f;border-radius:18px;padding:14px 20px;color:#c4d7f5}
+.integrations b{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:400;letter-spacing:.02em;margin-right:8px;white-space:nowrap}
+.int-pill{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 12px;font-size:10px;white-space:nowrap;color:#bfd4f5}
+</style></head>
+<body>
+<div class="sheet">
+  <div class="head"><div><div class="eyebrow">СТРУКТУРА ПРОЕКТА</div><h1>Карта сайта</h1><p>Три контура: публичный сайт, личный кабинет и админ-панель. Интеграции связывают сайт с существующим магазином, авторизацией и аналитикой.</p></div><div class="head-note">Концептуальная структура<br>Финальный состав страниц<br>уточняется на этапе аналитики</div></div>
+  <div class="band public">
+    <div class="band-label"><div class="num">01</div><h2>Публичный сайт</h2><small>Доступно всем<br>без авторизации</small></div>
+    <div class="cards">
+      <div class="card"><h3>Книга</h3><ul><li>О серии</li><li>Два тома</li><li>Комплект</li><li>Отзывы</li></ul></div>
+      <div class="card"><h3>Вселенная</h3><ul><li>Карта</li><li>Локации</li><li>Герои</li><li>Статьи</li></ul></div>
+      <div class="card"><h3>Читать</h3><ul><li>Отрывок</li><li>Цитаты</li><li>Аудио-превью</li><li>Материалы</li></ul></div>
+      <div class="card"><h3>Автор и медиа</h3><ul><li>Биография</li><li>Интервью</li><li>Новости</li><li>Афиша</li></ul></div>
+      <div class="card"><h3>Магазин</h3><ul><li>Витрина</li><li>Цены и SKU</li><li>Переход в корзину</li><li>UTM-метки</li></ul></div>
+      <div class="card"><h3>Сообщество</h3><ul><li>Форум</li><li>Комментарии</li><li>Голосования</li><li>Конкурсы</li></ul></div>
+    </div>
+  </div>
+  <div class="band user">
+    <div class="band-label"><div class="num">02</div><h2>Личный кабинет</h2><small>Для зарегистрированных<br>участников</small></div>
+    <div class="cards">
+      <div class="card"><h3>Профиль и паспорт</h3><ul><li>Космический паспорт</li><li>Звания и значки</li><li>Публичная страница</li></ul></div>
+      <div class="card"><h3>Мои материалы</h3><ul><li>Темы и ответы</li><li>Комментарии</li><li>Работы на конкурсах</li><li>Мои голосования</li></ul></div>
+      <div class="card"><h3>Уведомления</h3><ul><li>Ответы и упоминания</li><li>Статусы конкурсов</li><li>Настройки рассылок</li></ul></div>
+      <div class="card"><h3>Настройки</h3><ul><li>Личные данные</li><li>Пароль и вход</li><li>Приватность</li><li>Удаление аккаунта</li></ul></div>
+    </div>
+  </div>
+  <div class="band admin">
+    <div class="band-label"><div class="num">03</div><h2>Админ-панель</h2><small>Контент, люди,<br>модерация и аналитика</small></div>
+    <div class="cards">
+      <div class="card"><h3>Контент</h3><ul><li>Страницы</li><li>Новости</li><li>Карта мира</li><li>SEO</li></ul></div>
+      <div class="card"><h3>Пользователи</h3><ul><li>Роли</li><li>Блокировки</li><li>Жалобы</li><li>Экспорт</li></ul></div>
+      <div class="card"><h3>Модерация</h3><ul><li>Очередь</li><li>Комментарии</li><li>Форум</li><li>Журнал действий</li></ul></div>
+      <div class="card"><h3>Активности</h3><ul><li>Конкурсы</li><li>Опросы</li><li>Квизы</li><li>Жюри</li></ul></div>
+      <div class="card"><h3>Геймификация</h3><ul><li>Баллы</li><li>Значки</li><li>Уровни</li><li>Рейтинги</li></ul></div>
+      <div class="card"><h3>Система</h3><ul><li>Настройки</li><li>Уведомления</li><li>Интеграции</li><li>Резервные копии</li></ul></div>
+    </div>
+  </div>
+  <div class="integrations"><b>ИНТЕГРАЦИИ</b><span class="int-pill">book2024.tf.ru</span><span class="int-pill">VK ID / Яндекс ID</span><span class="int-pill">SMTP-сервис</span><span class="int-pill">Яндекс.Метрика</span><span class="int-pill">Капча</span><span class="int-pill">Домен и хостинг</span><span class="int-pill">Резервное копирование</span></div>
+</div>
+</body></html>

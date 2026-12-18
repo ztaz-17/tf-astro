@@ -1,0 +1,21 @@
+uuid: c47c458e-3437-4435-9184-def58a5252e3
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_deadline
+    - node.type.contest
+  module:
+    - datetime_range
+id: node.contest.field_deadline
+field_name: field_deadline
+entity_type: node
+bundle: contest
+label: 'Срок приёма'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: daterange

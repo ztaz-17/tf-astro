@@ -1,0 +1,6 @@
+astro_forum.settings:
+  title: 'Форум'
+  description: 'Антиспам, правила и капча при создании тем. Ответы проверяются настройками из «Комментарии и обсуждения».'
+  route_name: astro_forum.settings
+  parent: 'system.admin_config'
+  weight: 21

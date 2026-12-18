@@ -1,0 +1,253 @@
+# Жалоба на комментарий: форма для авторизованных пользователей.
+astro_moderation.report_comment:
+  path: '/comment/{comment}/report'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\ReportCommentForm'
+    _title: 'Жалоба на комментарий'
+  requirements:
+    _permission: 'report comments'
+    _custom_access: '\Drupal\astro_moderation\Controller\ModerationController::reportAccess'
+    comment: \d+
+  options:
+    parameters:
+      comment:
+        type: 'entity:comment'
+
+# Очередь жалоб для модераторов.
+astro_moderation.reports:
+  path: '/admin/community/reports'
+  defaults:
+    _controller: '\Drupal\astro_moderation\Controller\ModerationController::reports'
+    _title: 'Жалобы на комментарии'
+  requirements:
+    _permission: 'moderate comments'
+  options:
+    _admin_route: TRUE
+
+# Журнал действий модерации.
+astro_moderation.log:
+  path: '/admin/community/moderation-log'
+  defaults:
+    _controller: '\Drupal\astro_moderation\Controller\ModerationController::log'
+    _title: 'Журнал модерации'
+  requirements:
+    _permission: 'moderate comments'
+  options:
+    _admin_route: TRUE
+
+# Скрыть комментарий по жалобе (с обязательной причиной).
+astro_moderation.report_hide:
+  path: '/admin/community/reports/{comment_report}/hide'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\HideCommentForm'
+    _title: 'Скрыть комментарий?'
+  requirements:
+    _permission: 'moderate comments'
+    comment_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      comment_report:
+        type: 'entity:comment_report'
+
+# Отклонить жалобу: комментарий не трогаем.
+astro_moderation.report_reject:
+  path: '/admin/community/reports/{comment_report}/reject'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\RejectReportForm'
+    _title: 'Отклонить жалобу?'
+  requirements:
+    _permission: 'moderate comments'
+    comment_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      comment_report:
+        type: 'entity:comment_report'
+
+# Восстановить скрытый комментарий.
+astro_moderation.report_restore:
+  path: '/admin/community/reports/{comment_report}/restore'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\RestoreCommentForm'
+    _title: 'Восстановить комментарий?'
+  requirements:
+    _permission: 'moderate comments'
+    comment_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      comment_report:
+        type: 'entity:comment_report'
+
+# Жалоба на тему форума: форма для авторизованных пользователей.
+astro_moderation.report_forum_topic:
+  path: '/forum/topic/{node}/report'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\ReportForumTopicForm'
+    _title: 'Жалоба на тему форума'
+  requirements:
+    _permission: 'report forum topics'
+    _custom_access: '\Drupal\astro_moderation\Controller\ModerationController::reportForumTopicAccess'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+
+# Очередь жалоб на темы форума.
+astro_moderation.forum_reports:
+  path: '/admin/community/forum-reports'
+  defaults:
+    _controller: '\Drupal\astro_moderation\Controller\ModerationController::forumReports'
+    _title: 'Жалобы на темы форума'
+  requirements:
+    _permission: 'moderate forum'
+  options:
+    _admin_route: TRUE
+
+# Скрыть тему форума по жалобе (unpublish, с обязательной причиной).
+astro_moderation.forum_report_hide:
+  path: '/admin/community/forum-reports/{forum_report}/hide'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\HideForumTopicForm'
+    _title: 'Скрыть тему?'
+  requirements:
+    _permission: 'moderate forum'
+    forum_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      forum_report:
+        type: 'entity:forum_report'
+
+# Отклонить жалобу на тему: тема не меняется.
+astro_moderation.forum_report_reject:
+  path: '/admin/community/forum-reports/{forum_report}/reject'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\RejectForumReportForm'
+    _title: 'Отклонить жалобу?'
+  requirements:
+    _permission: 'moderate forum'
+    forum_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      forum_report:
+        type: 'entity:forum_report'
+
+# Восстановить скрытую тему форума (publish).
+astro_moderation.forum_report_restore:
+  path: '/admin/community/forum-reports/{forum_report}/restore'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\RestoreForumTopicForm'
+    _title: 'Восстановить тему?'
+  requirements:
+    _permission: 'moderate forum'
+    forum_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      forum_report:
+        type: 'entity:forum_report'
+
+# Блокировка автора из очередей жалоб (комментарии или темы).
+astro_moderation.block_user:
+  path: '/admin/community/users/{user}/block'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\BlockUserForm'
+    _title: 'Заблокировать автора?'
+  requirements:
+    _permission: 'moderate comments+moderate forum+moderate contests'
+    user: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      user:
+        type: 'entity:user'
+
+# Жалоба на работу конкурса: форма для авторизованных пользователей.
+astro_moderation.report_contest_entry:
+  path: '/contests/work/{node}/report'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\ReportContestEntryForm'
+    _title: 'Жалоба на работу конкурса'
+  requirements:
+    _permission: 'report contest entries'
+    _custom_access: '\Drupal\astro_moderation\Controller\ModerationController::reportContestEntryAccess'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+
+# Очередь жалоб на работы конкурса.
+astro_moderation.contest_reports:
+  path: '/admin/community/contest-reports'
+  defaults:
+    _controller: '\Drupal\astro_moderation\Controller\ModerationController::contestReports'
+    _title: 'Жалобы на работы конкурса'
+  requirements:
+    _permission: 'moderate contests'
+  options:
+    _admin_route: TRUE
+
+# Скрыть работу по жалобе: field_entry_status = rejected.
+astro_moderation.contest_report_hide:
+  path: '/admin/community/contest-reports/{contest_report}/hide'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\HideContestEntryForm'
+    _title: 'Скрыть работу?'
+  requirements:
+    _permission: 'moderate contests'
+    contest_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      contest_report:
+        type: 'entity:contest_report'
+
+# Дисквалифицировать работу по жалобе: field_entry_status = disqualified.
+astro_moderation.contest_report_disqualify:
+  path: '/admin/community/contest-reports/{contest_report}/disqualify'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\DisqualifyContestEntryForm'
+    _title: 'Дисквалифицировать работу?'
+  requirements:
+    _permission: 'moderate contests'
+    contest_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      contest_report:
+        type: 'entity:contest_report'
+
+# Отклонить жалобу на работу: работа не меняется.
+astro_moderation.contest_report_reject:
+  path: '/admin/community/contest-reports/{contest_report}/reject'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\RejectContestReportForm'
+    _title: 'Отклонить жалобу?'
+  requirements:
+    _permission: 'moderate contests'
+    contest_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      contest_report:
+        type: 'entity:contest_report'
+
+# Восстановить работу по жалобе: field_entry_status = published.
+astro_moderation.contest_report_restore:
+  path: '/admin/community/contest-reports/{contest_report}/restore'
+  defaults:
+    _form: '\Drupal\astro_moderation\Form\RestoreContestEntryForm'
+    _title: 'Восстановить работу?'
+  requirements:
+    _permission: 'moderate contests'
+    contest_report: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      contest_report:
+        type: 'entity:contest_report'

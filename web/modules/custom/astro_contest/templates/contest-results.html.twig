@@ -1,0 +1,72 @@
+{#
+/**
+ * @file
+ * Блок «Итоги конкурса»: победители по номинациям (топ-3), спецноминации.
+ * Показывается только при статусе itogi/arkhiv.
+ */
+#}
+<section class="ast-contest-results" id="results" aria-labelledby="results-title">
+  <div class="ast-contest-results__head">
+    <div>
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Итоги'|t }}</p>
+      <h2 id="results-title">{{ 'Итоги конкурса «@title»'|t({'@title': contest.title}) }}</h2>
+    </div>
+    <p class="ast-contest-results__date">
+      {% if results.result_date %}{{ 'Подведены'|t }} {{ results.result_date }} · {% endif %}{{ 'модель'|t }} «{{ results.model_label }}»
+    </p>
+  </div>
+
+  {% for group in results.groups %}
+    <div class="ast-contest-result-group">
+      <h3>{{ 'Номинация «@name»'|t({'@name': group.name}) }}</h3>
+      {% if group.has_winners %}
+        <ol class="ast-contest-winners">
+          {% for winner in group.winners %}
+            <li class="ast-contest-winner ast-contest-winner--{{ winner.place }}">
+              <span class="ast-contest-winner__place ast-badge {{ winner.place == 1 ? 'ast-badge--gold' : 'ast-badge--neutral' }}">{{ winner.place }} {{ 'место'|t }}</span>
+              <div class="ast-contest-winner__body">
+                <span class="ast-contest-winner__title"><a href="{{ winner.url }}">{{ winner.title }}</a></span>
+                <span class="ast-contest-winner__meta">
+                  {{ winner.author.name }}
+                  {% if winner.age_name %} · {{ winner.age_name }}{% endif %}
+                </span>
+              </div>
+              <span class="ast-contest-winner__score">
+                {% if results.model == 'golosovanie' %}
+                  {{ 'Голосов'|t }}: {{ winner.votes }}
+                {% elseif results.model == 'zhuri' %}
+                  {{ 'Балл'|t }}: {{ winner.score_label }}{% if winner.votes %} · {{ 'Голосов'|t }}: {{ winner.votes }}{% endif %}
+                {% else %}
+                  {{ 'Балл'|t }}: {{ winner.score_label }} · {{ 'Голосов'|t }}: {{ winner.votes }}
+                {% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="ast-contest-result-group__empty">{{ group.empty_text }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  {% if results.specials %}
+    <div class="ast-contest-special">
+      <h3>{{ 'Специальные номинации'|t }}</h3>
+      <ul class="ast-contest-special__list">
+        {% for special in results.specials %}
+          <li class="ast-contest-special__item">
+            <span class="ast-badge ast-badge--gold">{{ special.special }}</span>
+            <span class="ast-contest-special__work"><a href="{{ special.url }}">«{{ special.title }}»</a></span>
+            <span class="ast-contest-special__author">{{ special.author.name }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% if results.groups is empty %}
+    <p class="ast-contest-result-group__empty">{{ 'В конкурсе пока нет номинаций для итогов.'|t }}</p>
+  {% endif %}
+
+  <p><a class="ast-btn ast-btn--secondary" href="{{ results.results_url }}#works">{{ 'Смотреть все работы'|t }}</a></p>
+</section>

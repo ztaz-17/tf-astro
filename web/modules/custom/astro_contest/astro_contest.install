@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * @file
+ * Установка и обновление модуля Astro Contest.
+ */
+
+declare(strict_types=1);
+
+use Drupal\astro_contest\Service\ContestManager;
+use Drupal\user\RoleInterface;
+
+/**
+ * Выдаёт права конкурсов ролям, если права уже определены.
+ */
+function _astro_contest_grant_permissions(): void {
+  $grants = [
+    'authenticated' => [
+      'submit contest entries',
+      'vote in contests',
+      'create contest_entry content',
+      'edit own contest_entry content',
+      'view own unpublished content',
+      'report contest entries',
+    ],
+    'jury' => [
+      'access content',
+      'access comments',
+      'post comments',
+      'jury score',
+    ],
+    'moderator' => [
+      'moderate contests',
+      'report contest entries',
+    ],
+    'editor' => [
+      'moderate contests',
+    ],
+    'administrator' => [
+      'moderate contests',
+      'administer contests',
+      'jury score',
+      'submit contest entries',
+      'vote in contests',
+      'report contest entries',
+    ],
+  ];
+
+  try {
+    $defined = \Drupal::service('user.permissions')->getPermissions();
+    $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+    foreach ($grants as $roleId => $permissions) {
+      $role = $storage->load($roleId);
+      if (!$role instanceof RoleInterface) {
+        continue;
+      }
+      $changed = FALSE;
+      foreach ($permissions as $permission) {
+        if (!isset($defined[$permission]) || $role->hasPermission($permission)) {
+          continue;
+        }
+        $role->grantPermission($permission);
+        $changed = TRUE;
+      }
+      if ($changed) {
+        $role->save();
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('astro_contest')->warning('Не удалось выдать права конкурсов: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_install().
+ */
+function astro_contest_install(): void {
+  _astro_contest_grant_permissions();
+}
+
+/**
+ * Выдаёт права и гарантирует наличие настроек (этап 5C).
+ */
+function astro_contest_update_10001(): void {
+  _astro_contest_grant_permissions();
+
+  try {
+    $config = \Drupal::configFactory()->getEditable(ContestManager::SETTINGS_NAME);
+    if ($config->isNew()) {
+      $settings = \Drupal::service('astro_contest.manager')->settings();
+      foreach ($settings as $key => $value) {
+        $config->set($key, $value);
+      }
+      $config->save();
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('astro_contest')->warning('Не удалось создать настройки конкурсов: @message', ['@message' => $e->getMessage()]);
+  }
+}

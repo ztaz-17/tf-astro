@@ -1,0 +1,69 @@
+astro_forum.index:
+  path: '/forum'
+  defaults:
+    _controller: '\Drupal\astro_forum\Controller\ForumController::index'
+    _title: 'Форум'
+  requirements:
+    _permission: 'access content'
+
+astro_forum.forum:
+  path: '/forum/forum/{tid}'
+  defaults:
+    _controller: '\Drupal\astro_forum\Controller\ForumController::forum'
+    _title: 'Форум'
+  requirements:
+    _permission: 'access content'
+    tid: \d+
+  options:
+    parameters:
+      tid:
+        type: 'entity:taxonomy_term'
+
+astro_forum.search:
+  path: '/forum/search'
+  defaults:
+    _controller: '\Drupal\astro_forum\Controller\ForumController::search'
+    _title: 'Поиск по форуму'
+  requirements:
+    _permission: 'access content'
+
+astro_forum.topic_move:
+  path: '/forum/topic/{node}/move'
+  defaults:
+    _controller: '\Drupal\astro_forum\Controller\ForumController::move'
+    _title: 'Перенести тему'
+  requirements:
+    _permission: 'moderate forum'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+    no_cache: TRUE
+
+astro_forum.topic_action:
+  path: '/forum/topic/{node}/{action}'
+  defaults:
+    _controller: '\Drupal\astro_forum\Controller\TopicActionController::handle'
+    _title: 'Действие с темой'
+  requirements:
+    _permission: 'moderate forum'
+    _csrf_token: 'TRUE'
+    node: \d+
+    action: 'pin|unpin|close|open|delete|restore'
+  methods: [POST]
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+    no_cache: TRUE
+
+astro_forum.settings:
+  path: '/admin/config/astro/forum'
+  defaults:
+    _form: '\Drupal\astro_forum\Form\ForumSettingsForm'
+    _title: 'Форум'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    _admin_route: TRUE

@@ -1,0 +1,10 @@
+uuid: 2ec9fb28-56fd-4d27-b071-171ea9433f8a
+langcode: ru
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: iIBLu1j9n6Oo5PW-wpu5gdyNs9Kvv4LMRqtQUdJjRz8
+id: fallback
+label: 'Резервный формат даты'
+locked: true
+pattern: 'D, j M Y - H:i'

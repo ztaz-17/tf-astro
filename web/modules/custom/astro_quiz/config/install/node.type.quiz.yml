@@ -1,0 +1,11 @@
+uuid: 10ea5683-828b-45ed-ad58-f46a4ba75d82
+langcode: ru
+status: true
+dependencies: {  }
+name: Квиз
+type: quiz
+description: 'Классический квиз или личностный тест.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: true

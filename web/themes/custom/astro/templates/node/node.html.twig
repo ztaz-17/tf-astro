@@ -1,0 +1,54 @@
+{#
+/**
+ * @file
+ * Общий шаблон материала (фолбэк для page, contest_entry и прочих типов).
+ *
+ * Полная страница: заголовок и поля в контексте .ast-prose.
+ * Teaser (листинги, view_mode = 'teaser'): компактная карточка .ast-card.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ *
+ * Доступные переменные — стандартный набор node.html.twig ядра Drupal
+ * (node, label, content, url, attributes, title_attributes,
+ * content_attributes, view_mode, title_prefix, title_suffix).
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    'ast-node',
+    'ast-node--' ~ node.bundle|clean_class,
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{{ attach_library('astro/node') }}
+
+{% if view_mode == 'teaser' %}
+  {# Карточка для листингов и представлений. #}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--article', 'ast-card--interactive') }}>
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      <div class="ast-card__text ast-prose">{{ content|without('links') }}</div>
+      <a class="ast-card__more" href="{{ url }}">{{ 'Подробнее'|t }} →</a>
+    </div>
+  </article>
+{% else %}
+  {# Полная страница: читальный зал, контентная типографика .ast-prose. #}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <header class="ast-node__header ast-stack">
+      {{ title_prefix }}
+      <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+      {{ title_suffix }}
+    </header>
+    {# .ast-stack разводит поля между собой, если в display разрешены подписи. #}
+    <div{{ content_attributes.addClass('node__content', 'ast-node__content', 'ast-prose', 'ast-stack') }}>
+      {{ content }}
+    </div>
+  </article>
+{% endif %}

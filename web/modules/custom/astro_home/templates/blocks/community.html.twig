@@ -1,0 +1,118 @@
+{#
+/**
+ * @file
+ * Блок «Что происходит на станции»: свежие темы форума и активный конкурс.
+ *
+ * Ожидает block: eyebrow, title, text, mode (both|no_topics|no_contest|empty),
+ * topics_title, topics, forum, contest, empty_forum, empty_contest, empty_both.
+ *
+ * Раскладка:
+ * - both:       панель тем + карточка конкурса;
+ * - no_topics:  компактное пустое состояние форума + карточка конкурса;
+ * - no_contest: одна колонка: панель тем на всю ширину + пустое состояние
+ *               конкурса под ней;
+ * - empty:      одно общее пустое состояние на всю ширину.
+ * Тексты пустых состояний и подписи тем готовит HomeBuilder.
+ */
+#}
+<section class="ast-section ast-section--light"{% if block.title %} aria-labelledby="ast-home-community-title"{% endif %}>
+  <div class="ast-container">
+    {% if block.eyebrow or block.title or block.text %}
+      <div class="ast-section-head">
+        <div>
+          {% if block.eyebrow %}<p class="ast-eyebrow">{{ block.eyebrow }}</p>{% endif %}
+          {% if block.title %}<h2 id="ast-home-community-title">{{ block.title }}</h2>{% endif %}
+        </div>
+        {% if block.text %}<p>{{ block.text }}</p>{% endif %}
+      </div>
+    {% endif %}
+
+    {% if block.mode == 'empty' %}
+      <div class="ast-empty">
+        <div class="ast-empty__icon" aria-hidden="true">✦</div>
+        <h3 class="ast-empty__title">{{ block.empty_both.title }}</h3>
+        <p class="ast-empty__text">{{ block.empty_both.text }}</p>
+        {% if block.empty_both.primary or block.empty_both.secondary %}
+          <div class="ast-empty__actions">
+            {% if block.empty_both.primary %}
+              <a class="ast-btn ast-btn--primary ast-btn--sm" href="{{ block.empty_both.primary.url }}">{{ block.empty_both.primary.label }}</a>
+            {% endif %}
+            {% if block.empty_both.secondary %}
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ block.empty_both.secondary.url }}">{{ block.empty_both.secondary.label }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="ast-front-community{{ block.mode == 'no_contest' ? ' ast-front-community--single' : '' }}">
+        {% if block.mode == 'no_topics' %}
+          <div class="ast-empty ast-empty--compact">
+            <div class="ast-empty__icon" aria-hidden="true">✦</div>
+            <h3 class="ast-empty__title">{{ block.empty_forum.title }}</h3>
+            <p class="ast-empty__text">{{ block.empty_forum.text }}</p>
+            {% if block.empty_forum.action %}
+              <div class="ast-empty__actions">
+                <a class="ast-btn ast-btn--primary ast-btn--sm" href="{{ block.empty_forum.action.url }}">{{ block.empty_forum.action.label }}</a>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="ast-card ast-front-panel">
+            <div class="ast-card__body">
+              <div class="ast-front-panel__head">
+                <h3 class="ast-card__title ast-front-panel__title">{{ block.topics_title }}</h3>
+                {% if block.forum %}
+                  <a class="ast-card__more" href="{{ block.forum.url }}">{{ block.forum.label }}</a>
+                {% endif %}
+              </div>
+              <ol class="ast-front-topics">
+                {% for topic in block.topics %}
+                  <li class="ast-front-topic">
+                    <span class="ast-front-topic__num" aria-hidden="true">{{ topic.num }}</span>
+                    <div class="ast-front-topic__body">
+                      <a class="ast-front-topic__title" href="{{ topic.url }}">{{ topic.title }}</a>
+                      <span class="ast-front-topic__meta">{% if topic.category %}{{ topic.category }} · {% endif %}{{ topic.replies }} · <time datetime="{{ topic.iso }}" data-astro-home-time="{{ topic.timestamp }}">{{ topic.time }}</time></span>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ol>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if block.contest %}
+          <article class="ast-card ast-card--contest ast-front-contest">
+            <div class="ast-card__body">
+              {% if block.contest.eyebrow %}
+                <p class="ast-card__eyebrow">{{ block.contest.eyebrow }}</p>
+              {% endif %}
+              <h3 class="ast-card__title"><a href="{{ block.contest.url }}">{{ block.contest.title }}</a></h3>
+              {% if block.contest.text %}
+                <p class="ast-card__text">{{ block.contest.text }}</p>
+              {% endif %}
+              <div class="ast-card__footer">
+                {% if block.contest.deadline %}
+                  <span class="ast-pill">{{ block.contest.deadline }}</span>
+                {% endif %}
+                {% if block.contest.button %}
+                  <a class="ast-btn ast-btn--light ast-btn--sm" href="{{ block.contest.button.url }}">{{ block.contest.button.label }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% elseif block.mode == 'no_contest' %}
+          <div class="ast-empty ast-empty--compact">
+            <div class="ast-empty__icon" aria-hidden="true">✦</div>
+            <h3 class="ast-empty__title">{{ block.empty_contest.title }}</h3>
+            <p class="ast-empty__text">{{ block.empty_contest.text }}</p>
+            {% if block.empty_contest.action %}
+              <div class="ast-empty__actions">
+                <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ block.empty_contest.action.url }}">{{ block.empty_contest.action.label }}</a>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,34 @@
+astro_forum.settings:
+  type: config_object
+  label: 'Настройки форума'
+  mapping:
+    min_title:
+      type: integer
+      label: 'Минимальная длина заголовка, знаков'
+    min_body:
+      type: integer
+      label: 'Минимальная длина текста темы, знаков'
+    max_links:
+      type: integer
+      label: 'Максимум ссылок в теме'
+    stop_words:
+      type: sequence
+      label: 'Стоп-слова'
+      sequence:
+        type: string
+        label: 'Слово или фраза'
+    flood_limit:
+      type: integer
+      label: 'Лимит тем за окно'
+    flood_window:
+      type: integer
+      label: 'Окно антифлуда, сек.'
+    duplicate_window:
+      type: integer
+      label: 'Окно повторов, сек.'
+    topic_captcha:
+      type: boolean
+      label: 'Спрашивать пример при создании темы'
+    rules_version:
+      type: string
+      label: 'Версия правил'

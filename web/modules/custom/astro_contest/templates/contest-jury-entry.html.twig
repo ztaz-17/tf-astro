@@ -1,0 +1,99 @@
+{#
+/**
+ * @file
+ * Оценка работы жюри (/contests/{contest}/jury/{entry}).
+ *
+ * До итогов - форма критериев и комментария; после itogi/arkhiv - только
+ * просмотр своей оценки. Автор/возраст скрыты в слепом режиме (кроме админа).
+ */
+#}
+<div class="ast-jury ast-jury-eval">
+  <a class="ast-entry__back" href="{{ back_url }}">← {{ 'В кабинет жюри'|t }}</a>
+  <header class="ast-jury__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Оценка жюри'|t }}</p>
+    <h1>{{ 'Оценка работы'|t }}</h1>
+    <p class="ast-jury__contest">
+      {{ 'Конкурс'|t }}: <a href="{{ contest.url }}">{{ contest.title }}</a>
+      {% if entry.nomination.name %} · {{ 'номинация'|t }} «{{ entry.nomination.name }}»{% endif %}
+    </p>
+  </header>
+
+  {% if blind and not is_admin %}
+    <p class="ast-jury__notice">{{ 'Слепая оценка: автор, возраст и ссылка на профиль скрыты до подведения итогов.'|t }}</p>
+  {% endif %}
+  {% if readonly %}
+    <p class="ast-jury__notice">{{ 'Итоги подведены: оценка только для просмотра.'|t }}</p>
+  {% endif %}
+
+  <div class="ast-jury-work ast-card">
+    <div class="ast-card__body">
+      <p class="ast-eyebrow">{{ 'Работа'|t }}</p>
+      <h2 class="ast-jury-work__title">{{ entry.title }}</h2>
+      <p class="ast-jury-work__meta">
+        {% if entry.nomination.name %}<span class="ast-tag">{{ entry.nomination.name }}</span>{% endif %}
+        {% if entry.age %}<span class="ast-tag ast-tag--neutral">{{ entry.age.name }}</span>{% endif %}
+        {% if entry.author %}
+          <span>{{ 'Автор'|t }}: {{ entry.author.name }}</span>
+        {% else %}
+          <span class="ast-jury-row__blind">{{ 'Автор и возраст скрыты до итогов'|t }}</span>
+        {% endif %}
+      </p>
+      {% if entry.file and entry.file.is_image %}
+        <figure class="ast-jury-work__media">
+          <a href="{{ entry.file.url }}" target="_blank" rel="noopener noreferrer">
+            <img src="{{ entry.file.url }}" alt="{{ 'Работа «@title»'|t({'@title': entry.title}) }}" loading="lazy">
+          </a>
+        </figure>
+      {% endif %}
+      {% if entry.description_plain %}
+        <div class="ast-jury-work__description ast-prose"><p class="ast-jury-work__text">{{ entry.description_plain }}</p></div>
+      {% endif %}
+      {% if entry.file and not entry.file.is_image %}
+        <p><a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ entry.file.url }}" target="_blank" rel="noopener noreferrer">{{ 'Открыть файл'|t }} · {{ entry.file.type_label }} · {{ entry.file.size_label }}</a></p>
+      {% endif %}
+      {% if entry.link %}
+        <p><a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ entry.link.url }}" target="_blank" rel="noopener noreferrer">{{ 'Открыть ссылку'|t }}</a></p>
+      {% endif %}
+      {% if blind and not is_admin %}
+        <p class="ast-jury-work__note">{{ 'Файл, описание и ссылка на работу доступны для оценки. Автор, возраст и ссылка на профиль скрыты до итогов.'|t }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if readonly %}
+    <div class="ast-jury-readonly ast-card">
+      <div class="ast-card__body">
+        <p class="ast-eyebrow">{{ 'Ваша оценка'|t }}</p>
+        {% if evaluation.exists %}
+          <h2 class="ast-jury-readonly__title">{{ 'Оценка сохранена'|t }}</h2>
+          <dl class="ast-jury-scores">
+            {% for row in criteria_rows %}
+              <div class="ast-jury-scores__row">
+                <dt>{{ row.title }}</dt>
+                <dd>{{ row.score_label }} / {{ row.max }}</dd>
+              </div>
+            {% endfor %}
+            <div class="ast-jury-scores__total">
+              <dt>{{ 'Итого'|t }}</dt>
+              <dd>{{ evaluation.total }} {{ 'из'|t }} {{ evaluation.max_total }} · {{ evaluation.normalized }}/100</dd>
+            </div>
+          </dl>
+          {% if evaluation.comment %}
+            <div class="ast-jury-comment">
+              <p class="ast-eyebrow">{{ 'Комментарий жюри'|t }}</p>
+              <p class="ast-jury-comment__text">{{ evaluation.comment }}</p>
+            </div>
+          {% endif %}
+        {% else %}
+          <p class="ast-empty__text">{{ 'Вы не оценивали эту работу.'|t }}</p>
+        {% endif %}
+        <div class="ast-jury-readonly__actions">
+          <a class="ast-btn ast-btn--secondary" href="{{ back_url }}">{{ 'В кабинет жюри'|t }}</a>
+          {% if results_url %}<a class="ast-btn ast-btn--secondary" href="{{ results_url }}">{{ 'К итогам конкурса'|t }}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    {{ form }}
+  {% endif %}
+</div>

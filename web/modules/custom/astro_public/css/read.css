@@ -1,0 +1,354 @@
+/* ==========================================================================
+   Astro Public: страница «Читать»
+   ========================================================================== */
+/* ==========================================================================
+   READ (astro_public/css/pages.css)
+   ========================================================================== */
+
+.ast-read-head,
+.ast-shop-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-5);
+  align-items: end;
+  margin-bottom: var(--ast-space-10);
+}
+
+.ast-read-head h1,
+.ast-shop-head h1 {
+  margin-block: var(--ast-space-3);
+}
+
+.ast-read-head .ast-lead,
+.ast-shop-head .ast-lead {
+  max-width: 62ch;
+}
+
+.ast-read-head__note,
+.ast-shop-head__note {
+  margin: 0;
+  padding-inline-start: var(--ast-space-4);
+  border-inline-start: 2px solid var(--ast-link);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.55;
+}
+
+@media (min-width: 900px) {
+  .ast-read-head,
+  .ast-shop-head {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .ast-read-head__note,
+  .ast-shop-head__note {
+    margin-bottom: var(--ast-space-1);
+  }
+}
+
+.ast-read-section {
+  margin-bottom: clamp(48px, 7vw, 80px);
+}
+
+.ast-read-section:last-child {
+  margin-bottom: 0;
+}
+
+.ast-read-section > .ast-section-head {
+  margin-bottom: var(--ast-space-6);
+}
+
+/* Отрывки: разворот «обложка + текст». */
+.ast-read-excerpts {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 28px);
+}
+
+.ast-read-excerpt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-5);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--ast-card-border);
+  border-radius: var(--ast-card-radius);
+  background-color: var(--ast-card-bg);
+}
+
+@media (min-width: 768px) {
+  .ast-read-excerpt {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 40px);
+    align-items: start;
+  }
+}
+
+.ast-read-excerpt__cover {
+  width: min(160px, 46vw);
+  margin: 0;
+  padding: var(--ast-space-3);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-white);
+}
+
+@media (min-width: 768px) {
+  .ast-read-excerpt__cover {
+    width: 100%;
+  }
+}
+
+.ast-read-excerpt__cover img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--ast-radius-sm);
+}
+
+.ast-read-excerpt__body {
+  min-width: 0;
+}
+
+.ast-read-excerpt__title {
+  margin-block: var(--ast-space-3) var(--ast-space-4);
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.15;
+  letter-spacing: var(--ast-ls-heading);
+}
+
+.ast-read-excerpt .ast-prose {
+  max-width: 62ch;
+  font-size: clamp(1rem, 1.1vw, 1.0625rem);
+  line-height: 1.7;
+}
+
+.ast-read-excerpt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-6);
+}
+
+.ast-read-excerpt__state {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+/* Цитаты: карточки-цитаты с шарингом. */
+.ast-read-quotes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-grid-gap);
+}
+
+@media (min-width: 900px) {
+  .ast-read-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ast-read-quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  margin: 0;
+  padding: clamp(24px, 3.2vw, 36px);
+  overflow: hidden;
+  border: 1px solid var(--ast-card-border);
+  border-radius: var(--ast-card-radius);
+  background-color: var(--ast-card-bg);
+}
+
+.ast-read-quote__mark {
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  color: var(--ast-ice);
+  font-family: var(--ast-font-display);
+  font-size: 96px;
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ast-read-quote blockquote {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.ast-read-quote blockquote p {
+  margin: 0;
+}
+
+.ast-read-quote__source {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-read-quote__source strong {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-read-quote .ast-share {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: var(--ast-space-5);
+  border-top: 1px solid var(--ast-border);
+}
+
+/* Финальный CTA: тёмная карточка-конкурс с кнопками покупки. */
+.ast-read-cta {
+  margin-top: clamp(48px, 7vw, 80px);
+  padding: clamp(28px, 4.5vw, 56px);
+}
+
+.ast-read-cta__copy {
+  position: relative;
+  z-index: 1;
+  max-width: 62ch;
+}
+
+.ast-read-cta h2 {
+  margin-block: var(--ast-space-3) var(--ast-space-3);
+  color: var(--ast-text-bright);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+}
+
+.ast-read-cta p {
+  margin: 0 0 var(--ast-space-6);
+  max-width: 52ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-read-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-3);
+}
+
+.ast-read-cta__actions .ast-btn {
+  white-space: normal;
+}
+
+@media (max-width: 479px) {
+  .ast-read-cta__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ast-read-cta__actions .ast-btn {
+    width: 100%;
+  }
+}
+
+/* --- Читать: краткое описание и заглушка отрывка ------------------------- */
+.ast-read-excerpt__short {
+  margin: 0 0 var(--ast-space-4);
+  max-width: 62ch;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  line-height: 1.65;
+}
+
+.ast-read-excerpt__pending {
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px dashed var(--ast-border-strong);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-read-excerpt__pending > .ast-eyebrow {
+  margin-bottom: var(--ast-space-2);
+}
+
+.ast-read-excerpt__pending-title {
+  margin: 0 0 var(--ast-space-1);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-read-excerpt__state {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.55;
+}
+
+/* --- Заголовки страниц на 360: длинные слова не рвутся по буквам ---------- */
+.ast-read-head h1,
+.ast-shop-head h1,
+.ast-doc__head h1 {
+  font-size: clamp(1.75rem, 5vw, 3.5rem);
+  hyphens: auto;
+}
+
+/* Обложка в карточке /read на узком экране по центру. */
+@media (max-width: 767px) {
+  .ast-read-excerpt__cover {
+    margin-inline: auto;
+  }
+}
+
+/* --- Заголовки страниц на 360: длинные слова не рвутся по буквам ---------- */
+.ast-read-head h1,
+.ast-shop-head h1,
+.ast-doc__head h1 {
+  font-size: clamp(1.75rem, 5vw, 3.5rem);
+  hyphens: auto;
+}
+
+/* Обложка в карточке /read на узком экране по центру. */
+@media (max-width: 767px) {
+  .ast-read-excerpt__cover {
+    margin-inline: auto;
+  }
+}
+
+
+/* Карточка без обложки занимает всю ширину: иначе текст попадает в узкую
+   колонку 190px, предназначенную для обложки. */
+.ast-read-excerpt.ast-read-excerpt--text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Заголовок-ссылка карточки: как в макете, без синей подчёркнутой ссылки. */
+.ast-read-excerpt__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ast-read-excerpt__title a:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}

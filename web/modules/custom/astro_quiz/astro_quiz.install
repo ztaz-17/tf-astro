@@ -1,0 +1,96 @@
+<?php
+
+/**
+ * @file
+ * Установка и обновление модуля astro_quiz.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function astro_quiz_schema(): array {
+  $schema['astro_quiz_attempt'] = [
+    'description' => 'Попытки прохождения квизов (личностный тест).',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'nid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'ID материала-квиза.',
+      ],
+      'uid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'ID пользователя, прошедшего тест.',
+      ],
+      'archetype' => [
+        'type' => 'varchar',
+        'length' => 1,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Победивший архетип: A, B, C или D.',
+      ],
+      'scores' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'JSON с суммами по архетипам.',
+      ],
+      'answers' => [
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => FALSE,
+        'description' => 'JSON с индексами выбранных вариантов.',
+      ],
+      'points' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Сколько баллов начислено за попытку.',
+      ],
+      'transaction_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => FALSE,
+        'description' => 'ID транзакции astro_points, если баллы начислены.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Время прохождения (Unix timestamp).',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'astro_quiz_attempt_nid' => ['nid'],
+      'astro_quiz_attempt_uid' => ['uid'],
+      'astro_quiz_attempt_created' => ['created'],
+      'astro_quiz_attempt_uid_nid' => ['uid', 'nid'],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Создаёт таблицу попыток для уже установленного модуля.
+ */
+function astro_quiz_update_11001(): string {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('astro_quiz_attempt')) {
+    $schema->createTable('astro_quiz_attempt', astro_quiz_schema()['astro_quiz_attempt']);
+  }
+  return 'Создана таблица попыток прохождения квизов astro_quiz_attempt.';
+}

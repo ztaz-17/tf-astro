@@ -1,0 +1,61 @@
+services:
+  logger.channel.astro_contest:
+    parent: logger.channel_base
+    arguments: ['astro_contest']
+
+  astro_contest.manager:
+    class: Drupal\astro_contest\Service\ContestManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@database'
+      - '@datetime.time'
+      - '@current_user'
+      - '@logger.channel.astro_contest'
+      - '@?astro_notify.manager'
+
+  Drupal\astro_contest\Service\ContestManager: '@astro_contest.manager'
+
+  astro_contest.vote_manager:
+    class: Drupal\astro_contest\Service\ContestVoteManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@database'
+      - '@datetime.time'
+      - '@current_user'
+      - '@flood'
+      - '@logger.channel.astro_contest'
+      - '@astro_contest.manager'
+
+  Drupal\astro_contest\Service\ContestVoteManager: '@astro_contest.vote_manager'
+
+  astro_contest.jury_manager:
+    class: Drupal\astro_contest\Service\ContestJuryManager
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@logger.channel.astro_contest'
+      - '@astro_contest.manager'
+
+  Drupal\astro_contest\Service\ContestJuryManager: '@astro_contest.jury_manager'
+
+  astro_contest.results:
+    class: Drupal\astro_contest\Service\ContestResults
+    public: true
+    arguments:
+      - '@entity_type.manager'
+      - '@astro_contest.manager'
+      - '@astro_contest.vote_manager'
+      - '@astro_contest.jury_manager'
+      - '@logger.channel.astro_contest'
+
+  Drupal\astro_contest\Service\ContestResults: '@astro_contest.results'
+
+  # Отключает внутренний page cache для страниц конкурсов и работ (до lookup и записи).
+  astro_contest.page_cache_request_policy:
+    class: Drupal\astro_contest\PageCache\ContestPageCacheRequestPolicy
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: page_cache_request_policy }

@@ -1,0 +1,15 @@
+name: 'Astro Home'
+type: module
+description: 'Главная страница из управляемых блоков: hero, «Войди во вселенную», квиз и сообщество.'
+package: Astrovityanka
+core_version_requirement: ^11
+configure: astro_home.settings
+dependencies:
+  - drupal:comment
+  - drupal:datetime
+  - drupal:datetime_range
+  - drupal:file
+  - drupal:image
+  - drupal:node
+  - drupal:system
+  - drupal:user

@@ -1,0 +1,133 @@
+/**
+ * @file
+ * Компактный блок «Поделиться»: иконки-пиктограммы и копирование ссылки.
+ *
+ * Кнопки - круглые 38px, без текстовых подписей; доступность обеспечивается
+ * aria-label и title. Цвета берутся из токенов темы, поэтому блок одинаково
+ * работает на светлом и тёмном фоне. Селекторы с .ast-share нужны, чтобы
+ * правила не зависели от порядка подключения CSS модуля и темы.
+ */
+
+/* Строка шаринга в конце материала (статья, событие, книга, автор). */
+.ast-node__share {
+  margin-block: var(--ast-space-8) 0;
+  padding-top: var(--ast-space-6);
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-share.ast-cluster {
+  align-items: center;
+  gap: 8px;
+}
+
+.ast-share .ast-share__label {
+  flex: none;
+  margin-inline-end: 4px;
+}
+
+.ast-share .ast-share__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid var(--ast-border);
+  border-radius: 50%;
+  background-color: var(--ast-bg-subtle);
+  color: var(--ast-fg);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease,
+    transform var(--ast-dur-fast) ease;
+}
+
+.ast-share .ast-share__btn:hover {
+  border-color: var(--ast-border-strong);
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-link);
+}
+
+.ast-share .ast-share__btn:active {
+  transform: translateY(1px);
+}
+
+.ast-share .ast-share__btn:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+.ast-share .ast-share__btn:disabled,
+.ast-share .ast-share__btn[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ast-share .ast-share__btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Копирование: основная иконка и галочка успеха. */
+.ast-share .ast-share__icon--check {
+  display: none;
+}
+
+.ast-share .ast-share__copy.is-copied {
+  border-color: var(--ast-success-fg);
+  background-color: transparent;
+  color: var(--ast-success-fg);
+}
+
+.ast-share .ast-share__copy.is-copied .ast-share__icon--copy {
+  display: none;
+}
+
+.ast-share .ast-share__copy.is-copied .ast-share__icon--check {
+  display: block;
+}
+
+/* Пустой статус не занимает место в flex-строке. */
+.ast-share__status:empty {
+  display: none;
+}
+
+/* Ошибку копирования показываем визуально; успех читает скринридер. */
+.ast-share__status--error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ast-danger-fg);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.4;
+}
+
+@media (max-width: 479px) {
+  .ast-share .ast-share__label {
+    flex-basis: 100%;
+  }
+
+  .ast-share.ast-cluster {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ast-share .ast-share__btn {
+    transition: none;
+  }
+
+  .ast-share .ast-share__btn:active {
+    transform: none;
+  }
+}

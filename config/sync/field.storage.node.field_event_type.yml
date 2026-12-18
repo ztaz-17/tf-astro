@@ -1,0 +1,33 @@
+uuid: 94923ae0-9e1d-4667-8841-feaf0e3ad149
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_event_type
+field_name: field_event_type
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: vstrecha
+      label: Встреча
+    -
+      value: lektsiya
+      label: Лекторий
+    -
+      value: premera
+      label: Премьера
+    -
+      value: drugoye
+      label: Другое
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

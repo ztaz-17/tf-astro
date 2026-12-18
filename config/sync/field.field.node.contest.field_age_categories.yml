@@ -1,0 +1,24 @@
+uuid: a5966a2e-f075-4207-9bd5-9be8fe43ea50
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_age_categories
+    - node.type.contest
+    - taxonomy.vocabulary.age_category
+id: node.contest.field_age_categories
+field_name: field_age_categories
+entity_type: node
+bundle: contest
+label: 'Возрастные категории'
+description: 'Только выбранные категории доступны в форме заявки.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      age_category: age_category
+field_type: entity_reference

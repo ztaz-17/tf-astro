@@ -1,0 +1,11 @@
+uuid: 40ba1602-beaa-4bd6-a809-f0f20c1363de
+langcode: ru
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: LvxVjof3cIMtLiLuTX7RwrzDMkzztGz8snF66lipmZw
+id: '403'
+label: '403 доступ запрещен'
+tags:
+  canonical_url: '<none>'
+  shortlink: '<none>'

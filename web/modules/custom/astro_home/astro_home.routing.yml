@@ -1,0 +1,17 @@
+astro_home.front:
+  path: '/home'
+  defaults:
+    _controller: '\Drupal\astro_home\Controller\HomeController::front'
+    # Заголовок страницы пустой: h1 рисует hero, системный блок заголовка
+    # ничего не выводит (TitleResolver для пустой строки возвращает NULL).
+    _title: ''
+  requirements:
+    _permission: 'access content'
+
+astro_home.settings:
+  path: '/admin/config/astro/home'
+  defaults:
+    _form: '\Drupal\astro_home\Form\HomeSettingsForm'
+    _title: 'Главная страница'
+  requirements:
+    _permission: 'administer site configuration'

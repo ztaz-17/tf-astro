@@ -1,0 +1,22 @@
+submit contest entries:
+  title: 'Подавать заявки на конкурсы'
+  description: 'Создавать и редактировать свои работы на конкурсах.'
+
+vote in contests:
+  title: 'Голосовать на конкурсах'
+  description: 'Отдавать один голос за работу в каждой номинации конкурса.'
+
+jury score:
+  title: 'Оценивать работы жюри'
+  description: 'Доступ к кабинету жюри и выставлению оценок работам конкурса.'
+  restrict access: true
+
+moderate contests:
+  title: 'Модерация конкурсов'
+  description: 'Очередь заявок, публикация и отклонение работ, дисквалификация, голоса, итоги и архив конкурсов.'
+  restrict access: true
+
+administer contests:
+  title: 'Администрирование конкурсов'
+  description: 'Настройки конкурсов, голосования и жюри, доступ к кабинету жюри любого конкурса.'
+  restrict access: true

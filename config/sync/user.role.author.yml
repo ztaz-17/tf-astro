@@ -1,0 +1,27 @@
+uuid: 614c75b2-7d1a-48ec-9af8-4c82ec91a81e
+langcode: ru
+status: true
+dependencies:
+  config:
+    - filter.format.filtered_html
+    - node.type.article
+    - node.type.book
+    - node.type.universe_point
+  module:
+    - comment
+    - filter
+    - node
+id: author
+label: 'Автор / колумнист'
+weight: 2
+is_admin: false
+permissions:
+  - 'access comments'
+  - 'create article content'
+  - 'create book content'
+  - 'create universe_point content'
+  - 'edit own article content'
+  - 'edit own book content'
+  - 'edit own universe_point content'
+  - 'post comments'
+  - 'use text format filtered_html'

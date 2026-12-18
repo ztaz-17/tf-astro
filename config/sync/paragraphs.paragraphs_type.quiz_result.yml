@@ -1,0 +1,12 @@
+uuid: f41c9e6b-c470-4a77-9808-0d8c3daaba1d
+langcode: ru
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: QtehelwHCtTEk0wDidkfZ0e9hA4OVJxbbcQg_xaw37Q
+id: quiz_result
+label: 'Результат квиза'
+icon_uuid: null
+icon_default: null
+description: 'Результат личностного теста: название, описание и изображение.'
+behavior_plugins: {  }

@@ -1,0 +1,6 @@
+astro_points.transaction.add:
+  route_name: astro_points.transaction.add
+  title: 'Начислить или списать баллы'
+  appears_on:
+    - astro_points.transaction.collection
+  weight: 0

@@ -1,0 +1,38 @@
+uuid: 07641556-cc3d-4c29-9738-112cd238e661
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_forum_images
+    - node.type.forum_topic
+  module:
+    - image
+id: node.forum_topic.field_forum_images
+field_name: field_forum_images
+entity_type: node
+bundle: forum_topic
+label: Изображения
+description: 'Необязательно. До 3 изображений, JPG/PNG/WebP, до 5 МБ каждое. Показываются в теме после текста.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: '[date:custom:Y]-[date:custom:m]'
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '5 MB'
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: false
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: null
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

@@ -1,0 +1,19 @@
+astro_moderation.reports:
+  title: 'Жалобы'
+  route_name: astro_moderation.reports
+  base_route: astro_moderation.reports
+
+astro_moderation.forum_reports:
+  title: 'Жалобы на темы'
+  route_name: astro_moderation.forum_reports
+  base_route: astro_moderation.reports
+
+astro_moderation.contest_reports:
+  title: 'Жалобы на работы'
+  route_name: astro_moderation.contest_reports
+  base_route: astro_moderation.reports
+
+astro_moderation.log:
+  title: 'Журнал модерации'
+  route_name: astro_moderation.log
+  base_route: astro_moderation.reports

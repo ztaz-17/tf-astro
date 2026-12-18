@@ -1,0 +1,9 @@
+uuid: e833db9e-ee92-487d-a60c-60fa5b2b67ee
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Тип точки карты'
+vid: universe_type
+description: null
+weight: 0
+new_revision: false

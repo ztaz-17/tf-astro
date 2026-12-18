@@ -1,0 +1,13 @@
+name: 'Astro Poll'
+type: module
+description: 'Опросы: голосование, результаты, даты, капча, экспорт CSV/XLSX и настройки.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:field
+  - drupal:file
+  - drupal:image
+  - drupal:node
+  - drupal:options
+  - drupal:text
+  - drupal:user

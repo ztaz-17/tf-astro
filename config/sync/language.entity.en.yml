@@ -1,0 +1,11 @@
+uuid: 553692f8-56f6-4d0f-b4f9-bf689c6aa06b
+langcode: ru
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: lBXDpdDPXQtrfTJQhr6MjRJJEEyYSoRJ0acdvHLsWeA
+id: en
+label: Английский
+direction: ltr
+weight: 0
+locked: false

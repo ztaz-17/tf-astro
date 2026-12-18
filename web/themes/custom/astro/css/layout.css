@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Астровитянка - каркас страницы (astro/layout)
+   ==========================================================================
+   Слой поверх tokens.css и base.css: .ast-page, .ast-main, шапка (бренд,
+   меню, дополнительные блоки), сайдбары, футер с блоками. Компоненты
+   base.css не переопределяются: только раскладка и контекстные поправки.
+
+   Контракт с шаблонами:
+   - page.html.twig отдаёт внешние .ast-section / .ast-container;
+     node- и прочие контентные шаблоны несут только внутренности.
+   - .ast-nav из base.css рассчитан на шапку (скрыт до 1024px, горизонтальный
+     ряд). В сайдбаре и футере тот же список меню перестраивается в колонку.
+   ========================================================================== */
+
+/* ---- Страница: футер прижат к низу -------------------------------------- */
+.ast-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.ast-main {
+  flex: 1 0 auto;
+}
+
+/* Обёртка сообщений всегда в разметке (регион highlighted с системным
+   блоком), но пустая не должна давать отступ. Наличие реальных сообщений
+   определяем по .messages: :has обновляется и для AJAX-сообщений. В старых
+   браузерах без :has сообщения остаются видимыми, просто без лишнего отступа. */
+.ast-page__messages {
+  padding-block: 0;
+  margin-bottom: 0;
+}
+
+.ast-page__messages:has(.messages) {
+  padding-block: var(--ast-space-5) 0;
+  margin-bottom: var(--ast-space-5);
+}
+
+.ast-page__messages:not(:has(.messages)) {
+  display: none;
+}
+
+.ast-page .ast-breadcrumbs {
+  margin-bottom: var(--ast-space-6);
+}
+
+/* ---- Шапка -------------------------------------------------------------- */
+.ast-header__brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ast-header__brand .block {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ast-header__brand .block-system-branding-block {
+  margin: 0;
+}
+
+.ast-header__menu,
+.ast-header__extra {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ast-header__menu .region,
+.ast-header__menu .block,
+.ast-header__extra .region,
+.ast-header__extra .block {
+  display: flex;
+  align-items: center;
+  gap: var(--ast-space-3);
+  margin: 0;
+}
+
+.ast-header__menu .block-menu,
+.ast-header__extra .block-menu {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+/* Подписи блоков в шапке не показываем визуально: меню и так узнаваемо,
+   а заголовок остаётся для скринридеров (block--system-menu-block ставит
+   visually-hidden, если label_display выключен; здесь страхуемся). */
+.ast-header__menu .block > h2:not(.visually-hidden),
+.ast-header__extra .block > h2:not(.visually-hidden) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+}
+
+/* ---- Меню в шапке: выпадающий уровень -------------------------------- */
+@media (min-width: 1024px) {
+  .ast-header .ast-nav > li {
+    position: relative;
+  }
+
+  .ast-header .ast-nav .ast-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 220px;
+    margin: 0;
+    padding: var(--ast-space-2);
+    border: 1px solid var(--ast-border);
+    border-radius: var(--ast-radius-md);
+    background-color: var(--ast-bg-raised);
+    box-shadow: var(--ast-shadow-deep);
+  }
+
+  .ast-header .ast-nav > li:hover > .ast-nav,
+  .ast-header .ast-nav > li:focus-within > .ast-nav {
+    display: flex;
+  }
+
+  .ast-header .ast-nav .ast-nav > li {
+    display: block;
+  }
+
+  .ast-header .ast-nav .ast-nav .ast-nav__link {
+    width: 100%;
+    padding: 8px var(--ast-space-3);
+    white-space: nowrap;
+    border-radius: var(--ast-radius-xs);
+  }
+
+  .ast-header .ast-nav .ast-nav .ast-nav__link:hover {
+    background-color: var(--ast-bg-subtle);
+  }
+
+  .ast-header .ast-nav .ast-nav .ast-nav__link.is-active::after,
+  .ast-header .ast-nav .ast-nav .ast-nav__link[aria-current='page']::after {
+    content: none;
+  }
+}
+
+/* ---- Сайдбары ----------------------------------------------------------- */
+.ast-page__grid {
+  align-items: start;
+}
+
+.ast-page__main {
+  min-width: 0;
+}
+
+.ast-page__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-6);
+  min-width: 0;
+}
+
+.ast-page__aside .block + .block {
+  margin-top: var(--ast-space-6);
+}
+
+.ast-page__aside .block > h2 {
+  margin: 0 0 var(--ast-space-3);
+  color: var(--ast-fg-muted);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Меню в сайдбаре: вертикальный список вместо шапочного ряда. */
+.ast-page__aside .ast-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin: 0;
+}
+
+.ast-page__aside .ast-nav > li {
+  display: block;
+}
+
+.ast-page__aside .ast-nav__link {
+  min-height: 36px;
+  padding-block: 4px;
+  white-space: normal;
+}
+
+.ast-page__aside .ast-nav .ast-nav {
+  margin: 2px 0 4px var(--ast-space-4);
+}
+
+/* ---- Футер с блоками ---------------------------------------------------- */
+.ast-footer .region > * + * {
+  margin-top: var(--ast-space-6);
+}
+
+.ast-footer .block > h2 {
+  margin: 0 0 var(--ast-space-4);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Меню в футере: колонка ссылок. */
+.ast-footer .ast-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+}
+
+.ast-footer .ast-nav > li {
+  display: flex;
+}
+
+.ast-footer .ast-nav__link {
+  min-height: 32px;
+  padding-block: 2px;
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-sm);
+  opacity: 1;
+}
+
+.ast-footer .ast-nav__link:hover {
+  color: var(--ast-white);
+}
+
+.ast-footer .ast-nav .ast-nav {
+  margin: 0 0 0 var(--ast-space-4);
+}

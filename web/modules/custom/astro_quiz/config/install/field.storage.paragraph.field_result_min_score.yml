@@ -1,0 +1,20 @@
+uuid: ed8536b0-ee9f-418f-b4e6-dcdb6616fcd1
+langcode: ru
+status: true
+dependencies:
+  module:
+    - paragraphs
+id: paragraph.field_result_min_score
+field_name: field_result_min_score
+entity_type: paragraph
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

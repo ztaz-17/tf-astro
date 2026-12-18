@@ -1,0 +1,341 @@
+{#
+/**
+ * @file
+ * Шаблон работы конкурса (contest_entry).
+ *
+ * Полная страница: шапка с конкурсом/номинацией/возрастом/автором, описание,
+ * файл или ссылка, голосование, итоги, панель жюри и модератора, комментарии.
+ * Данные готовит astro_contest_preprocess_node() (переменная astro_entry).
+ * Teaser: карточка .ast-card для списков работ.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-contest-entry',
+    'ast-node',
+    'ast-node--contest-entry',
+    'ast-entry',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set has_author = (content.field_user_author is defined) and (node.field_user_author is not empty) %}
+{% set has_nomination = (content.field_nomination is defined) and (node.field_nomination is not empty) %}
+{% set has_description = (content.field_description is defined) and (node.field_description is not empty) %}
+{% set has_file = (content.field_file is defined) and (node.field_file is not empty) %}
+{% set has_link = (content.field_link is defined) and (node.field_link is not empty) %}
+{% set has_age_category = (content.field_age_category is defined) and (node.field_age_category is not empty) %}
+{% set status_value = node.field_entry_status.value|default('moderation') %}
+{% set status_modifier = status_value == 'published' ? 'ast-badge--success' : (status_value == 'moderation' ? 'ast-badge--gold' : ((status_value == 'rejected' or status_value == 'disqualified') ? 'ast-badge--danger' : 'ast-badge--neutral')) %}
+{{ attach_library('astro/node') }}
+{% set ae = astro_entry|default(null) %}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--article', 'ast-card--interactive') }}>
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <div class="ast-cluster">
+        <span class="ast-card__eyebrow">{{ 'Работа конкурса'|t }}</span>
+        <div class="ast-badge {{ status_modifier }} ast-badge--dot">{{ node.field_entry_status.value }}</div>
+      </div>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_nomination or has_age_category %}
+        <div class="ast-cluster">
+          {% if has_nomination %}<div class="ast-tag">{{ content.field_nomination }}</div>{% endif %}
+          {% if has_age_category %}<div class="ast-tag ast-tag--neutral">{{ content.field_age_category }}</div>{% endif %}
+        </div>
+      {% endif %}
+      {% if has_description %}
+        <div class="ast-card__text ast-prose">{{ content.field_description }}</div>
+      {% endif %}
+      <div class="ast-card__footer">
+        {% if has_author %}
+          <div class="ast-card__meta">{{ 'Автор'|t }}: {{ content.field_user_author }}</div>
+        {% endif %}
+        <a class="ast-card__more" href="{{ url }}">{{ 'Открыть работу'|t }} →</a>
+      </div>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    {% if not ae %}
+      {# Фолбэк, если модуль astro_contest выключен: прежний минимальный вывод. #}
+      <div class="ast-grid ast-grid--sidebar">
+        <div class="ast-stack">
+          <header class="ast-node__header ast-stack">
+            {{ title_prefix }}
+            <div class="ast-cluster">
+              <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Работа конкурса'|t }}</p>
+              <div class="ast-badge {{ status_modifier }} ast-badge--dot">{{ node.field_entry_status.value }}</div>
+            </div>
+            <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+            {{ title_suffix }}
+          </header>
+          {% if has_description %}<div class="ast-prose ast-node__description">{{ content.field_description }}</div>{% endif %}
+        </div>
+        <aside class="ast-stack">
+          {% if has_file or has_link %}
+            <div class="ast-card"><div class="ast-card__body">
+              <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Работа'|t }}</p>
+              {% if has_file %}<div class="ast-node__file">{{ content.field_file }}</div>{% endif %}
+              {% if has_link %}<div class="ast-node__cta">{{ content.field_link }}</div>{% endif %}
+            </div></div>
+          {% endif %}
+          {% if content.field_contest is defined %}
+            <div class="ast-card"><div class="ast-card__body">
+              <p class="ast-eyebrow">{{ 'Конкурс'|t }}</p>
+              <div class="ast-node__contest">{{ content.field_contest }}</div>
+            </div></div>
+          {% endif %}
+        </aside>
+      </div>
+    {% else %}
+      <a class="ast-entry__back" href="{{ ae.back_url }}">← {{ 'К конкурсу'|t }}</a>
+
+      <header class="ast-entry__head">
+        <div class="ast-entry__badges">
+          <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Работа конкурса'|t }}</p>
+          {% if ae.contest %}
+            <a class="ast-entry__contest" href="{{ ae.contest.url }}">{{ ae.contest.title }}</a>
+          {% endif %}
+          {% if ae.entry.nomination.name %}
+            <span class="ast-tag">{{ ae.entry.nomination.name }}</span>
+          {% endif %}
+          {% if ae.entry.age %}
+            <span class="ast-tag ast-tag--neutral">{{ ae.entry.age.name }}</span>
+          {% endif %}
+          {% if ae.entry.special %}
+            <span class="ast-badge ast-badge--gold ast-badge--dot">{{ ae.entry.special }}</span>
+          {% endif %}
+          {% if (ae.is_owner or ae.is_moderator) and ae.entry.status != 'published' %}
+            <span class="ast-badge {{ status_modifier }} ast-badge--dot">{{ ae.entry.status_label }}</span>
+          {% endif %}
+        </div>
+        <h1{{ title_attributes.addClass('ast-entry__title') }}>{{ label }}</h1>
+        <div class="ast-entry__meta">
+          {% if ae.entry.author %}
+            <a class="ast-entry__author" href="{{ ae.entry.author.url }}">
+              <span class="ast-avatar ast-avatar--xs" aria-hidden="true">{{ ae.entry.author.name|slice(0, 1) }}</span>{{ ae.entry.author.name }}
+            </a>
+          {% elseif ae.hide_identity %}
+            <span class="ast-entry__blind">{{ 'Автор скрыт до подведения итогов'|t }}</span>
+          {% endif %}
+          {% if ae.entry.created_label %}<span>{{ ae.entry.created_label }}</span>{% endif %}
+          {% if ae.entry.is_published %}
+            <span class="ast-entry__stat">{{ 'Голосов'|t }}: <b>{{ ae.entry.votes }}</b></span>
+          {% endif %}
+        </div>
+        {% if ae.can_edit or ae.report_url %}
+          <div class="ast-entry__actions">
+            {% if ae.can_edit %}
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ ae.edit_url }}">{{ 'Редактировать заявку'|t }}</a>
+            {% endif %}
+            {% if ae.report_url %}
+              <a class="ast-entry__action" href="{{ ae.report_url }}" data-astro-report="true">{{ 'Пожаловаться на работу'|t }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </header>
+
+      {% if ae.status_notice %}
+        <p class="ast-entry__notice ast-entry__notice--{{ ae.status_notice.type }}" role="status">{{ ae.status_notice.text }}</p>
+      {% endif %}
+      {% if ae.show_reject_reason %}
+        <div class="ast-entry__notice ast-entry__notice--danger" role="alert">
+          <div>
+            <strong>{{ ae.entry.status == 'disqualified' ? 'Работа дисквалифицирована.'|t : 'Заявка отклонена.'|t }}</strong>
+            {{ 'Причина'|t }}: {{ ae.reject_reason }}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="ast-entry__layout">
+        <div class="ast-entry__main ast-stack">
+          <div class="ast-entry__work ast-stack">
+            {% if ae.entry.file and ae.entry.file.is_image %}
+              <figure class="ast-entry__media">
+                <a href="{{ ae.entry.file.url }}" target="_blank" rel="noopener noreferrer">
+                  <img src="{{ ae.entry.file.url }}" alt="{{ 'Работа «@title»'|t({'@title': ae.entry.title}) }}" loading="lazy">
+                </a>
+              </figure>
+            {% endif %}
+
+            {% if ae.entry.description %}
+              <div class="ast-prose ast-entry__description">{{ content.field_description }}</div>
+            {% endif %}
+
+            {% if ae.entry.file and not ae.entry.file.is_image %}
+              <div class="ast-entry__attachments">
+                <div class="ast-entry__file">
+                  <span class="ast-entry__file-icon" aria-hidden="true">{{ ae.entry.file.type_label }}</span>
+                  <div class="ast-entry__file-info">
+                    <span class="ast-entry__file-title">{{ ae.entry.file.name }}</span>
+                    <span class="ast-entry__file-meta">{{ ae.entry.file.type_label }} · {{ ae.entry.file.size_label }}</span>
+                  </div>
+                  <a class="ast-entry__attachment-btn ast-btn ast-btn--secondary ast-btn--sm" href="{{ ae.entry.file.url }}" target="_blank" rel="noopener noreferrer">{{ 'Открыть файл'|t }}</a>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if ae.entry.link %}
+              <div class="ast-entry__attachments">
+                <div class="ast-entry__link">
+                  <span class="ast-entry__file-icon" aria-hidden="true">↗</span>
+                  <div class="ast-entry__file-info">
+                    <span class="ast-entry__file-title">{{ 'Работа на внешнем сайте'|t }}</span>
+                    <span class="ast-entry__file-meta">{{ ae.entry.link.url }}</span>
+                  </div>
+                  <a class="ast-entry__attachment-btn ast-btn ast-btn--secondary ast-btn--sm" href="{{ ae.entry.link.url }}" target="_blank" rel="noopener noreferrer">{{ 'Открыть'|t }}</a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if ae.show_comments and content.field_comments is defined %}
+            <div class="ast-entry__comments">{{ content.field_comments }}</div>
+          {% elseif not ae.entry.is_published and (ae.is_owner or ae.is_moderator) %}
+            <p class="ast-entry__notice ast-entry__notice--info">{{ 'Обсуждение появится после публикации работы.'|t }}</p>
+          {% endif %}
+        </div>
+
+        <aside class="ast-entry__aside ast-stack">
+          {% if ae.show_result %}
+            <div class="ast-entry__result ast-card">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'Итоги'|t }}</p>
+                {% if ae.result.in_top3 and ae.result.place %}
+                  <p class="ast-entry__result-place"><span class="ast-badge {{ ae.result.place == 1 ? 'ast-badge--gold' : 'ast-badge--neutral' }}">{{ ae.result.place }} {{ 'место'|t }}</span></p>
+                {% else %}
+                  <p class="ast-entry__result-empty">{{ 'В топ-3 не вошла'|t }}</p>
+                {% endif %}
+                <p class="ast-entry__result-score">
+                  {% if ae.contest and ae.contest.model == 'golosovanie' %}
+                    {{ 'Голосов'|t }}: <b>{{ ae.result.votes }}</b>
+                  {% else %}
+                    {{ 'Балл'|t }}: <b>{{ ae.result.score_label }}</b> · {{ 'Голосов'|t }}: <b>{{ ae.result.votes }}</b>
+                  {% endif %}
+                </p>
+                <a class="ast-card__more" href="{{ ae.results_url }}">{{ 'Все итоги конкурса'|t }} →</a>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if ae.entry.is_published and (ae.entry.special) %}
+            <div class="ast-entry-card ast-card">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'Специальная номинация'|t }}</p>
+                <p class="ast-entry__special"><span class="ast-badge ast-badge--gold">{{ ae.entry.special }}</span></p>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if ae.vote.show %}
+            <section class="ast-contest-vote ast-card ast-entry__vote" id="vote" aria-labelledby="entry-vote-title">
+              <div class="ast-card__body">
+                <div class="ast-entry__vote-head">
+                  <h2 id="entry-vote-title">{{ 'Голосование за работу'|t }}</h2>
+                  <span class="ast-contest-count">{{ 'Номинация'|t }} «{{ ae.entry.nomination.name }}»{% if ae.vote.state.end_label %} · {{ 'до'|t }} {{ ae.vote.state.end_label }}{% endif %}</span>
+                </div>
+                {% if ae.vote.hint %}
+                  <p class="ast-contest-vote__hint">{{ ae.vote.hint }}</p>
+                {% endif %}
+                {% if ae.vote.notice %}
+                  <p class="ast-contest-vote__status ast-contest-vote__status--{{ ae.vote.notice.type }}" role="status">
+                    {{ ae.vote.notice.text }}
+                    {% if ae.vote.login_url %} <a href="{{ ae.vote.login_url }}">{{ 'Войти'|t }}</a>{% endif %}
+                  </p>
+                {% endif %}
+                {% if ae.vote.status %}
+                  <p class="ast-contest-vote__status ast-contest-vote__status--{{ ae.vote.status.type }}">{{ ae.vote.status.text }}</p>
+                {% endif %}
+                {% if ae.vote.show_form and ae.vote.form %}
+                  {{ ae.vote.form }}
+                {% endif %}
+              </div>
+            </section>
+          {% endif %}
+
+          {% if ae.jury_panel.show %}
+            <div class="ast-jury-panel ast-card">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'Оценка жюри'|t }}</p>
+                {% if ae.jury_panel.evaluated %}
+                  <p class="ast-jury-panel__score">{{ 'Оценено'|t }}: <b>{{ ae.jury_panel.normalized }}/100</b> <span class="ast-jury-panel__raw">({{ ae.jury_panel.total }} {{ 'из'|t }} {{ ae.jury_panel.max_total }})</span></p>
+                {% else %}
+                  <p class="ast-jury-panel__status">{{ 'Не оценено'|t }}</p>
+                {% endif %}
+                {% if ae.jury_panel.readonly %}
+                  <p class="ast-jury-panel__note">{{ 'Итоги подведены: оценка только для просмотра.'|t }}</p>
+                {% endif %}
+                <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ ae.jury_panel.url }}">{{ ae.jury_panel.action_label }}</a>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if ae.contest %}
+            <div class="ast-card ast-entry-card">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'О конкурсе'|t }}</p>
+                <p class="ast-entry-card__title"><a href="{{ ae.contest.url }}">{{ ae.contest.title }}</a></p>
+                <dl class="ast-entry-card__list">
+                  {% if ae.entry.nomination.name %}
+                    <div><dt>{{ 'Номинация'|t }}</dt><dd>{{ ae.entry.nomination.name }}</dd></div>
+                  {% endif %}
+                  {% if ae.entry.age %}
+                    <div><dt>{{ 'Возраст'|t }}</dt><dd>{{ ae.entry.age.name }}</dd></div>
+                  {% elseif ae.hide_identity %}
+                    <div><dt>{{ 'Возраст'|t }}</dt><dd>{{ 'Скрыт до итогов'|t }}</dd></div>
+                  {% endif %}
+                  {% if ae.contest.deadline.label %}
+                    <div><dt>{{ 'Приём работ'|t }}</dt><dd>{{ ae.contest.deadline.label }}</dd></div>
+                  {% endif %}
+                  {% if ae.contest.vote_period.label %}
+                    <div><dt>{{ 'Голосование'|t }}</dt><dd>{{ ae.contest.vote_period.label }}</dd></div>
+                  {% endif %}
+                  {% if ae.contest.results_date %}
+                    <div><dt>{{ 'Итоги'|t }}</dt><dd>{{ ae.contest.results_date }}</dd></div>
+                  {% endif %}
+                </dl>
+                {% if (ae.is_owner or ae.is_moderator) and ae.entry.status != 'published' %}
+                  <p class="ast-entry-card__status">{{ 'Статус'|t }}: <span class="ast-badge {{ status_modifier }}">{{ ae.entry.status_label }}</span></p>
+                {% endif %}
+                <a class="ast-card__more" href="{{ ae.contest.url }}">{{ 'На страницу конкурса'|t }} →</a>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if ae.entry.author %}
+            <div class="ast-card ast-entry-card ast-entry-card--author">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'Автор'|t }}</p>
+                <a class="ast-entry__author" href="{{ ae.entry.author.url }}">
+                  <span class="ast-avatar ast-avatar--xs" aria-hidden="true">{{ ae.entry.author.name|slice(0, 1) }}</span>{{ ae.entry.author.name }}
+                </a>
+                <p><a class="ast-card__more" href="{{ ae.entry.author.url }}">{{ 'Работы автора'|t }} →</a></p>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if ae.mod.show %}
+            <div class="ast-entry-mod ast-card">
+              <div class="ast-card__body">
+                <p class="ast-eyebrow">{{ 'Модерация'|t }}</p>
+                <div class="ast-entry-mod__links">
+                  {% for link in ae.mod.links %}
+                    <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ link.url }}">{{ link.label }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </aside>
+      </div>
+    {% endif %}
+  </article>
+{% endif %}

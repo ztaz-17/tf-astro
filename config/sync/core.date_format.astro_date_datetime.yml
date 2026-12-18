@@ -1,0 +1,8 @@
+uuid: d3a1ec79-eb56-4cdc-ace8-cf6552164c3c
+langcode: ru
+status: true
+dependencies: {  }
+id: astro_date_datetime
+label: 'Дата и время: дд.мм.гггг чч:мм'
+locked: false
+pattern: 'd.m.Y H:i'

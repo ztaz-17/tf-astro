@@ -1,0 +1,176 @@
+{#
+/**
+ * @file
+ * Страница «Читать» (/read): книги и аннотации, цитаты, ссылки на покупку.
+ *
+ * Данные готовит ReadController и PublicContentBuilder:
+ * - books: карточки книг (обложка, аннотация/отрывок, ссылки);
+ * - quotes: цитаты с источником и параметрами шаринга;
+ * - page: тексты из astro_public.settings.read_page;
+ * - cta: кнопки перехода в магазин;
+ * - quotes_empty / books_empty: честные пустые состояния.
+ *
+ * Внешние .ast-section / .ast-container даёт page.html.twig: шаблон выводит
+ * только внутренности страницы. Ссылки приходят из Url API (base path /tf/
+ * уже учтён). Шаринг подключается общим шаблоном share.html.twig.
+ */
+#}
+{{ attach_library('astro_public/read') }}
+{% set card_labels = card_labels|default({}) %}
+<div class="ast-read">
+  <header class="ast-read-head">
+    <div>
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ page.eyebrow|default('Читальный зал'|t) }}</p>
+      <h1>{{ page.title|default('Читать «Астровитянку»'|t) }}</h1>
+      {% if intro %}
+        <p class="ast-lead">{{ intro }}</p>
+      {% endif %}
+    </div>
+    {% if page.head_note is defined and page.head_note %}
+      <p class="ast-read-head__note">{{ page.head_note }}</p>
+    {% endif %}
+  </header>
+
+  <section class="ast-read-section" aria-labelledby="read-books-title">
+    <div class="ast-section-head">
+      <div>
+        <p class="ast-eyebrow">{{ page.books_eyebrow|default('Книги'|t) }}</p>
+        <h2 id="read-books-title">{{ page.books_title|default('Две книги цикла'|t) }}</h2>
+      </div>
+      {% if page.books_intro is defined and page.books_intro %}
+        <p>{{ page.books_intro }}</p>
+      {% endif %}
+    </div>
+
+    {% if books is not empty %}
+      <div class="ast-read-excerpts">
+        {% for item in books %}
+          <article class="ast-read-excerpt{{ item.cover ? '' : ' ast-read-excerpt--text-only' }}">
+            {% if item.cover %}
+              <figure class="ast-read-excerpt__cover">{{ item.cover }}</figure>
+            {% endif %}
+            <div class="ast-read-excerpt__body">
+              <div class="ast-cluster">
+                <p class="ast-eyebrow">{{ item.eyebrow }}</p>
+                {% if item.age_rating %}
+                  <span class="ast-badge ast-badge--neutral">{{ item.age_rating }}</span>
+                {% endif %}
+              </div>
+              <h3 class="ast-read-excerpt__title">
+                <a href="{{ item.url }}">{{ item.short_title }}</a>
+              </h3>
+
+              {% if item.state == 'excerpt' %}
+                <p class="ast-eyebrow ast-eyebrow--muted">{{ page.excerpt_eyebrow|default('Отрывок'|t) }}</p>
+                <div class="ast-prose">{{ item.excerpt }}</div>
+              {% elseif item.state == 'pending' %}
+                {% if item.summary %}
+                  <p class="ast-eyebrow ast-eyebrow--muted">{{ card_labels.annotation|default('Аннотация'|t) }}</p>
+                  <p class="ast-read-excerpt__short">{{ item.summary }}</p>
+                {% endif %}
+                <div class="ast-read-excerpt__pending">
+                  <p class="ast-eyebrow ast-eyebrow--muted">{{ page.excerpt_eyebrow|default('Отрывок'|t) }}</p>
+                  <p class="ast-read-excerpt__pending-title">{{ page.excerpts_pending_title|default('Отрывок готовится'|t) }}</p>
+                  {% if page.excerpts_pending_note is defined and page.excerpts_pending_note %}
+                    <p class="ast-read-excerpt__state">{{ page.excerpts_pending_note }}</p>
+                  {% endif %}
+                </div>
+              {% else %}
+                <div class="ast-empty ast-empty--compact">
+                  <p class="ast-empty__title">{{ page.excerpts_pending_title|default('Отрывок ещё готовится'|t) }}</p>
+                  {% if page.excerpts_pending_note is defined and page.excerpts_pending_note %}
+                    <p class="ast-empty__text">{{ page.excerpts_pending_note }}</p>
+                  {% endif %}
+                </div>
+              {% endif %}
+
+              <div class="ast-read-excerpt__actions">
+                {% if item.shop_link %}
+                  <a class="ast-btn ast-btn--primary" href="{{ item.shop_link.url }}">{{ card_labels.buy|default('Купить'|t) }}</a>
+                {% endif %}
+                <a class="ast-btn ast-btn--secondary" href="{{ item.url }}">{{ card_labels.details|default('Подробнее о книге'|t) }}</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ast-empty">
+        <p class="ast-empty__title">{{ books_empty.title }}</p>
+        {% if books_empty.text is defined and books_empty.text %}
+          <p class="ast-empty__text">{{ books_empty.text }}</p>
+        {% endif %}
+        {% if books_empty.action %}
+          <div class="ast-empty__actions">
+            <a class="ast-btn ast-btn--primary" href="{{ books_empty.action.url }}"{% if books_empty.action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ books_empty.action.label }}</a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="ast-read-section" aria-labelledby="read-quotes-title">
+    <div class="ast-section-head">
+      <div>
+        <p class="ast-eyebrow">{{ page.quotes_eyebrow|default('Цитаты'|t) }}</p>
+        <h2 id="read-quotes-title">{{ page.quotes_title|default('Цитаты из материалов сайта'|t) }}</h2>
+      </div>
+      {% if page.quotes_note is defined and page.quotes_note %}
+        <p>{{ page.quotes_note }}</p>
+      {% endif %}
+    </div>
+
+    {% if quotes is not empty %}
+      <div class="ast-read-quotes">
+        {% for quote in quotes %}
+          <figure class="ast-read-quote" id="{{ quote.id }}">
+            <span class="ast-read-quote__mark" aria-hidden="true">«</span>
+            <blockquote><p>{{ quote.text }}</p></blockquote>
+            {% if quote.source %}
+              <figcaption class="ast-read-quote__source"><strong>{{ quote.source }}</strong></figcaption>
+            {% endif %}
+            {% set quote_share = {
+              'share_title': quote.share_title,
+              'share_text': quote.share_text,
+              'share_label': quote.share_label,
+            } %}
+            {% if quote.share_url %}
+              {% set quote_share = quote_share|merge({'share_url': quote.share_url}) %}
+            {% endif %}
+            {% include ['share.html.twig', '@astro/templates/share.html.twig'] with quote_share %}
+          </figure>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ast-empty ast-empty--compact">
+        <p class="ast-empty__title">{{ quotes_empty.title }}</p>
+        {% if quotes_empty.text is defined and quotes_empty.text %}
+          <p class="ast-empty__text">{{ quotes_empty.text }}</p>
+        {% endif %}
+        {% if quotes_empty.action %}
+          <div class="ast-empty__actions">
+            <a class="ast-btn ast-btn--secondary" href="{{ quotes_empty.action.url }}">{{ quotes_empty.action.label }}</a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="ast-card ast-card--contest ast-read-cta" aria-labelledby="read-cta-title">
+    <div class="ast-read-cta__copy">
+      <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ page.cta_eyebrow|default('Издание'|t) }}</p>
+      <h2 id="read-cta-title">{{ page.cta_title|default('Продолжить в книге'|t) }}</h2>
+      {% if page.cta_note is defined and page.cta_note %}
+        <p>{{ page.cta_note }}</p>
+      {% endif %}
+      <div class="ast-read-cta__actions">
+        {% if cta.url %}
+          <a class="ast-btn ast-btn--primary" href="{{ cta.url }}">{{ cta.label }}</a>
+        {% endif %}
+        {% if cta.all_url %}
+          <a class="ast-btn ast-btn--secondary" href="{{ cta.all_url }}">{{ cta.all_label }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>

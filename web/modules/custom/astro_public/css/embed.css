@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Astro Public: встроенные опросы, конкурсы и квизы (фильтр astro_embed)
+   ==========================================================================
+   Фильтр оборачивает отрендеренный узел в .ast-embed и добавляет
+   модификатор по типу (.ast-embed--poll / --contest / --quiz). Внутри -
+   обычная разметка node-шаблона, поэтому стили берутся из темы и модулей.
+   Заглушка .ast-embed--unavailable показывается, если материал не найден,
+   не опубликован или недоступен.
+   ========================================================================== */
+
+.ast-embed {
+  margin-block: var(--ast-space-6);
+}
+
+.ast-embed > .node {
+  margin: 0;
+}
+
+.ast-embed--unavailable {
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px dashed var(--ast-border-strong);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.55;
+}

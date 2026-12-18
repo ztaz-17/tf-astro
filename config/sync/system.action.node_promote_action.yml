@@ -1,0 +1,13 @@
+uuid: a3e1a6e8-2f20-4cfe-a953-b7e10ad4f779
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: xDfeiFFeEk7pSx4hiO6AeSyWaaVTX9_FgiQZ1x-jiVc
+id: node_promote_action
+label: Продвижение
+type: node
+plugin: node_promote_action
+configuration: {  }

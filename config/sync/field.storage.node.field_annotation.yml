@@ -1,0 +1,19 @@
+uuid: 99682360-2a5e-424e-bb93-0ef79a4832d7
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - text
+id: node.field_annotation
+field_name: field_annotation
+entity_type: node
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

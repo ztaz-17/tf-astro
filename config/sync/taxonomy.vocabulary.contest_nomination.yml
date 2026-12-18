@@ -1,0 +1,9 @@
+uuid: 0f24a9aa-0d1d-46cb-85ae-c0350c46c4d9
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Номинация конкурса'
+vid: contest_nomination
+description: null
+weight: 0
+new_revision: false

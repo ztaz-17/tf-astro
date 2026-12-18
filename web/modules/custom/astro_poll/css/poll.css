@@ -1,0 +1,880 @@
+/* ==========================================================================
+   POLL: страница опроса (astro_poll/css/poll.css)
+   ==========================================================================
+   Разметка страницы:
+   <article class="ast-node ast-node--poll ast-stack">
+     <header class="ast-node__header ast-stack"> eyebrow + badges, h1, вопрос, meta </header>
+     <section class="ast-card ast-poll" data-astro-poll> форма или результаты </section>
+     <footer class="ast-poll__footer"> ссылки на /polls, /polls/archive, экспорт </footer>
+   </article>
+
+   data-атрибуты (крючки для JS/тестов, обязательны):
+   - data-astro-poll; data-poll-state="active|before|finished";
+     data-poll-type="single|multiple"; data-voted="0|1";
+     data-allow-change="0|1"; data-show-results="0|1".
+   - [data-astro-poll-form] - форма голосования; [data-astro-poll-results] -
+     блок результатов (если показан).
+   JS не обязателен: базовый сценарий - обычный POST + редирект на страницу
+   опроса с сообщением. AJAX-обновление результатов - прогрессивное улучшение.
+   ========================================================================== */
+
+/* Страница: читаемая колонка, как у книги/статьи. */
+.ast-node--poll {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.ast-node--poll .ast-node__header {
+  gap: var(--ast-space-4);
+}
+
+.ast-node--poll .ast-node__title {
+  font-size: clamp(1.75rem, 4.4vw, 2.75rem);
+}
+
+/* Статус и тип в шапке: строка статуса + бейдж. */
+.ast-poll__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-poll__question {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-lg);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ast-poll__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+}
+
+.ast-poll__meta svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Карточка опроса. */
+.ast-poll {
+  scroll-margin-top: calc(var(--ast-header-h) + var(--ast-space-5));
+}
+
+.ast-poll > .ast-card__body {
+  gap: var(--ast-space-6);
+}
+
+/* Заголовок внутри встроенного опроса. */
+.ast-poll__title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: var(--ast-lh-snug);
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+/* ---- Плашки-уведомления (до начала, завершено, ошибки, пусто) ----------- */
+.ast-poll__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  margin: 0;
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-poll__notice > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--ast-link);
+}
+
+.ast-poll__notice strong {
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-poll__notice--info {
+  border-color: transparent;
+  background-color: var(--ast-info-bg);
+}
+
+.ast-poll__notice--info > svg {
+  color: var(--ast-info-fg);
+}
+
+.ast-poll__notice--success {
+  border-color: transparent;
+  background-color: var(--ast-success-bg);
+}
+
+.ast-poll__notice--success > svg {
+  color: var(--ast-success-fg);
+}
+
+.ast-poll__notice--gold {
+  border-color: transparent;
+  background-color: var(--ast-gold-bg);
+}
+
+.ast-poll__notice--gold > svg {
+  color: var(--ast-gold-fg);
+}
+
+.ast-poll__notice--danger {
+  border-color: transparent;
+  background-color: var(--ast-danger-bg);
+}
+
+.ast-poll__notice--danger > svg {
+  color: var(--ast-danger-fg);
+}
+
+.ast-poll__notice-body {
+  min-width: 0;
+}
+
+.ast-poll__notice-body p {
+  margin: 0;
+}
+
+.ast-poll__notice-body p + p {
+  margin-top: 4px;
+}
+
+.ast-poll__notice a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* ---- Форма голосования -------------------------------------------------- */
+.ast-poll__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+}
+
+.ast-poll__fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ast-poll__legend {
+  display: block;
+  margin: 0 0 var(--ast-space-3);
+  padding: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-poll__legend-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-regular);
+}
+
+.ast-poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-poll-option {
+  margin: 0;
+}
+
+/* Вся строка варианта - кликабельная зона от 56px; radio/checkbox слева. */
+.ast-poll-option__label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  min-height: 56px;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-card-bg);
+  color: var(--ast-fg);
+  cursor: pointer;
+  transition:
+    border-color var(--ast-dur) ease,
+    background-color var(--ast-dur) ease;
+}
+
+.ast-poll-option__label:hover {
+  border-color: var(--ast-card-border-hover);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-poll-option__input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--ast-blue-text);
+  cursor: pointer;
+}
+
+/* Выбранный вариант: рамка-акцент + мягкая заливка (цвет не единственный
+   признак - радио/чекбокс отмечен и виден). */
+.ast-poll-option__label:has(.ast-poll-option__input:checked) {
+  border-color: var(--ast-link);
+  background-color: var(--ast-info-bg);
+}
+
+/* Фокус с клавиатуры: кольцо на всей строке, а не только на 20px контроле. */
+.ast-poll-option__label:has(.ast-poll-option__input:focus-visible) {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+.ast-poll-option__label:has(.ast-poll-option__input:disabled) {
+  color: var(--ast-fg-muted);
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.ast-poll-option__media {
+  flex: none;
+  width: 64px;
+  height: 80px;
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-poll-option__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ast-poll-option__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.ast-poll-option__title {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ast-poll-option__desc {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+/* ---- Капча (только аноним, если включена anonymous_captcha) ------------- */
+.ast-captcha {
+  gap: var(--ast-space-2);
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-captcha__label {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+}
+
+.ast-captcha__expr {
+  font-family: var(--ast-font-display);
+  font-weight: var(--ast-fw-medium);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ast-captcha__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-captcha__input {
+  width: 9ch;
+  min-width: 96px;
+  flex: none;
+  text-align: center;
+  font-family: var(--ast-font-display);
+  font-weight: var(--ast-fw-medium);
+}
+
+.ast-captcha__login {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-captcha__login a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+}
+
+/* ---- Кнопка и подсказка под формой -------------------------------------- */
+.ast-poll__submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-3) var(--ast-space-4);
+}
+
+.ast-poll__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+/* ---- Результаты --------------------------------------------------------- */
+.ast-poll-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+}
+
+.ast-poll-results__title {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-xl);
+  font-weight: var(--ast-fw-medium);
+  line-height: var(--ast-lh-snug);
+  letter-spacing: var(--ast-ls-title);
+}
+
+/* Результаты под формой (видны до голосования): отделяем линией. */
+.ast-poll-results--inline {
+  margin-top: var(--ast-space-1);
+  padding-top: var(--ast-space-5);
+  border-top: 1px solid var(--ast-border);
+}
+
+.ast-poll-results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ast-space-1) var(--ast-space-4);
+}
+
+.ast-poll-results__total {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.4;
+}
+
+.ast-poll-results__total strong {
+  margin-inline-end: 4px;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-xl);
+  font-weight: var(--ast-fw-medium);
+  letter-spacing: 0;
+}
+
+.ast-poll-results__votes {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-poll-results__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-poll-result {
+  min-width: 0;
+  padding: var(--ast-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--ast-radius-md);
+}
+
+/* Вариант, за который голосовал пользователь. */
+.ast-poll-result.is-selected {
+  border-color: var(--ast-border);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-poll-result__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ast-space-1) var(--ast-space-3);
+  margin-bottom: var(--ast-space-2);
+}
+
+.ast-poll-result__label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+  min-width: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ast-poll-result__media {
+  flex: none;
+  width: 34px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-xs);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-poll-result__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ast-poll-result__value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ast-space-2);
+  white-space: nowrap;
+}
+
+.ast-poll-result__percent {
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-base);
+  font-weight: var(--ast-fw-medium);
+  letter-spacing: 0;
+}
+
+.ast-poll-result__count {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.3;
+}
+
+/* Полоса: ширина задаётся переменной --ast-poll-fill (0-100%).
+   Для скринридеров полоса декоративная (aria-hidden), числа озвучиваются
+   текстом выше. */
+.ast-poll-result__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-poll-result__fill {
+  display: block;
+  width: var(--ast-poll-fill, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--ast-link);
+  transition: width var(--ast-dur-slow) var(--ast-ease);
+}
+
+.ast-poll-result__choice {
+  margin-inline-start: 2px;
+  vertical-align: middle;
+}
+
+/* Пояснение для multi и прочие примечания к результатам. */
+.ast-poll__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-poll-results--empty {
+  padding: var(--ast-space-5);
+  border: 1px dashed var(--ast-border-strong);
+  border-radius: var(--ast-radius-md);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---- Действия и футер страницы ------------------------------------------ */
+.ast-poll__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-poll__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3) var(--ast-space-5);
+  margin-top: var(--ast-space-2);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-poll__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1) var(--ast-space-4);
+}
+
+.ast-poll__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ast-tap-min);
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+}
+
+.ast-poll__links a:hover {
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ast-poll__export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-1) var(--ast-space-2);
+}
+
+.ast-poll__export > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ast-poll__links svg,
+.ast-polls-grid .ast-card__more svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ast-poll__export a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ast-tap-min);
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ast-poll__export a:hover {
+  color: var(--ast-link-hover);
+}
+
+/* ---- Встроенный опрос [astro_embed type="poll" id="N"] ------------------- */
+.ast-poll--embed {
+  border-radius: var(--ast-radius-lg);
+}
+
+.ast-poll--embed > .ast-card__body {
+  gap: var(--ast-space-4);
+  padding: clamp(16px, 2.4vw, 22px);
+}
+
+.ast-poll--embed .ast-poll__question {
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-poll--embed .ast-poll-option__label {
+  min-height: 48px;
+  padding: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-poll--embed .ast-poll-option__media {
+  width: 48px;
+  height: 60px;
+}
+
+.ast-poll--embed .ast-poll-option__title {
+  font-size: var(--ast-fs-md);
+}
+
+.ast-poll--embed .ast-poll__footer {
+  display: none;
+}
+
+.ast-poll--embed .ast-poll__submit .ast-btn {
+  min-height: 44px;
+}
+
+.ast-poll--embed .ast-poll-result {
+  padding: var(--ast-space-2) var(--ast-space-1);
+}
+
+/* ---- Архив опросов /polls/archive --------------------------------------- */
+.ast-polls-page {
+  width: 100%;
+}
+
+.ast-polls-page__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin-bottom: var(--ast-space-6);
+}
+
+.ast-polls-page__head .ast-lead {
+  max-width: 62ch;
+}
+
+.ast-polls-page .ast-tabs {
+  margin-bottom: var(--ast-space-6);
+}
+
+.ast-polls-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-grid-gap);
+}
+
+.ast-polls-grid .ast-card__body {
+  gap: var(--ast-space-3);
+}
+
+.ast-polls-grid .ast-card__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.ast-poll-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+}
+
+.ast-polls-empty {
+  margin-top: var(--ast-space-2);
+}
+
+/* ---- Адаптив ------------------------------------------------------------ */
+@media (min-width: 768px) {
+  .ast-poll-option__media {
+    width: 76px;
+    height: 94px;
+  }
+
+  .ast-poll-option__label {
+    gap: var(--ast-space-4);
+    padding: var(--ast-space-4);
+  }
+
+  .ast-polls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .ast-polls-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+
+/* ==========================================================================
+   ДОПОЛНЕНИЯ МОДУЛЯ ASTRO_POLL
+   Разметку формы даёт Form API + темы astro_poll_options/astro_poll_option,
+   поэтому здесь только то, что связывает её с эталонными классами выше.
+   ========================================================================== */
+
+/* Встроенный опрос не ограничиваем колонкой 880px: ширину задаёт материал. */
+.ast-node--poll.ast-poll-embed {
+  max-width: none;
+}
+
+.ast-poll-embed .ast-poll__question {
+  font-size: var(--ast-fs-md);
+}
+
+.ast-poll-embed .ast-poll__title {
+  max-width: 46ch;
+}
+
+.ast-poll__badges {
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-poll__badges .ast-eyebrow {
+  margin: 0;
+}
+
+.ast-poll__tz {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+}
+
+.ast-poll__question p {
+  margin: 0;
+}
+
+.ast-poll__question p + p {
+  margin-top: var(--ast-space-2);
+}
+
+/* Форма: контейнеры Form API не должны добавлять лишних отступов. */
+.ast-poll__vote > form,
+.ast-poll__form {
+  margin: 0;
+}
+
+.ast-poll__fieldset {
+  display: block;
+  margin: 0;
+}
+
+.ast-poll__legend {
+  margin: 0 0 var(--ast-space-3);
+}
+
+.ast-poll__submit {
+  margin: 0;
+}
+
+/* Капча: form-item с классом .ast-captcha + поле .ast-input. */
+.ast-captcha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-captcha .ast-captcha__label {
+  display: block;
+  margin: 0;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+}
+
+.ast-captcha .ast-captcha__input {
+  width: 9ch;
+  min-width: 96px;
+  flex: none;
+  text-align: center;
+  font-family: var(--ast-font-display);
+  font-weight: var(--ast-fw-medium);
+}
+
+.ast-captcha .description {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-poll__login {
+  padding: var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-poll__login-title {
+  margin: 0;
+  color: var(--ast-fg);
+}
+
+.ast-poll__login-note {
+  margin: 0;
+}
+
+.ast-poll__login-note a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-poll-result__label > span:not(.ast-poll-result__media) {
+  min-width: 0;
+}
+
+.ast-poll-results__total {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .ast-poll-option__label {
+    padding: var(--ast-space-3);
+    gap: var(--ast-space-2);
+  }
+
+  .ast-poll-option__media {
+    width: 52px;
+    height: 66px;
+  }
+
+  .ast-poll__meta .ast-pill {
+    white-space: normal;
+  }
+
+  .ast-poll-result__top {
+    align-items: flex-start;
+  }
+}

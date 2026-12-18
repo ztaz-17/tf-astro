@@ -1,0 +1,108 @@
+# «Мои заявки»: авторизованный видит свои работы и статусы.
+astro_contest.my:
+  path: '/contests/my'
+  defaults:
+    _controller: '\Drupal\astro_contest\Controller\ContestController::my'
+    _title: 'Мои заявки'
+  requirements:
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+
+# Кабинет жюри конкурса: только назначенным жюри и администраторам.
+astro_contest.jury:
+  path: '/contests/{contest}/jury'
+  defaults:
+    _controller: '\Drupal\astro_contest\Controller\ContestController::jury'
+    _title: 'Кабинет жюри'
+  requirements:
+    _permission: 'jury score'
+    _custom_access: '\Drupal\astro_contest\Controller\ContestController::juryAccess'
+    contest: \d+
+  options:
+    parameters:
+      contest:
+        type: 'entity:node'
+    no_cache: TRUE
+
+# Оценка одной работы жюри.
+astro_contest.jury_entry:
+  path: '/contests/{contest}/jury/{entry}'
+  defaults:
+    _controller: '\Drupal\astro_contest\Controller\ContestController::juryEntry'
+    _title: 'Оценка работы'
+  requirements:
+    _permission: 'jury score'
+    _custom_access: '\Drupal\astro_contest\Controller\ContestController::juryEntryAccess'
+    contest: \d+
+    entry: \d+
+  options:
+    parameters:
+      contest:
+        type: 'entity:node'
+      entry:
+        type: 'entity:node'
+    no_cache: TRUE
+
+# Очередь заявок для модераторов.
+astro_contest.entries_queue:
+  path: '/admin/community/contest-entries'
+  defaults:
+    _controller: '\Drupal\astro_contest\Controller\ContestAdminController::entriesQueue'
+    _title: 'Заявки на конкурсы'
+  requirements:
+    _permission: 'moderate contests'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+# Голоса на конкурсах: изменение и аннулирование.
+astro_contest.votes:
+  path: '/admin/community/contest-votes'
+  defaults:
+    _controller: '\Drupal\astro_contest\Controller\ContestAdminController::votes'
+    _title: 'Голоса на конкурсах'
+  requirements:
+    _permission: 'moderate contests'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+astro_contest.vote_change:
+  path: '/admin/community/contest-votes/{contest_vote}/change'
+  defaults:
+    _form: '\Drupal\astro_contest\Form\VoteChangeForm'
+    _title: 'Изменить голос'
+  requirements:
+    _permission: 'moderate contests'
+    contest_vote: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      contest_vote:
+        type: 'entity:contest_vote'
+
+astro_contest.vote_annul:
+  path: '/admin/community/contest-votes/{contest_vote}/annul'
+  defaults:
+    _form: '\Drupal\astro_contest\Form\VoteAnnulForm'
+    _title: 'Аннулировать голос?'
+  requirements:
+    _permission: 'moderate contests'
+    contest_vote: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      contest_vote:
+        type: 'entity:contest_vote'
+
+# Настройки конкурсов.
+astro_contest.settings:
+  path: '/admin/config/astro/contests'
+  defaults:
+    _form: '\Drupal\astro_contest\Form\ContestSettingsForm'
+    _title: 'Конкурсы'
+  requirements:
+    _permission: 'administer contests'
+  options:
+    _admin_route: TRUE

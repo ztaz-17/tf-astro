@@ -1,0 +1,47 @@
+{#
+/**
+ * @file
+ * Главная страница «Астровитянка» из управляемых блоков astro_home.settings.
+ *
+ * Переменные:
+ * - blocks: список блоков в порядке weight. Каждый элемент:
+ *   - type: hero|features|quiz|community;
+ *   - data: подготовленные HomeBuilder данные (ссылки уже с base path /tf/,
+ *     тексты и изображения проверены, пустые блоки отброшены).
+ * - has_h1: TRUE, если hero выводит h1. Если hero выключен или у него нет
+ *   заголовка, шаблон добавляет скрытый h1, чтобы страница не осталась без h1.
+ *
+ * Шаблон только раскладывает готовые данные: запросов к сущностям и разбора
+ * настроек здесь нет. Классы .ast-front-* и секции приходят из темы
+ * (astro/frontpage), дополнения - из astro_home/home (css/home.css).
+ */
+#}
+<div class="astro-home" data-astro-home>
+  {% if blocks is not empty and not has_h1 %}
+    <h1 class="ast-visually-hidden">{{ 'Астровитянка'|t }}</h1>
+  {% endif %}
+  {% for block in blocks %}
+    {% if block.type == 'hero' %}
+      {% include '@astro_home/blocks/hero.html.twig' with {'block': block.data} only %}
+    {% elseif block.type == 'features' %}
+      {% include '@astro_home/blocks/features.html.twig' with {'block': block.data} only %}
+    {% elseif block.type == 'quiz' %}
+      {% include '@astro_home/blocks/quiz.html.twig' with {'block': block.data} only %}
+    {% elseif block.type == 'community' %}
+      {% include '@astro_home/blocks/community.html.twig' with {'block': block.data} only %}
+    {% endif %}
+  {% endfor %}
+
+  {% if blocks is empty %}
+    {# Все блоки выключены или вне дат: не оставляем страницу без h1. #}
+    <section class="ast-section ast-section--light" aria-labelledby="ast-home-empty-title">
+      <div class="ast-container">
+        <div class="ast-empty">
+          <div class="ast-empty__icon" aria-hidden="true">✦</div>
+          <h1 id="ast-home-empty-title" class="ast-empty__title">{{ 'Главная страница обновляется'|t }}</h1>
+          <p class="ast-empty__text">{{ 'Скоро здесь снова появятся блоки главной. Загляните чуть позже.'|t }}</p>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>

@@ -1,0 +1,19 @@
+uuid: 894c9604-dce2-4503-a4e8-00606680b38a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_result_title
+    - paragraphs.paragraphs_type.quiz_result
+id: paragraph.quiz_result.field_result_title
+field_name: field_result_title
+entity_type: paragraph
+bundle: quiz_result
+label: 'Название результата'
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

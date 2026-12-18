@@ -1,0 +1,20 @@
+uuid: 8ac2bba3-978a-4cd2-8ef7-bf7162b4bf59
+langcode: ru
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - astro
+id: astro_breadcrumb
+theme: astro
+region: breadcrumb
+weight: 0
+provider: null
+plugin: system_breadcrumb_block
+settings:
+  id: system_breadcrumb_block
+  label: 'Хлебные крошки'
+  label_display: '0'
+  provider: system
+visibility: {  }

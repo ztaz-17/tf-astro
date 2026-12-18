@@ -1,0 +1,465 @@
+/* ==========================================================================
+   Астровитянка - заглушка главной (astro/frontpage)
+   ==========================================================================
+   Секции по макету mockups/home.html: тёмный hero с книгами, «Войди во
+   вселенную», квиз-баннер, «Что происходит на станции». Базовые компоненты
+   (.ast-section, .ast-card, .ast-btn, .ast-avatar, .ast-eyebrow и т.д.) -
+   в base.css; здесь только то, чего в системе ещё нет. Все новые классы с
+   префиксом .ast-front-. Подключается только на главной.
+
+   Палитра/ритм: только токены --ast-*; обложки - оригинальные webp из
+   модуля astro_gate, без фильтров и перекраски.
+   ========================================================================== */
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.ast-front-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(40px, 6vw, 64px) clamp(56px, 7vw, 80px);
+}
+
+.ast-front-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 48px);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .ast-front-hero__inner {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+    gap: clamp(24px, 3vw, 48px);
+  }
+}
+
+.ast-front-hero__copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.ast-front-hero .ast-front-hero__title {
+  margin-block: var(--ast-space-5) var(--ast-space-4);
+  color: var(--ast-text-bright);
+}
+
+/* В двухколоночном hero колонка текста уже, чем в макете: подбираем кегль
+   так, чтобы «Астровитянка» оставалась в одну строку до 1440px. */
+@media (min-width: 900px) {
+  .ast-front-hero .ast-front-hero__title {
+    font-size: clamp(3.5rem, 6.3vw, 5rem);
+  }
+}
+
+.ast-front-hero__copy .ast-front-hero__sub {
+  margin: 0 0 var(--ast-space-4);
+  color: var(--ast-text-soft);
+  font-family: var(--ast-font-text);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.ast-front-hero__copy .ast-front-hero__text {
+  margin: 0 0 var(--ast-space-8);
+  max-width: 52ch;
+  color: var(--ast-text-body);
+  font-size: var(--ast-fs-base);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-front-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-3);
+  margin-bottom: var(--ast-space-10);
+}
+
+.ast-front-hero__actions .ast-btn {
+  padding-inline: clamp(24px, 2.4vw, 36px);
+}
+
+.ast-front-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ast-space-4) var(--ast-space-8);
+  padding-top: var(--ast-space-6);
+  border-top: 1px solid var(--ast-line-dark);
+}
+
+.ast-front-hero__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ast-front-hero__meta-item strong {
+  color: var(--ast-text-bright);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-xl);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-front-hero__meta-item span {
+  color: var(--ast-text-dim);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.4;
+}
+
+/* Арт: планета с орбитой + две обложки на белых карточках. */
+.ast-front-hero__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: clamp(280px, 58vw, 540px);
+  padding-block: var(--ast-space-6);
+}
+
+@media (min-width: 900px) {
+  .ast-front-hero__art {
+    min-height: clamp(320px, 38vw, 560px);
+  }
+}
+
+.ast-front-hero__planet {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  height: min(112%, 520px);
+  width: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--ast-ink-200) 0%, var(--ast-blue) 38%, var(--ast-space-mid) 78%);
+  box-shadow: 0 0 120px rgba(47, 107, 255, 0.35);
+  opacity: 0.88;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ast-front-hero__orbit {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(140%, 680px);
+  aspect-ratio: 2.55 / 1;
+  border: 1px solid rgba(219, 233, 255, 0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  pointer-events: none;
+}
+
+.ast-front-hero__books {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.ast-front-hero__book {
+  position: relative;
+  flex: none;
+  width: min(52%, 250px);
+  margin: 0;
+  padding: var(--ast-space-3);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-white);
+  box-shadow: var(--ast-shadow-book);
+}
+
+.ast-front-hero__book--1 {
+  transform: rotate(-6deg) translateX(clamp(4px, 1.4vw, 20px));
+}
+
+.ast-front-hero__book--2 {
+  z-index: 3;
+  margin-inline-start: clamp(-16px, -0.6vw, -6px);
+  transform: rotate(4deg) translateY(clamp(14px, 2.4vw, 36px));
+}
+
+.ast-front-hero__book img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--ast-radius-sm);
+}
+
+@media (max-width: 479px) {
+  .ast-front-hero__book {
+    width: 50%;
+  }
+
+  .ast-front-hero__book--2 {
+    margin-inline-start: -12px;
+  }
+}
+
+/* Один медленный элемент на экран: книги едва заметно парят.
+   Reduce-motion гасит анимацию в base.css. */
+@media (prefers-reduced-motion: no-preference) {
+  .ast-front-hero__books {
+    animation: ast-front-float 11s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ast-front-float {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -9px;
+  }
+}
+
+/* ==========================================================================
+   «Войди во вселенную»: 4 карточки на .ast-card
+   ========================================================================== */
+.ast-front-feature {
+  overflow: hidden;
+}
+
+.ast-front-feature::before,
+.ast-front-feature::after {
+  content: '';
+  position: absolute;
+  border: 1px solid var(--ast-line);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ast-front-feature::before {
+  top: -55px;
+  right: -45px;
+  width: 150px;
+  height: 150px;
+}
+
+.ast-front-feature::after {
+  top: -18px;
+  right: -20px;
+  width: 110px;
+  height: 70px;
+  transform: rotate(-25deg);
+}
+
+.ast-front-feature > .ast-card__body {
+  position: relative;
+  z-index: 1;
+  min-height: 250px;
+}
+
+.ast-front-feature .ast-card__icon {
+  margin-bottom: var(--ast-space-6);
+  background-color: var(--ast-ice);
+  color: var(--ast-blue-deep);
+}
+
+.ast-front-feature .ast-card__text {
+  margin-bottom: var(--ast-space-5);
+}
+
+.ast-front-feature .ast-card__footer {
+  margin-top: auto;
+}
+
+.ast-front-feature .ast-card__more {
+  font-size: var(--ast-fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   КВИЗ-БАННЕР
+   ========================================================================== */
+.ast-front-quiz.ast-section--dark {
+  padding-block: clamp(32px, 4.5vw, 48px);
+  background-color: var(--ast-space-mid);
+  background-image: linear-gradient(100deg, var(--ast-space-mid) 0%, var(--ast-space-soft) 100%);
+  border-block: 1px solid var(--ast-line-dark-soft);
+}
+
+.ast-front-quiz__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-5) clamp(20px, 4vw, 56px);
+}
+
+.ast-front-quiz__copy {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .ast-front-quiz__copy {
+    flex: 1 1 380px;
+  }
+}
+
+.ast-front-quiz__copy h2 {
+  margin-block: var(--ast-space-3) var(--ast-space-2);
+}
+
+.ast-front-quiz__copy p:last-child {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-sm);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-front-quiz__avatars {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .ast-front-quiz__avatars {
+    margin-inline-start: auto;
+  }
+}
+
+.ast-front-quiz__avatars .ast-front-quiz__avatar {
+  border-width: 2px;
+  border-color: var(--ast-space-mid);
+}
+
+.ast-front-quiz__avatars .ast-front-quiz__avatar--1 {
+  background-color: var(--ast-blue-deep);
+  color: var(--ast-white);
+}
+
+.ast-front-quiz__avatars .ast-front-quiz__avatar--2 {
+  background-color: var(--ast-ice);
+  color: var(--ast-space);
+}
+
+.ast-front-quiz__avatars .ast-front-quiz__avatar--3 {
+  background-color: var(--ast-space-soft);
+  color: var(--ast-white);
+}
+
+.ast-front-quiz__avatars .ast-front-quiz__avatar--4 {
+  background-color: var(--ast-blue-wash);
+  color: var(--ast-space);
+}
+
+@media (max-width: 599px) {
+  .ast-front-quiz__avatars .ast-front-quiz__avatar {
+    --ast-avatar-size: 48px;
+  }
+}
+
+.ast-front-quiz__action {
+  flex: none;
+}
+
+/* ==========================================================================
+   «Что происходит на станции»
+   ========================================================================== */
+.ast-front-community {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-grid-gap);
+}
+
+@media (min-width: 900px) {
+  .ast-front-community {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: stretch;
+  }
+}
+
+.ast-front-panel .ast-front-panel__title {
+  margin-bottom: var(--ast-space-4);
+}
+
+.ast-front-topics {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-front-topic {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-4);
+  margin: 0;
+  padding-block: var(--ast-space-4);
+  border-bottom: 1px solid var(--ast-border);
+}
+
+.ast-front-topic:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ast-front-topic__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-ice);
+  color: var(--ast-blue-deep);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1;
+}
+
+.ast-front-topic__body {
+  min-width: 0;
+}
+
+.ast-front-topic__title {
+  display: block;
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color var(--ast-dur) ease;
+}
+
+.ast-front-topic__title:hover {
+  color: var(--ast-link);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.ast-front-topic__meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.5;
+}
+
+.ast-front-contest.ast-card--contest .ast-card__body {
+  flex: 1;
+}
+
+.ast-front-contest.ast-card--contest .ast-card__footer {
+  margin-top: auto;
+  padding-top: var(--ast-space-5);
+}

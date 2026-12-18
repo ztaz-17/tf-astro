@@ -1,0 +1,185 @@
+# Схема настроек главной страницы: блоки hero, features, quiz, community.
+# В конфиге хранятся только блоки (см. STAGE4_SPEC.md, 5.1); тексты интерфейса
+# (заголовок панели тем, пустые состояния) живут в HomeBuilder.
+astro_home.settings:
+  type: config_object
+  label: 'Настройки главной страницы'
+  mapping:
+    blocks:
+      type: mapping
+      label: 'Блоки главной'
+      mapping:
+        hero:
+          type: mapping
+          label: 'Hero (первый экран)'
+          mapping:
+            enabled:
+              type: boolean
+              label: 'Показывать блок'
+            weight:
+              type: integer
+              label: 'Порядок вывода'
+            date_start:
+              type: string
+              label: 'Дата начала публикации (ГГГГ-ММ-ДД)'
+            date_end:
+              type: string
+              label: 'Дата окончания публикации (ГГГГ-ММ-ДД)'
+            eyebrow:
+              type: string
+              label: 'Надзаголовок'
+            title:
+              type: string
+              label: 'Заголовок'
+            subtitle:
+              type: string
+              label: 'Подзаголовок'
+            text:
+              type: string
+              label: 'Текст'
+            primary_label:
+              type: string
+              label: 'Главная кнопка: подпись'
+            primary_url:
+              type: string
+              label: 'Главная кнопка: ссылка'
+            secondary_label:
+              type: string
+              label: 'Вторая кнопка: подпись'
+            secondary_url:
+              type: string
+              label: 'Вторая кнопка: ссылка'
+            meta:
+              type: sequence
+              label: 'Показатели под кнопками'
+              sequence:
+                type: mapping
+                label: 'Показатель'
+                mapping:
+                  value:
+                    type: string
+                    label: 'Значение'
+                  label:
+                    type: string
+                    label: 'Подпись'
+            image_1:
+              type: integer
+              label: 'Первая обложка (fid, 0 — из книг или ассетов)'
+            image_2:
+              type: integer
+              label: 'Вторая обложка (fid, 0 — из книг или ассетов)'
+        features:
+          type: mapping
+          label: '«Войди во вселенную»'
+          mapping:
+            enabled:
+              type: boolean
+              label: 'Показывать блок'
+            weight:
+              type: integer
+              label: 'Порядок вывода'
+            date_start:
+              type: string
+              label: 'Дата начала публикации (ГГГГ-ММ-ДД)'
+            date_end:
+              type: string
+              label: 'Дата окончания публикации (ГГГГ-ММ-ДД)'
+            eyebrow:
+              type: string
+              label: 'Надзаголовок'
+            title:
+              type: string
+              label: 'Заголовок'
+            text:
+              type: string
+              label: 'Текст'
+            items:
+              type: sequence
+              label: 'Карточки'
+              sequence:
+                type: mapping
+                label: 'Карточка'
+                mapping:
+                  title:
+                    type: string
+                    label: 'Заголовок карточки'
+                  text:
+                    type: string
+                    label: 'Текст карточки'
+                  link_label:
+                    type: string
+                    label: 'Подпись ссылки'
+                  link_url:
+                    type: string
+                    label: 'Ссылка'
+        quiz:
+          type: mapping
+          label: 'Квиз-баннер'
+          mapping:
+            enabled:
+              type: boolean
+              label: 'Показывать блок'
+            weight:
+              type: integer
+              label: 'Порядок вывода'
+            date_start:
+              type: string
+              label: 'Дата начала публикации (ГГГГ-ММ-ДД)'
+            date_end:
+              type: string
+              label: 'Дата окончания публикации (ГГГГ-ММ-ДД)'
+            eyebrow:
+              type: string
+              label: 'Надзаголовок'
+            title:
+              type: string
+              label: 'Заголовок'
+            text:
+              type: string
+              label: 'Текст'
+            button_label:
+              type: string
+              label: 'Подпись кнопки'
+            url:
+              type: string
+              label: 'Ссылка на квиз'
+        community:
+          type: mapping
+          label: '«Что происходит на станции»'
+          mapping:
+            enabled:
+              type: boolean
+              label: 'Показывать блок'
+            weight:
+              type: integer
+              label: 'Порядок вывода'
+            date_start:
+              type: string
+              label: 'Дата начала публикации (ГГГГ-ММ-ДД)'
+            date_end:
+              type: string
+              label: 'Дата окончания публикации (ГГГГ-ММ-ДД)'
+            eyebrow:
+              type: string
+              label: 'Надзаголовок'
+            title:
+              type: string
+              label: 'Заголовок'
+            text:
+              type: string
+              label: 'Текст'
+            forum_url:
+              type: string
+              label: 'Ссылка на форум'
+            topics_count:
+              type: integer
+              label: 'Сколько тем форума показывать'
+            contest_nid:
+              type: integer
+              label: 'ID конкурса (0 — автоподбор)'
+            contest_label:
+              type: string
+              label: 'Надзаголовок карточки конкурса'
+            contest_button_label:
+              type: string
+              label: 'Подпись кнопки конкурса'

@@ -1,0 +1,20 @@
+uuid: 1f169a7a-8353-4ef1-a9d4-1efd06914b99
+langcode: ru
+status: true
+dependencies:
+  module:
+    - datetime
+    - node
+id: node.field_poll_end
+field_name: field_poll_end
+entity_type: node
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

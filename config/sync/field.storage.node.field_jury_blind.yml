@@ -1,0 +1,18 @@
+uuid: 846a047a-ade3-451d-9dff-76e0c5e55262
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_jury_blind
+field_name: field_jury_blind
+entity_type: node
+type: boolean
+settings: {  }
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

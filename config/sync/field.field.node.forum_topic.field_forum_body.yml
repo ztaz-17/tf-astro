@@ -1,0 +1,22 @@
+uuid: 2cdedb2b-df73-4b71-a7e2-04da0c5ac24e
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_forum_body
+    - node.type.forum_topic
+  module:
+    - text
+id: node.forum_topic.field_forum_body
+field_name: field_forum_body
+entity_type: node
+bundle: forum_topic
+label: 'Текст темы'
+description: 'Обязательное поле. Основной текст темы; в нём работают ссылки, абзацы и упоминания в ответах.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

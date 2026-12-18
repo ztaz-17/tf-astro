@@ -1,0 +1,51 @@
+uuid: 7c3b2ab1-fcfe-4a3e-800c-cd0265c027d9
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.quiz_result.field_result_description
+    - field.field.paragraph.quiz_result.field_result_image
+    - field.field.paragraph.quiz_result.field_result_min_score
+    - field.field.paragraph.quiz_result.field_result_title
+    - paragraphs.paragraphs_type.quiz_result
+  module:
+    - image
+    - text
+_core:
+  default_config_hash: pklHjNqIlzCqRDKu3e48dkYC6M20l7AcmmVTUCd8Vhs
+id: paragraph.quiz_result.default
+targetEntityType: paragraph
+bundle: quiz_result
+mode: default
+content:
+  field_result_description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_result_image:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_result_title:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  field_result_min_score: true
+  uid: true

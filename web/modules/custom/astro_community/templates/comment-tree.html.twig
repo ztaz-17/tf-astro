@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * Дерево комментариев: верхний уровень и ответы (до двух уровней).
+ *
+ * Доступные переменные:
+ * - tree: список элементов {comment: render-массив комментария, children: [...]}.
+ */
+#}
+{% if tree is not empty %}
+  <ol class="ast-comment-list">
+    {% for item in tree %}
+      <li class="ast-comment-list__item">
+        {{ item.comment }}
+        {% if item.children is not empty %}
+          <ol class="ast-comment-list ast-comment-list--children">
+            {% for child in item.children %}
+              <li class="ast-comment-list__item">{{ child }}</li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}

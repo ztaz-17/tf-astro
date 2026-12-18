@@ -1,0 +1,10 @@
+astro_gate.submit:
+  path: '/astro-gate/enter'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\astro_gate\Controller\GateController::enter'
+    _title: 'Доступ'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE

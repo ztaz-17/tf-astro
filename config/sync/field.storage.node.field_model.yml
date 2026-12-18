@@ -1,0 +1,30 @@
+uuid: 74ec6f7b-69cc-4b9c-92c3-bb53eb9d0388
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_model
+field_name: field_model
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: zhuri
+      label: Жюри
+    -
+      value: golosovanie
+      label: Голосование
+    -
+      value: smeshannaya
+      label: Смешанная
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

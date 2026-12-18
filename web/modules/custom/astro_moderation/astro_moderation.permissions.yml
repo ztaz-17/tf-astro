@@ -1,0 +1,21 @@
+report comments:
+  title: 'Жалобы на комментарии'
+  description: 'Отправлять жалобы на комментарии модераторам.'
+
+moderate comments:
+  title: 'Модерация комментариев'
+  description: 'Очередь жалоб, скрытие и восстановление комментариев, журнал модерации, блокировка авторов.'
+  restrict access: true
+
+report forum topics:
+  title: 'Жалобы на темы форума'
+  description: 'Отправлять жалобы на темы форума модераторам.'
+
+moderate forum:
+  title: 'Модерация форума'
+  description: 'Очередь жалоб на темы, скрытие и восстановление тем, блокировка авторов и журнал модерации.'
+  restrict access: true
+
+report contest entries:
+  title: 'Жалобы на работы конкурса'
+  description: 'Отправлять жалобы на работы конкурса модераторам.'

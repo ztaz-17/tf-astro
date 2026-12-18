@@ -1,0 +1,24 @@
+uuid: 649d62c5-08ec-4254-8396-8400711f4093
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_author
+    - node.type.author
+    - node.type.book
+id: node.book.field_author
+field_name: field_author
+entity_type: node
+bundle: book
+label: Автор
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      author: author
+field_type: entity_reference

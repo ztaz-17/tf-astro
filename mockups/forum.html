@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:var(--paper)}
+.page-head{padding:56px 0 28px}
+.page-head h1{font-family:'Unbounded',sans-serif;font-size:52px;letter-spacing:-.055em;margin:10px 0 10px;font-weight:500}
+.page-head p{font-size:15px;color:var(--muted);margin:0}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:26px;font-size:14px;color:#687b99}
+.tabs span{padding:0 0 14px;position:relative}
+.tabs .active{color:var(--navy);font-weight:600}
+.tabs .active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--blue)}
+.forum-top{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(100deg,#0a2350,#1d4c9e);color:white;border-radius:20px;padding:24px 28px;margin-bottom:22px}
+.forum-top h2{font-size:18px;margin:0 0 4px;font-weight:600}
+.forum-top p{margin:0;color:#bfd3f5;font-size:13px}
+.forum-grid{display:grid;grid-template-columns:1fr 360px;gap:22px;padding-bottom:80px}
+.forum-main{display:flex;flex-direction:column;gap:18px}
+.forum-cat{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.cat-head{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line);background:#fbfdff}
+.cat-icon{width:40px;height:40px;border-radius:12px;background:var(--ice);color:var(--blue);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:13px}
+.cat-head h3{margin:0;font-size:16px;font-weight:600}
+.cat-head span{font-size:12px;color:var(--muted)}
+.topic-item{display:grid;grid-template-columns:38px 1fr 110px 105px;gap:14px;align-items:center;padding:16px 24px;border-bottom:1px solid #eef3fc}
+.topic-item:last-child{border-bottom:0}
+.topic-avatar{width:36px;height:36px;border-radius:50%;background:#dfe9ff;color:#2f6bff;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:11px}
+.topic-info strong{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.topic-info small{font-size:11px;color:var(--muted)}
+.topic-info em{display:inline-block;font-style:normal;background:#eaf2ff;color:#2f6bff;border-radius:6px;padding:2px 7px;font-size:10px;margin-right:6px}
+.topic-nums{font-size:12px;color:#536987;text-align:right}
+.topic-nums b{display:block;color:var(--text);font-weight:600;font-size:14px}
+.topic-last{font-size:11px;color:var(--muted);text-align:right;line-height:1.5}
+.topic-last b{display:block;color:#385782;font-weight:500}
+.side-card{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:18px}
+.side-card h3{font-size:15px;margin:0 0 18px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f3f8ff;border-radius:14px;padding:14px 10px;text-align:center}
+.stat b{display:block;font-family:'Unbounded',sans-serif;font-size:20px;font-weight:500;color:var(--blue)}
+.stat span{font-size:10px;color:var(--muted)}
+.top-list{display:flex;flex-direction:column;gap:14px}
+.top-person{display:flex;align-items:center;gap:12px}
+.top-person .avatar{width:36px;height:36px;margin:0;border:0;font-size:11px;color:white}
+.top-person strong{display:block;font-size:13px;font-weight:600}
+.top-person small{font-size:11px;color:var(--muted)}
+.top-person .points{margin-left:auto;font-family:'Unbounded',sans-serif;font-size:12px;color:var(--blue)}
+.event-card{background:linear-gradient(140deg,#11346b,#2f6bff);color:white;border:0}
+.event-card h3{font-family:'Unbounded',sans-serif;font-size:21px;line-height:1.25;font-weight:500;letter-spacing:-.03em;margin:0 0 12px}
+.event-card p{font-size:12px;color:#d4e3ff;line-height:1.6;margin:0 0 20px}
+.event-date{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 13px;font-size:10px;letter-spacing:.06em}
+</style></head>
+<body>
+<header class="topbar light">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark"></span>АСТРОВИТЯНКА</div>
+    <nav class="nav"><span>Книга</span><span>Вселенная</span><span>Читать</span><span>Автор</span><span style="color:#2f6bff;font-weight:600">Сообщество</span><span>Конкурсы</span><span>Магазин</span></nav>
+    <div class="tools"><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg></span><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></span><div class="avatar" style="width:36px;height:36px;margin:0;background:#dfe9ff;color:#2f6bff;border:0;font-size:11px">КН</div></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="page-head"><h1>Сообщество</h1><p>Говори о книгах, спорь о науке, показывай своё творчество. Здесь собрались те, кому мало просто прочитать.</p></div>
+  <div class="tabs"><span class="active">Форум</span><span>Комментарии</span><span>Конкурсы</span><span>Рейтинг</span><span>Космический паспорт</span></div>
+  <div class="forum-top"><div><h2>На станции 148 астровитян</h2><p>Присоединяйся к обсуждениям или начни новую тему.</p></div><button class="btn btn-light">Создать тему</button></div>
+  <div class="forum-grid">
+    <div class="forum-main">
+      <section class="forum-cat">
+        <div class="cat-head"><div class="cat-icon">01</div><div><h3>Книги и герои</h3><span>Всё о «Космическом Маугли» и «Теории катастрофы»</span></div></div>
+        <div class="topic-item"><div class="topic-avatar">М</div><div class="topic-info"><strong>Школа Эйнштейна: чему бы вы учились первым делом?</strong><small><em>Книги и герои</em>Марина, 2 часа назад</small></div><div class="topic-nums"><b>17</b>ответов</div><div class="topic-last"><b>сегодня, 18:42</b>Никки_2252</div></div>
+        <div class="topic-item"><div class="topic-avatar">А</div><div class="topic-info"><strong>Кто такой Робби: друг, учитель или программа?</strong><small><em>Герои</em>Артём, вчера</small></div><div class="topic-nums"><b>9</b>ответов</div><div class="topic-last"><b>сегодня, 17:20</b>Капитан Нова</div></div>
+        <div class="topic-item"><div class="topic-avatar">С</div><div class="topic-info"><strong>Какая книга вас изменила после прочтения?</strong><small><em>Книги</em>Соня, 3 дня назад</small></div><div class="topic-nums"><b>24</b>ответа</div><div class="topic-last"><b>сегодня, 16:05</b>Джерри У.</div></div>
+      </section>
+      <section class="forum-cat">
+        <div class="cat-head"><div class="cat-icon">02</div><div><h3>Наука и техника</h3><span>Космос, физика, будущее — без скучных определений</span></div></div>
+        <div class="topic-item"><div class="topic-avatar">Н</div><div class="topic-info"><strong>Какой технологии из книги не хватает в 2026 году?</strong><small><em>Наука</em>Настя, вчера</small></div><div class="topic-nums"><b>24</b>ответа</div><div class="topic-last"><b>сегодня, 19:15</b>Илья</div></div>
+        <div class="topic-item"><div class="topic-avatar">П</div><div class="topic-info"><strong>Почему в космосе нельзя просто «нажать на тормоз»?</strong><small><em>Физика</em>Полина, 4 дня назад</small></div><div class="topic-nums"><b>12</b>ответов</div><div class="topic-last"><b>вчера, 21:40</b>Глеб</div></div>
+      </section>
+      <section class="forum-cat">
+        <div class="cat-head"><div class="cat-icon">03</div><div><h3>Творчество и конкурсы</h3><span>Рисунки, рассказы, комиксы и всё, что вы создаёте</span></div></div>
+        <div class="topic-item"><div class="topic-avatar">Л</div><div class="topic-info"><strong>Мой космический дом: показываем работы</strong><small><em>Конкурс</em>Лена, 5 дней назад</small></div><div class="topic-nums"><b>31</b>ответ</div><div class="topic-last"><b>сегодня, 15:30</b>Аврора</div></div>
+        <div class="topic-item"><div class="topic-avatar">Д</div><div class="topic-info"><strong>Как вы рисуете звёзды? Делимся приёмами</strong><small><em>Творчество</em>Даня, 6 дней назад</small></div><div class="topic-nums"><b>8</b>ответов</div><div class="topic-last"><b>сегодня, 12:10</b>Ника</div></div>
+      </section>
+    </div>
+    <aside>
+      <div class="side-card"><h3>Сейчас на форуме</h3><div class="stats"><div class="stat"><b>42</b><span>участника</span></div><div class="stat"><b>128</b><span>гостей</span></div><div class="stat"><b>7</b><span>новых</span></div></div></div>
+      <div class="side-card"><h3>Топ астровитян</h3><div class="top-list">
+        <div class="top-person"><div class="avatar" style="background:#3f76e3">КН</div><div><strong>Капитан Нова</strong><small>Пилот II • 2 840 баллов</small></div><div class="points">1</div></div>
+        <div class="top-person"><div class="avatar" style="background:#735bd3">М</div><div><strong>Мира</strong><small>Исследователь • 2 310 баллов</small></div><div class="points">2</div></div>
+        <div class="top-person"><div class="avatar" style="background:#278b9e">Р</div><div><strong>Робби_А10</strong><small>Штурман • 1 980 баллов</small></div><div class="points">3</div></div>
+      </div></div>
+      <div class="side-card event-card"><h3>Онлайн-встреча с автором</h3><p>Ник Горькавый отвечает на вопросы читателей. Вопросы можно задать заранее в теме форума.</p><div class="event-date">17 января 2027 • 19:00 МСК</div></div>
+    </aside>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><div>© 2026 Астровитянка. Книжный проект Terra Fantastica</div><div>Политика конфиденциальности • Правила сообщества • Контакты</div></div></footer>
+</body></html>

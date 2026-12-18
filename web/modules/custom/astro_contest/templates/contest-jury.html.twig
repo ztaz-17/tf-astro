@@ -1,0 +1,86 @@
+{#
+/**
+ * @file
+ * Кабинет жюри (/contests/{contest}/jury): опубликованные работы, прогресс,
+ * статус оценки, слепая оценка до итогов.
+ */
+#}
+<div class="ast-jury">
+  <header class="ast-jury__head">
+    <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Жюри'|t }}</p>
+    <h1>{{ 'Кабинет жюри'|t }}</h1>
+    <p class="ast-lead">{{ 'Оценивайте опубликованные работы конкурса «@title» по критериям. Оценка и комментарий сохраняются сразу и учитываются в итогах; изменить их можно до подведения итогов.'|t({'@title': contest.title}) }}</p>
+    <p class="ast-jury__contest">
+      {{ 'Конкурс'|t }}: <a href="{{ contest.url }}">{{ contest.title }}</a>
+      {% if contest.deadline.end_label %} · {{ 'приём до'|t }} {{ contest.deadline.end_label }}{% endif %}
+      {% if contest.results_date %} · {{ 'итоги'|t }} {{ contest.results_date }}{% endif %}
+    </p>
+  </header>
+
+  {% if blind and not is_admin %}
+    <p class="ast-jury__notice">{{ 'Слепая оценка: автор, возраст и ссылка на профиль скрыты до подведения итогов. Оценивайте работу по содержанию и исполнению; не пытайтесь угадать автора.'|t }}</p>
+  {% endif %}
+  {% if not jury_open %}
+    <p class="ast-jury__notice">{{ 'Итоги подведены: оценки доступны только для просмотра.'|t }}</p>
+  {% endif %}
+
+  <div class="ast-jury-progress">
+    <span class="ast-jury-progress__label">{{ 'Оценено'|t }}: {{ progress.evaluated }} {{ 'из'|t }} {{ progress.total }}</span>
+    <span class="ast-jury-progress__bar" role="progressbar" aria-label="{{ 'Оценено работ'|t }}" aria-valuemin="0" aria-valuemax="{{ progress.total }}" aria-valuenow="{{ progress.evaluated }}">
+      <span class="ast-jury-progress__fill" style="--ast-jury-fill: {{ progress.percent }}%"></span>
+    </span>
+    <span class="ast-jury-progress__hint">
+      {% if progress.total - progress.evaluated > 0 %}
+        {{ 'Осталось'|t }} {{ progress.total - progress.evaluated }}
+      {% else %}
+        {{ 'Все работы оценены'|t }}
+      {% endif %}
+    </span>
+  </div>
+
+  {% if has_entries %}
+    <ul class="ast-jury-list">
+      {% for entry in entries %}
+        <li>
+          <article class="ast-jury-row" id="entry-{{ entry.id }}">
+            <span class="ast-jury-row__num" aria-hidden="true">{{ entry.number }}</span>
+            <div class="ast-jury-row__body">
+              <h2 class="ast-jury-row__title"><a href="{{ entry.evaluate_url }}">{{ entry.title }}</a></h2>
+              <p class="ast-jury-row__meta">
+                {% if entry.nomination.name %}<span class="ast-tag">{{ entry.nomination.name }}</span>{% endif %}
+                {% if entry.age %}<span class="ast-tag ast-tag--neutral">{{ entry.age.name }}</span>{% endif %}
+                {% if entry.author %}
+                  <span class="ast-jury-row__author">{{ entry.author.name }}</span>
+                {% else %}
+                  <span class="ast-jury-row__blind">{{ 'Автор и возраст скрыты до итогов'|t }}</span>
+                {% endif %}
+                {% if entry.special %}<span class="ast-badge ast-badge--gold ast-badge--dot">{{ entry.special }}</span>{% endif %}
+              </p>
+            </div>
+            <div class="ast-jury-row__status">
+              {% if entry.eval.exists %}
+                <span class="ast-badge ast-badge--success">{{ 'Оценено'|t }}</span>
+                <span class="ast-jury-row__score">{{ entry.eval.total }}/{{ entry.eval.max_total }}</span>
+              {% else %}
+                <span class="ast-badge ast-badge--neutral">{{ 'Не оценено'|t }}</span>
+              {% endif %}
+            </div>
+            <div class="ast-jury-row__action">
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ entry.evaluate_url }}">{{ entry.action_label }}</a>
+            </div>
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="ast-empty">
+      <h2 class="ast-empty__title">{{ 'Работ для оценки пока нет'|t }}</h2>
+      <p class="ast-empty__text">{{ 'Опубликованные работы появятся здесь после проверки модератором. Следите за страницей конкурса.'|t }}</p>
+      <a class="ast-btn ast-btn--secondary" href="{{ contest.url }}">{{ 'На страницу конкурса'|t }}</a>
+    </div>
+  {% endif %}
+
+  {% if results_url %}
+    <p><a class="ast-btn ast-btn--secondary" href="{{ results_url }}">{{ 'К итогам конкурса'|t }}</a></p>
+  {% endif %}
+</div>

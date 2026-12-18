@@ -1,0 +1,8 @@
+uuid: 2e812542-25fc-477e-a7a4-a9504be30ad2
+langcode: ru
+status: true
+dependencies: {  }
+id: node__event
+label: Событие
+tags:
+  description: '[node:field_description:value]'

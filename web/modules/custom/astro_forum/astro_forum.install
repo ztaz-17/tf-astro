@@ -1,0 +1,113 @@
+<?php
+
+/**
+ * @file
+ * Установка и обновление модуля Astro Forum.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\RoleInterface;
+
+/**
+ * Implements hook_schema().
+ */
+function astro_forum_schema(): array {
+  $schema['astro_forum_topic_stats'] = [
+    'description' => 'Счётчик просмотров и последняя активность тем форума.',
+    'fields' => [
+      'nid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID темы (node).',
+      ],
+      'views' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Число просмотров темы.',
+      ],
+      'last_activity' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Время последней активности (создание темы или ответ).',
+      ],
+    ],
+    'primary key' => ['nid'],
+    'indexes' => [
+      'views' => ['views'],
+      'last_activity' => ['last_activity'],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Выдаёт права форума, если они уже определены (модулем astro_moderation).
+ */
+function _astro_forum_grant_permissions(): void {
+  $grants = [
+    'authenticated' => ['report forum topics'],
+    'moderator' => ['report forum topics', 'moderate forum'],
+    'administrator' => ['report forum topics', 'moderate forum'],
+  ];
+
+  try {
+    $defined = \Drupal::service('user.permissions')->getPermissions();
+    $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+    foreach ($grants as $roleId => $permissions) {
+      $role = $storage->load($roleId);
+      if (!$role instanceof RoleInterface) {
+        continue;
+      }
+      $changed = FALSE;
+      foreach ($permissions as $permission) {
+        if (!isset($defined[$permission]) || $role->hasPermission($permission)) {
+          continue;
+        }
+        $role->grantPermission($permission);
+        $changed = TRUE;
+      }
+      if ($changed) {
+        $role->save();
+      }
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('astro_forum')->warning('Не удалось выдать права форума: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_install().
+ */
+function astro_forum_install(): void {
+  _astro_forum_grant_permissions();
+}
+
+/**
+ * Implements hook_update_N().
+ *
+ * Права форума для уже включённого модуля.
+ */
+function astro_forum_update_8001(): string {
+  _astro_forum_grant_permissions();
+
+  return (string) t('Права форума проверены.');
+}
+
+/**
+ * Implements hook_update_N().
+ *
+ * Повторно выдаёт права форума: на уже включённых сайтах install-хук мог
+ * упасть из-за несуществующего сервиса user.permission_handler.
+ */
+function astro_forum_update_8002(): string {
+  _astro_forum_grant_permissions();
+
+  return (string) t('Права форума проверены и выданы ролям.');
+}

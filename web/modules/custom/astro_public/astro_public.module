@@ -1,0 +1,131 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля Astro Public: страницы «Читать»/«Магазин», книга, автор, page.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Cache\Cache;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function astro_public_theme(): array {
+  return [
+    'astro_public_read' => [
+      'variables' => [
+        'books' => [],
+        'quotes' => [],
+        'intro' => '',
+        'page' => [],
+        'card_labels' => [],
+        'cta' => [],
+        'quotes_empty' => [],
+        'books_empty' => [],
+        'share_title' => '',
+      ],
+    ],
+    'astro_public_shop' => [
+      'variables' => [
+        'books' => [],
+        'package' => ['enabled' => FALSE],
+        'page' => [],
+        'labels' => [],
+        'legal' => [],
+        'steps' => [],
+        'faq' => [],
+        'empty_books' => [],
+        'contacts' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Готовит данные для node--book, node--author и node--page:
+ * - книга: блоки «Магазин», «Вселенная», связанные материалы;
+ * - автор: библиотека стилей для секции событий и шаринга;
+ * - page: eyebrow, вид документа и навигация по помощи/правовым страницам.
+ */
+function astro_public_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+
+  $view_mode = (string) ($variables['view_mode'] ?? 'full');
+  if (!in_array($view_mode, ['full', 'default'], TRUE)) {
+    return;
+  }
+
+  /** @var \Drupal\astro_public\PublicContentBuilder $builder */
+  $builder = \Drupal::service('astro_public.content');
+
+  switch ($node->bundle()) {
+    case 'book':
+      $variables['astro_book'] = $builder->bookPage($node);
+      $variables['#attached']['library'][] = 'astro_public/book';
+      // Комментарии: если поле скрыто в display, собираем его сами, чтобы
+      // отзывы на странице книги не пропадали.
+      if (!isset($variables['content']['field_comments'])) {
+        $variables['astro_comments'] = $builder->commentsRender($node);
+      }
+      // Заголовок «Отзывы» показываем, только когда есть что показать:
+      // у анонима без прав поле комментариев рендерится пустым.
+      $variables['astro_comments_visible'] = $builder->commentsVisible($node);
+      $variables['#cache']['contexts'] = Cache::mergeContexts($variables['#cache']['contexts'] ?? [], ['user.permissions']);
+      // Данные зависят от других материалов: точек, статей, автора, page-нод.
+      $variables['#cache']['tags'] = Cache::mergeTags($variables['#cache']['tags'] ?? [], [
+        'config:astro_public.settings',
+        'node_list:book',
+        'node_list:universe_point',
+        'node_list:article',
+        'node_list:author',
+        'node_list:page',
+        'comment_list',
+        'route_match',
+      ]);
+      break;
+
+    case 'author':
+      $variables['#attached']['library'][] = 'astro_public/author';
+      if (!isset($variables['content']['field_comments'])) {
+        $variables['astro_comments'] = $builder->commentsRender($node);
+      }
+      $variables['astro_comments_visible'] = $builder->commentsVisible($node);
+      $variables['#cache']['contexts'] = Cache::mergeContexts($variables['#cache']['contexts'] ?? [], ['user.permissions']);
+      $variables['#cache']['tags'] = Cache::mergeTags($variables['#cache']['tags'] ?? [], [
+        'node_list:event',
+        'comment_list',
+      ]);
+      break;
+
+    case 'page':
+      $variables['astro_doc'] = $builder->pageDoc($node);
+      $variables['#attached']['library'][] = 'astro_public/page';
+      $variables['#cache']['tags'] = Cache::mergeTags($variables['#cache']['tags'] ?? [], [
+        'node_list:page',
+        'route_match',
+      ]);
+      break;
+  }
+}
+
+/**
+ * Implements hook_preprocess_page().
+ *
+ * На /read и /shop заголовок h1 рисует шаблон модуля (с eyebrow и вступлением),
+ * поэтому системный блок заголовка страницы не выводим: иначе на странице
+ * окажется два h1. Сам <title> остаётся из маршрута («Читать», «Магазин»).
+ */
+function astro_public_preprocess_page(array &$variables): void {
+  $route = \Drupal::routeMatch()->getRouteName();
+  if (in_array($route, ['astro_public.read', 'astro_public.shop'], TRUE)) {
+    unset($variables['page']['content']['astro_page_title']);
+  }
+}

@@ -1,0 +1,24 @@
+uuid: a0236319-5fde-4988-86f2-cee04a4831be
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_quiz_result_intro
+    - node.type.quiz
+  module:
+    - text
+_core:
+  default_config_hash: dijh5w7EjzZmSCrrmu-ZjIkMVpcGo9fgkHrz0-s60aU
+id: node.quiz.field_quiz_result_intro
+field_name: field_quiz_result_intro
+entity_type: node
+bundle: quiz
+label: 'Вступление к результату'
+description: 'Текст перед блоком с результатом.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

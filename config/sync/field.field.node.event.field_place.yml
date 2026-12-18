@@ -1,0 +1,19 @@
+uuid: 274fb52e-33cd-4c3b-a740-ef6b0e114409
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_place
+    - node.type.event
+id: node.event.field_place
+field_name: field_place
+entity_type: node
+bundle: event
+label: 'Место / онлайн'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

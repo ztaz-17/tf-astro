@@ -1,0 +1,11 @@
+astro_quiz.personality.submit:
+  path: '/quiz/{node}/submit'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\astro_quiz\Controller\QuizPersonalityController::submit'
+    _title: 'Результат теста'
+  requirements:
+    _entity_access: 'node.view'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

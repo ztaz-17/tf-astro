@@ -1,0 +1,9 @@
+uuid: 1c7478a9-5d94-4c16-b296-45b72bf172c4
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Возрастная категория'
+vid: age_category
+description: null
+weight: 0
+new_revision: false

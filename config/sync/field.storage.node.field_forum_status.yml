@@ -1,0 +1,30 @@
+uuid: a99e7c44-9b01-4091-a6f6-25e298eb4fc5
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_forum_status
+field_name: field_forum_status
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: open
+      label: Открыта
+    -
+      value: closed
+      label: Закрыта
+    -
+      value: sticky
+      label: Закреплена
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

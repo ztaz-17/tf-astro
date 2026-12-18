@@ -1,0 +1,9 @@
+name: 'Astro Points'
+type: module
+description: 'Геймификация: баллы за действия, суточные лимиты, уровни и журнал транзакций.'
+package: Astrovityanka
+core_version_requirement: ^11
+configure: astro_points.settings
+dependencies:
+  - drupal:field
+  - drupal:user

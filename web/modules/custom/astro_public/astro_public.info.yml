@@ -1,0 +1,13 @@
+name: 'Astro Public'
+type: module
+description: 'Публичные страницы «Читать» и «Магазин», витрина изданий, настройки UTM и встраивание опросов, конкурсов и квизов коротким кодом.'
+package: Astrovityanka
+core_version_requirement: ^11
+configure: astro_public.settings
+dependencies:
+  - drupal:node
+  - drupal:filter
+  - drupal:options
+  - drupal:link
+  - drupal:image
+  - drupal:text

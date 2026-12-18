@@ -1,0 +1,498 @@
+/**
+ * @file
+ * Вселенная: страница /universe и точка карты (node--universe-point).
+ *
+ * Слой поверх tokens.css и base.css, подключается библиотекой
+ * astro_universe/universe: контроллером на /universe и preprocess_node на
+ * полной странице точки. Содержит:
+ * - .ast-universe-* - шапка, фильтры, переключатель вида, пустые состояния;
+ * - .ast-map* - тёмная карта, орбиты, точки-пины и подсказки;
+ * - .ast-universe-card* - карточки списка точек;
+ * - .ast-universe-back - возврат к карте со страницы точки.
+ *
+ * Контракт с шаблонами: координаты точки приходят как --x/--y в процентах
+ * (клампятся в 6..94); пины и карточки несут data-type (location, hero,
+ * technology, science или term-{tid}) для фильтрации; неподходящие точки
+ * сервер и JS прячут через атрибут hidden (он глобально скрыт в base.css).
+ * Цвета и отступы - только из семантических токенов темы, поэтому карта
+ * живёт в .ast-theme-dark, а список - в светлом сценарии.
+ */
+
+/* ---- Шапка страницы ------------------------------------------------------ */
+.ast-universe-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-5);
+  align-items: end;
+  margin-bottom: var(--ast-space-8);
+}
+
+.ast-universe-head h1 {
+  margin-block: var(--ast-space-3);
+}
+
+.ast-universe-head .ast-lead {
+  max-width: 62ch;
+}
+
+.ast-universe-head__note {
+  margin: 0;
+  padding-inline-start: var(--ast-space-4);
+  border-inline-start: 2px solid var(--ast-link);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.55;
+}
+
+@media (min-width: 900px) {
+  .ast-universe-head {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .ast-universe-head__note {
+    margin-bottom: var(--ast-space-1);
+  }
+}
+
+/* ---- Фильтры и переключатель вида --------------------------------------- */
+.ast-universe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3) var(--ast-space-5);
+  margin-bottom: var(--ast-space-4);
+}
+
+.ast-universe-filters {
+  min-width: 0;
+}
+
+.ast-universe-filters .ast-chips {
+  margin: 0;
+}
+
+/* Переключатель «Карта / Список» нужен только с JS: без него карта и
+   список и так видны вместе. */
+.ast-universe-views {
+  display: none;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--ast-space-2);
+}
+
+.ast-universe.is-js .ast-universe-views {
+  display: flex;
+}
+
+.ast-universe-view {
+  gap: 6px;
+}
+
+.ast-universe-view svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ast-universe-mapwrap {
+  margin-bottom: var(--ast-space-10);
+}
+
+/* Вид «Список» скрывает только карту; карточки остаются. */
+.ast-universe[data-view='list'] .ast-universe-mapwrap {
+  display: none;
+}
+
+/* ---- Карта --------------------------------------------------------------- */
+.ast-map {
+  position: relative;
+  height: clamp(360px, 44vw, 540px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--ast-line-dark-soft);
+  border-radius: var(--ast-radius-cinematic);
+  background-color: var(--ast-space);
+  background-image: var(--ast-gradient-dark);
+  color: var(--ast-fg);
+}
+
+.ast-map__head {
+  position: absolute;
+  top: clamp(16px, 2.4vw, 24px);
+  left: clamp(16px, 2.6vw, 28px);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ast-map__sector {
+  margin: 0 0 4px;
+  color: var(--ast-link-dark);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+  letter-spacing: var(--ast-ls-eyebrow);
+  text-transform: uppercase;
+}
+
+.ast-map__title {
+  margin: 0;
+  color: var(--ast-text-bright);
+  font-family: var(--ast-font-display);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-map__count {
+  position: absolute;
+  top: clamp(16px, 2.4vw, 24px);
+  right: clamp(16px, 2.6vw, 28px);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Поле точек: заголовок и подсказка не пересекаются с пинами. */
+.ast-map__field {
+  position: absolute;
+  inset: 68px clamp(16px, 3vw, 32px) 44px;
+  z-index: 2;
+}
+
+@media (min-width: 768px) {
+  .ast-map__field {
+    inset: 76px clamp(20px, 3vw, 32px) 48px;
+  }
+}
+
+.ast-map__orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(150, 190, 255, 0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  pointer-events: none;
+}
+
+.ast-map__orbit--1 {
+  width: 72%;
+  height: 46%;
+}
+
+.ast-map__orbit--2 {
+  width: 46%;
+  height: 28%;
+  border-color: rgba(150, 190, 255, 0.26);
+}
+
+.ast-map__orbit--3 {
+  width: 96%;
+  height: 66%;
+  border-color: rgba(150, 190, 255, 0.09);
+}
+
+.ast-map__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background-color: var(--ast-ice);
+  box-shadow:
+    0 0 24px var(--ast-blue-wash),
+    0 0 80px var(--ast-blue);
+  pointer-events: none;
+}
+
+/* Точка: тач-зона 44px, видимый пин 32px с номером. */
+.ast-map-point {
+  position: absolute;
+  top: calc(var(--y, 50) * 1%);
+  left: calc(var(--x, 50) * 1%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ast-tap-min);
+  height: var(--ast-tap-min);
+  border-radius: var(--ast-radius-round);
+  color: var(--ast-text-bright);
+  text-decoration: none;
+  transform: translate(-50%, -50%);
+}
+
+.ast-map-point__pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(219, 233, 255, 0.55);
+  border-radius: var(--ast-radius-round);
+  background-color: rgba(47, 107, 255, 0.24);
+  color: var(--ast-text-bright);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: 0 0 20px rgba(47, 107, 255, 0.5);
+  transition:
+    transform var(--ast-dur) var(--ast-ease),
+    background-color var(--ast-dur) ease,
+    box-shadow var(--ast-dur) ease;
+}
+
+.ast-map-point:hover,
+.ast-map-point:focus-visible {
+  color: var(--ast-text-bright);
+  text-decoration: none;
+}
+
+.ast-map-point:hover .ast-map-point__pin,
+.ast-map-point:focus-visible .ast-map-point__pin {
+  background-color: var(--ast-blue-text);
+  box-shadow:
+    0 0 0 4px rgba(219, 233, 255, 0.18),
+    0 0 30px rgba(47, 107, 255, 0.75);
+  transform: scale(1.12);
+}
+
+.ast-map-point:focus-visible {
+  outline: 2px solid var(--ast-focus-dark);
+  outline-offset: 4px;
+}
+
+/* Подсказка точки: только hover/focus (на тач она не нужна: тап ведёт на
+   страницу точки, а названия есть в списке под картой). */
+.ast-map-point__tip {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 148px;
+  max-width: 220px;
+  padding: 10px 12px;
+  border: 1px solid var(--ast-line-dark-strong);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-space-deep);
+  color: var(--ast-text-bright);
+  text-align: left;
+  box-shadow: var(--ast-shadow-deep);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(-4px);
+  transition:
+    opacity var(--ast-dur) ease,
+    transform var(--ast-dur) ease,
+    visibility var(--ast-dur) ease;
+  pointer-events: none;
+}
+
+.ast-map-point:hover .ast-map-point__tip,
+.ast-map-point:focus-visible .ast-map-point__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ast-map-point__type {
+  color: var(--ast-link-dark);
+  font-size: var(--ast-fs-2xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.4;
+  letter-spacing: var(--ast-ls-tag);
+  text-transform: uppercase;
+}
+
+.ast-map-point__name {
+  color: var(--ast-text-bright);
+  font-size: var(--ast-fs-sm);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.35;
+}
+
+/* Краевые точки: тултип не вылезает за карту (классы ставит шаблон:
+   --right при x >= 68, --up при y >= 70). */
+.ast-map-point--right .ast-map-point__tip {
+  right: -10px;
+  left: auto;
+  transform: translateY(-4px);
+}
+
+.ast-map-point--right:hover .ast-map-point__tip,
+.ast-map-point--right:focus-visible .ast-map-point__tip {
+  transform: translateY(0);
+}
+
+.ast-map-point--up .ast-map-point__tip {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+
+.ast-map__hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 4;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--ast-line-dark-soft);
+  border-radius: var(--ast-radius-pill);
+  background-color: rgba(5, 15, 35, 0.55);
+  color: var(--ast-text-dim);
+  font-size: var(--ast-fs-2xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Точки есть, но при выбранном фильтре ни одна не нанесена на карту. */
+.ast-map__empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  max-width: min(320px, calc(100% - 32px));
+  margin: 0;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-line-dark);
+  border-radius: var(--ast-radius-md);
+  background-color: rgba(5, 15, 35, 0.78);
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ---- Список точек -------------------------------------------------------- */
+.ast-universe .ast-universe-list__head {
+  margin-bottom: var(--ast-space-6);
+}
+
+.ast-universe-cards {
+  align-items: stretch;
+}
+
+.ast-universe-card {
+  height: 100%;
+}
+
+.ast-universe-card .ast-universe-card__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ast-space-mid);
+  background-image: linear-gradient(140deg, var(--ast-space-mid) 0%, var(--ast-space-soft) 60%, var(--ast-blue-deep) 100%);
+}
+
+.ast-universe-card__fallback {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ast-universe-card__fallback::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 70%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(219, 233, 255, 0.22);
+  border-radius: 50%;
+}
+
+.ast-universe-card__fallback::after {
+  content: '';
+  position: absolute;
+  bottom: -22%;
+  left: 16%;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--ast-ink-200) 0%, var(--ast-blue) 40%, var(--ast-space-mid) 78%);
+  box-shadow: 0 0 40px rgba(47, 107, 255, 0.4);
+}
+
+.ast-universe-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3);
+}
+
+.ast-universe-card__num {
+  color: var(--ast-link);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-xs);
+  font-weight: var(--ast-fw-medium);
+  letter-spacing: 0.04em;
+}
+
+.ast-universe-card .ast-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.ast-universe-card .ast-card__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.ast-universe-card__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+  line-height: 1.45;
+}
+
+.ast-universe-card .ast-card__footer {
+  margin-top: auto;
+}
+
+.ast-universe-empty {
+  margin-top: var(--ast-space-2);
+}
+
+.ast-universe-map-empty {
+  margin-bottom: var(--ast-space-8);
+}
+
+/* ---- Страница точки карты ------------------------------------------------ */
+/* Тёмная шапка точки: общий паттерн с событием, поэтому только отступы и
+   заголовок; цвет и радиус даёт .ast-card--contest. */
+.ast-point-hero .ast-card__body {
+  gap: var(--ast-space-4);
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.ast-point-hero__top.ast-cluster {
+  gap: var(--ast-space-2) var(--ast-space-3);
+}
+
+.ast-point-hero .ast-node__title {
+  color: var(--ast-text-bright);
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+}
+
+/* Кнопка «Назад к карте» в конце статьи (обёртка .ast-cluster). */
+.ast-universe-back {
+  margin-top: var(--ast-space-6);
+}

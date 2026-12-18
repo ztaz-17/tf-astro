@@ -1,0 +1,41 @@
+uuid: 9f40394f-67a0-40b8-b2f5-18d69cd1b240
+langcode: ru
+status: true
+dependencies:
+  config:
+    - filter.format.filtered_html
+    - node.type.article
+    - node.type.contest_entry
+    - node.type.forum_topic
+    - node.type.universe_point
+  module:
+    - astro_contest
+    - astro_moderation
+    - astro_poll
+    - comment
+    - filter
+    - node
+    - system
+id: moderator
+label: Модератор
+weight: 3
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access comments'
+  - 'access content overview'
+  - 'administer comments'
+  - 'edit any article content'
+  - 'edit any contest_entry content'
+  - 'edit any forum_topic content'
+  - 'edit any universe_point content'
+  - 'export astro_poll results'
+  - 'moderate comments'
+  - 'moderate contests'
+  - 'moderate forum'
+  - 'post comments'
+  - 'report comments'
+  - 'report contest entries'
+  - 'report forum topics'
+  - 'skip comment approval'
+  - 'use text format filtered_html'

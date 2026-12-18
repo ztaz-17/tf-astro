@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:#eaf2ff;padding:42px 0 54px}
+.mobile-title{text-align:center;margin-bottom:30px}
+.mobile-title h1{font-family:'Unbounded',sans-serif;font-size:32px;letter-spacing:-.045em;font-weight:500;margin:0 0 8px}
+.mobile-title p{font-size:13px;color:var(--muted);margin:0}
+.phones{display:flex;justify-content:center;gap:34px;align-items:flex-start}
+.phone-col{text-align:center}
+.phone-col > span{display:block;font-size:12px;color:#5b6f8f;margin-bottom:12px;letter-spacing:.06em}
+.phone{width:376px;height:776px;background:#071226;border-radius:52px;padding:12px;box-shadow:0 28px 70px rgba(7,25,58,.22);position:relative}
+.screen{width:100%;height:100%;border-radius:42px;overflow:hidden;background:white;position:relative}
+.statusbar{height:36px;position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11px;font-weight:600}
+.statusbar.dark{color:white}.statusbar.light{color:var(--text)}
+.notch{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:96px;height:24px;background:#071226;border-radius:20px;z-index:8}
+.m-header{height:58px;padding:32px 18px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:4}
+.m-header.dark{background:rgba(6,20,47,.75);color:white}
+.m-header.light{background:white;color:var(--text);border-bottom:1px solid var(--line)}
+.m-brand{font-family:'Unbounded',sans-serif;font-size:11px;letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+.m-brand .brand-mark{width:20px;height:20px}.m-brand .brand-mark:before{left:5px;top:5px;width:8px;height:8px}.m-brand .brand-mark:after{left:-3px;top:8px;width:26px;height:6px}
+.m-burger{display:flex;flex-direction:column;gap:4px}.m-burger i{width:18px;height:1px;background:currentColor;display:block}
+.m-hero{background:#06142f url('../assets/starfield.jpg') center/cover;color:white;min-height:694px;padding:20px 20px 0;position:relative;overflow:hidden}
+.m-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,14,35,.9),rgba(4,14,35,.2));z-index:0}
+.m-hero > *{position:relative;z-index:2}
+.m-hero .eyebrow{font-size:9px;letter-spacing:.13em;margin-top:24px}
+.m-hero h1{font-family:'Unbounded',sans-serif;font-size:32px;line-height:1.02;letter-spacing:-.06em;font-weight:500;margin:12px 0 8px}
+.m-hero .sub{font-size:16px;line-height:1.3;color:#d6e6ff;font-weight:500;margin-bottom:12px}
+.m-hero p{font-size:11px;line-height:1.55;color:#aec4e4;margin:0 0 24px}
+.m-cover{position:relative;display:block;width:180px;margin:16px auto 14px;transform:rotate(5deg);box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:6px;z-index:2;opacity:.96}
+.m-hero .btn{width:100%;padding:13px 10px;font-size:12px;position:relative;z-index:3}
+.m-hero-meta{display:flex;gap:22px;margin-top:22px;font-size:10px;color:#a8bede;position:relative;z-index:3}
+.m-hero-meta b{display:block;font-family:'Unbounded',sans-serif;font-size:14px;color:white;font-weight:400;margin-bottom:2px}
+.m-quiz{background:linear-gradient(160deg,#0a2350,#1b4b9a);min-height:740px;padding:56px 22px 20px;color:white;position:relative;overflow:hidden}
+.m-quiz:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.12);right:-140px;top:40px}
+.m-quiz .label{font-size:9px;letter-spacing:.14em;color:#9fc1ff}
+.m-quiz h1{font-family:'Unbounded',sans-serif;font-size:38px;letter-spacing:-.06em;line-height:1.05;font-weight:500;margin:36px 0 10px}
+.m-quiz h1 small{display:block;font-family:'Golos Text',sans-serif;font-size:12px;letter-spacing:0;font-weight:400;color:#b6cdee;margin-bottom:12px}
+.m-quiz .desc{font-size:12px;line-height:1.65;color:#c8d9f4;max-width:280px}
+.m-result-badge{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#6a9aff,#2f6bff);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:23px;border:2px solid rgba(255,255,255,.3);margin:34px 0 20px;box-shadow:0 0 45px rgba(47,107,255,.55)}
+.m-tags{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 28px}
+.m-tags span{font-size:10px;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.07);color:#d9e8ff}
+.m-quiz .btn{width:100%;font-size:12px;padding:13px}
+.m-passport{background:var(--paper);min-height:740px;padding:72px 18px 0}
+.m-passport-head{background:#06142f url('../assets/starfield.jpg') center/cover;border-radius:20px;padding:20px;color:white;position:relative;overflow:hidden}
+.m-passport-head:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,rgba(4,14,35,.8),rgba(4,14,35,.2));z-index:0}
+.m-passport-head > *{position:relative;z-index:2}
+.m-passport-head .row{display:flex;align-items:center;gap:12px}
+.m-big-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#6a9aff,#2f6bff);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:14px;border:2px solid rgba(255,255,255,.3);flex:none}
+.m-passport-head h2{font-family:'Unbounded',sans-serif;font-size:19px;letter-spacing:-.04em;font-weight:500;margin:0 0 3px}
+.m-passport-head small{font-size:9px;color:#a8c2e5}
+.m-progress{height:6px;background:rgba(255,255,255,.13);border-radius:999px;margin-top:18px;overflow:hidden}
+.m-progress span{display:block;width:64%;height:100%;background:linear-gradient(90deg,#4f81ed,#9ac6ff)}
+.m-passport-head .next{font-size:9px;color:#aac5e8;margin-top:8px}
+.m-badges{display:flex;gap:7px;margin:18px 0;flex-wrap:wrap}
+.m-badge{width:52px;height:52px;border-radius:14px;background:white;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--blue)}
+.m-badge.locked{opacity:.35}
+.m-section-title{font-size:12px;font-weight:600;margin:22px 0 10px}
+.m-ach{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:8px}
+.m-ach .ico{width:30px;height:30px;border-radius:50%;background:#eaf2ff;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:12px}
+.m-ach strong{display:block;font-size:11px;font-weight:600}
+.m-ach small{font-size:9px;color:var(--muted)}
+</style></head>
+<body>
+<div class="mobile-title"><h1>Мобильная версия</h1><p>Тот же мир, но в кармане. Ключевые сценарии адаптированы под экран смартфона.</p></div>
+<div class="phones">
+  <div class="phone-col"><span>ГЛАВНАЯ</span><div class="phone"><div class="screen">
+    <div class="statusbar dark"><span>9:41</span><span>•••</span></div><div class="notch"></div>
+    <div class="m-header dark"><div class="m-brand"><span class="brand-mark"></span>АСТРОВИТЯНКА</div><div class="m-burger"><i></i><i></i><i></i></div></div>
+    <div class="m-hero">
+      <div class="eyebrow light"><span class="dot"></span>НОВОЕ ИЗДАНИЕ</div>
+      <h1>Астровитянка</h1>
+      <div class="sub">Космический Маугли возвращается</div>
+      <p>История о науке, дружбе и выборе. Новое издание в двух книгах.</p>
+      <img class="m-cover" src="../assets/book1.png">
+      <button class="btn btn-primary">Оформить предзаказ</button>
+      <div class="m-hero-meta"><div><b>4 000 ₽</b>комплект</div><div><b>2 книги</b>в комплекте</div><div><b>2252</b>год</div></div>
+    </div>
+  </div></div></div>
+  <div class="phone-col"><span>КВИЗ</span><div class="phone"><div class="screen">
+    <div class="statusbar dark"><span>9:41</span><span>•••</span></div><div class="notch"></div>
+    <div class="m-quiz">
+      <div class="label">ТВОЙ КОСМИЧЕСКИЙ ПАСПОРТ</div>
+      <div class="m-result-badge">Н</div>
+      <h1><small>Результат теста</small>Ты — Никки</h1>
+      <div class="desc">Ты мыслишь быстрее, чем другие успевают задать вопрос. Тебе интересно, как устроен мир, и ты не боишься идти против правил, если они не работают.</div>
+      <div class="m-tags"><span>Стратег</span><span>Исследователь</span><span>Самостоятельность</span></div>
+      <button class="btn btn-light">Получить паспорт</button>
+    </div>
+  </div></div></div>
+  <div class="phone-col"><span>КОСМИЧЕСКИЙ ПАСПОРТ</span><div class="phone"><div class="screen">
+    <div class="statusbar light"><span>9:41</span><span>•••</span></div><div class="notch"></div>
+    <div class="m-header light"><div class="m-brand"><span class="brand-mark"></span>АСТРОВИТЯНКА</div><div class="m-burger"><i></i><i></i><i></i></div></div>
+    <div class="m-passport">
+      <div class="m-passport-head"><div class="row"><div class="m-big-avatar">КН</div><div><h2>Капитан Нова</h2><small>Пилот II • 2 840 баллов</small></div></div><div class="m-progress"><span></span></div><div class="next">До звания «Командор» осталось 160 баллов</div></div>
+      <div class="m-badges"><div class="m-badge">✦</div><div class="m-badge">☄</div><div class="m-badge">✓</div><div class="m-badge">✎</div><div class="m-badge locked">★</div></div>
+      <div class="m-section-title">Мои достижения</div>
+      <div class="m-ach"><div class="ico">✦</div><div><strong>Первый шаг</strong><small>25.10.2026</small></div></div>
+      <div class="m-ach"><div class="ico">☄</div><div><strong>Хранитель мира</strong><small>10 статей прочитано</small></div></div>
+      <div class="m-ach"><div class="ico">✓</div><div><strong>Знаток</strong><small>Квиз на 100%</small></div></div>
+    </div>
+  </div></div></div>
+</div>
+</body></html>

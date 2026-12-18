@@ -1,0 +1,31 @@
+astro_contest.settings:
+  type: config_object
+  label: 'Настройки конкурсов'
+  mapping:
+    jury_weight:
+      type: integer
+      label: 'Вес балла жюри в смешанной модели (0-100)'
+    vote_weight:
+      type: integer
+      label: 'Вес голосов в смешанной модели (0-100)'
+    vote_min_account_age_hours:
+      type: integer
+      label: 'Минимальный возраст аккаунта для голосования, часов (0 - выключено)'
+    vote_change_limit:
+      type: integer
+      label: 'Сколько раз можно сменить голос за окно (0 - без ограничения)'
+    vote_change_window:
+      type: integer
+      label: 'Окно ограничения смены голоса, секунд'
+    default_criteria:
+      type: string
+      label: 'Критерии оценки по умолчанию (по одному в строке: Название|максимум)'
+    entry_max_length:
+      type: integer
+      label: 'Максимальная длина описания работы, знаков'
+    entry_max_file_mb:
+      type: integer
+      label: 'Максимальный размер файла работы, МБ'
+    entry_limit_per_contest:
+      type: integer
+      label: 'Лимит работ от одного участника на конкурс'

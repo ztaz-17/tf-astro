@@ -1,0 +1,30 @@
+actions:
+  register:
+    label: Регистрация
+  confirm_email:
+    label: 'Подтверждение email'
+  comment:
+    label: Комментарий
+  forum_topic:
+    label: 'Новая тема на форуме'
+  forum_reply:
+    label: 'Ответ на форуме'
+  poll_vote:
+    label: 'Голос в опросе'
+  quiz:
+    label: 'Пройденный квиз'
+  contest_entry:
+    label: 'Работа на конкурс'
+  contest_win:
+    label: 'Победа в конкурсе'
+levels:
+  -
+    name: Кадет
+  -
+    name: Юнга
+  -
+    name: Штурман
+  -
+    name: Астронавигатор
+  -
+    name: Легенда

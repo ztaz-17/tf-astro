@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+body{background:var(--paper)}
+.contest-hero{position:relative;overflow:hidden;background:#06142f url('../assets/starfield.jpg') center/cover;color:white;padding:58px 0 50px}
+.contest-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,14,35,.95),rgba(4,14,35,.48));z-index:0}
+.contest-hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1fr 360px;gap:60px;align-items:center}
+.contest-hero h1{font-family:'Unbounded',sans-serif;font-size:64px;line-height:1.02;letter-spacing:-.06em;margin:16px 0 16px;font-weight:500}
+.contest-hero p{font-size:16px;line-height:1.65;color:#bfd1f2;max-width:620px;margin:0 0 26px}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap}
+.meta-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:10px 16px;font-size:12px;color:#dce9ff}
+.meta-pill b{color:#fff;font-weight:600}
+.prize-card{background:rgba(255,255,255,.97);color:var(--text);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.prize-card h3{font-family:'Unbounded',sans-serif;font-size:22px;letter-spacing:-.04em;font-weight:500;margin:0 0 16px}
+.prize-card ul{list-style:none;padding:0;margin:0 0 20px;font-size:13px;color:#516381;line-height:1.9}
+.prize-card li:before{content:"✦";color:var(--blue);margin-right:8px}
+.content{padding:34px 0 70px}
+.section-title{display:flex;align-items:flex-end;justify-content:space-between;margin:0 0 20px}
+.section-title h2{font-family:'Unbounded',sans-serif;font-size:28px;letter-spacing:-.04em;font-weight:500;margin:0}
+.section-title span{font-size:13px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:30px}
+.step{background:white;border:1px solid var(--line);border-radius:18px;padding:20px}
+.step small{font-family:'Unbounded',sans-serif;font-size:11px;color:var(--blue)}
+.step h4{font-size:15px;margin:12px 0 8px;font-weight:600}
+.step p{font-size:12px;color:var(--muted);line-height:1.55;margin:0}
+.entries{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.entry{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.entry-art{height:230px;position:relative;overflow:hidden}
+.entry-art.e1{background:radial-gradient(circle at 28% 35%,#c6deff 0 7%,transparent 8%),radial-gradient(circle at 70% 60%,#6a9aff 0 13%,transparent 14%),linear-gradient(135deg,#071a3d,#2f6bff)}
+.entry-art.e2{background:radial-gradient(circle at 58% 40%,#b9dcff 0 15%,transparent 16%),radial-gradient(circle at 28% 68%,#3157b8 0 18%,transparent 19%),linear-gradient(135deg,#0a2350,#1a2f71)}
+.entry-art.e3{background:radial-gradient(circle at 35% 40%,#b3f1e4 0 9%,transparent 10%),radial-gradient(circle at 70% 35%,#fac56c 0 5%,transparent 6%),linear-gradient(135deg,#0b254d,#17506a)}
+.entry-art:before{content:"";position:absolute;left:50%;top:50%;width:330px;height:330px;border:1px solid rgba(255,255,255,.25);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}
+.entry-art:after{content:"";position:absolute;left:50%;top:50%;width:220px;height:90px;border:1px solid rgba(255,255,255,.22);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}
+.entry-body{padding:20px}
+.entry-body .tag{font-size:10px;letter-spacing:.1em;color:var(--blue);text-transform:uppercase;font-weight:600}
+.entry-body h3{font-size:17px;margin:9px 0 6px;font-weight:600}
+.entry-body p{font-size:12px;color:var(--muted);margin:0 0 18px}
+.entry-bottom{display:flex;align-items:center;justify-content:space-between}
+.entry-author{font-size:11px;color:var(--muted)}
+.vote-btn{border:1px solid var(--line);background:#f6f9ff;border-radius:999px;padding:8px 14px;font-size:11px;font-weight:600;color:var(--blue)}
+.jury-row{display:flex;gap:10px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid #e6eefb;font-size:12px;color:#667894}
+</style></head>
+<body>
+<header class="topbar light">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark"></span>АСТРОВИТЯНКА</div>
+    <nav class="nav"><span>Книга</span><span>Вселенная</span><span>Читать</span><span>Автор</span><span>Сообщество</span><span style="color:#2f6bff;font-weight:600">Конкурсы</span><span>Магазин</span></nav>
+    <div class="tools"><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg></span><span class="icon-circle" style="color:#607392"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></span><button class="btn btn-outline btn-sm">Войти</button></div>
+  </div>
+</header>
+<section class="contest-hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow light"><span class="dot"></span>КОНКУРС • ПРИЁМ РАБОТ ОТКРЫТ</div>
+      <h1>Мой космический дом</h1>
+      <p>Придумай планету, станцию или целую цивилизацию, в которой хотел бы оказаться. Рисунок, рассказ или комикс — выбирай формат и покажи свой мир.</p>
+      <div class="meta-row"><div class="meta-pill">Приём работ: <b>15.01 – 10.02.2027</b></div><div class="meta-pill">Голосование: <b>11.02 – 25.02.2027</b></div><div class="meta-pill">Итоги: <b>01.03.2027</b></div></div>
+    </div>
+    <div class="prize-card"><h3>Что можно получить</h3><ul><li>Комплект книг с автографом автора</li><li>Публикация работы на главной странице</li><li>Значок и звание в космическом паспорте</li><li>Приглашение на онлайн-встречу с автором</li></ul><button class="btn btn-primary" style="width:100%">Подать работу</button></div>
+  </div>
+</section>
+<main class="content wrap">
+  <div class="section-title"><h2>Как проходит конкурс</h2><span>4 шага от идеи до победы</span></div>
+  <div class="steps">
+    <div class="step"><small>01</small><h4>Придумай</h4><p>Планету, станцию, существо или город будущего. Главное — чтобы идея работала.</p></div>
+    <div class="step"><small>02</small><h4>Создай</h4><p>Нарисуй, напиши рассказ или собери комикс. Работу можно подписать и добавить описание.</p></div>
+    <div class="step"><small>03</small><h4>Отправь</h4><p>Загрузи работу в личном кабинете. Модератор проверит её и опубликует на странице конкурса.</p></div>
+    <div class="step"><small>04</small><h4>Побеждай</h4><p>Жюри и читатели выбирают лучшие работы. Итоги и призы — 1 марта 2027 года.</p></div>
+  </div>
+  <div class="section-title"><h2>Работы участников</h2><span>Опубликовано 37 работ</span></div>
+  <div class="entries">
+    <article class="entry"><div class="entry-art e1"></div><div class="entry-body"><span class="tag">Рисунок • 12–15 лет</span><h3>Город на кольцах Сатурна</h3><p>Город, который держится на орбитальных кольцах и собирает энергию штормов.</p><div class="entry-bottom"><span class="entry-author">Аврора, 14 лет</span><button class="vote-btn">♡ 128</button></div></div></article>
+    <article class="entry"><div class="entry-art e2"></div><div class="entry-body"><span class="tag">Рассказ • 16–18 лет</span><h3>Смотритель маяка</h3><p>История о станции на краю пояса астероидов, где никто не верит в одиночество.</p><div class="entry-bottom"><span class="entry-author">Капитан Нова</span><button class="vote-btn">♡ 96</button></div></div></article>
+    <article class="entry"><div class="entry-art e3"></div><div class="entry-body"><span class="tag">Комикс • 19+</span><h3>Дневник Робби</h3><p>Неделя из жизни компьютера класса A10, который учится понимать людей.</p><div class="entry-bottom"><span class="entry-author">Мира</span><button class="vote-btn">♡ 74</button></div></div></article>
+  </div>
+  <div class="jury-row"><div class="avatar" style="width:30px;height:30px;margin:0;background:#dfe9ff;color:#2f6bff;border:0;font-size:10px">А</div><div class="avatar" style="width:30px;height:30px;margin-left:-8px;background:#dbe9ff;color:#2f6bff;border:0;font-size:10px">М</div><div class="avatar" style="width:30px;height:30px;margin-left:-8px;background:#e8e1ff;color:#6a4dcc;border:0;font-size:10px">Е</div><span>В жюри — автор, редактор и художник нового издания. Оценки по трём критериям: идея, исполнение, научная достоверность.</span></div>
+</main>
+<footer class="footer"><div class="wrap"><div>© 2026 Астровитянка. Книжный проект Terra Fantastica</div><div>Политика конфиденциальности • Правила сообщества • Контакты</div></div></footer>
+</body></html>

@@ -1,0 +1,1391 @@
+<?php
+
+/**
+ * @file
+ * Хуки модуля Astro Forum: страницы форума, тема, форма темы и ответы.
+ */
+
+declare(strict_types=1);
+
+use Drupal\astro_forum\Service\ForumGuard;
+use Drupal\astro_forum\Service\ForumManager;
+use Drupal\comment\CommentInterface;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityFormInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\file\FileInterface;
+use Drupal\node\NodeInterface;
+use Drupal\node\NodeTypeInterface;
+use Drupal\taxonomy\TermInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function astro_forum_theme($existing, $type, $theme, $path): array {
+  return [
+    'astro_forum_index' => [
+      'variables' => [
+        'categories' => [],
+        'stats' => [],
+        'latest_topics' => [],
+        'members' => [],
+        'guest' => FALSE,
+        'create_url' => NULL,
+        'login_url' => NULL,
+        'register_url' => NULL,
+        'rules_url' => NULL,
+        'search_action' => NULL,
+      ],
+      'template' => 'forum-index',
+    ],
+    'astro_forum_forum' => [
+      'variables' => [
+        'forum' => [],
+        'category' => NULL,
+        'topics' => [],
+        'sort' => 'new',
+        'sort_links' => [],
+        'stats' => [],
+        'members' => [],
+        'guest' => FALSE,
+        'create_url' => NULL,
+        'login_url' => NULL,
+        'register_url' => NULL,
+        'rules_url' => NULL,
+        'search_action' => NULL,
+        'pager' => [],
+      ],
+      'template' => 'forum-forum',
+    ],
+    'astro_forum_search' => [
+      'variables' => [
+        'q' => '',
+        'forum' => NULL,
+        'forum_options' => [],
+        'results' => [],
+        'total' => 0,
+        'error' => '',
+        'prompt' => FALSE,
+        'pager' => NULL,
+        'search_action' => NULL,
+        'reset_url' => NULL,
+        'all_forums_url' => NULL,
+        'empty_query_url' => NULL,
+      ],
+      'template' => 'forum-search',
+    ],
+    'astro_forum_move' => [
+      'variables' => [
+        'topic' => [],
+        'current_forum' => NULL,
+        'form' => [],
+        'cancel_url' => NULL,
+      ],
+      'template' => 'forum-move',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * Добавляет наш preprocess_page в конец списка: он должен выполниться после
+ * preprocess_page темы, чтобы поправить хлебные крошки и убрать системный
+ * заголовок на страницах форума.
+ */
+function astro_forum_theme_registry_alter(array &$theme_registry): void {
+  if (isset($theme_registry['page']['preprocess functions']) && is_array($theme_registry['page']['preprocess functions'])) {
+    $function = 'astro_forum_preprocess_page_after';
+    if (!in_array($function, $theme_registry['page']['preprocess functions'], TRUE)) {
+      $theme_registry['page']['preprocess functions'][] = $function;
+    }
+  }
+}
+
+/**
+ * Preprocess страницы: хлебные крошки форума, заголовок, библиотека.
+ */
+function astro_forum_preprocess_page_after(array &$variables): void {
+  try {
+    $route_match = \Drupal::routeMatch();
+    $route = (string) ($route_match->getRouteName() ?? '');
+  }
+  catch (\Throwable $e) {
+    return;
+  }
+
+  $home = ['text' => 'Главная', 'url' => _astro_forum_home_url()];
+  $community = static fn(bool $link): array => [
+    'text' => 'Сообщество',
+    'url' => $link ? Url::fromRoute('astro_forum.index')->toString() : NULL,
+  ];
+
+  $trail = NULL;
+  $remove_title = FALSE;
+  $attach = FALSE;
+  $node = NULL;
+
+  if ($route === 'entity.node.canonical') {
+    $candidate = $route_match->getParameter('node');
+    if ($candidate instanceof NodeInterface && $candidate->bundle() === ForumManager::BUNDLE) {
+      $node = $candidate;
+    }
+  }
+  elseif ($route === 'node.add') {
+    $nodeType = $route_match->getParameter('node_type');
+    $bundle = $nodeType instanceof NodeTypeInterface ? $nodeType->id() : (string) $nodeType;
+    if ($bundle === ForumManager::BUNDLE) {
+      $trail = [
+        $home,
+        $community(TRUE),
+        ['text' => 'Новая тема', 'url' => NULL],
+      ];
+      $remove_title = TRUE;
+      $attach = TRUE;
+    }
+  }
+  elseif ($route === 'entity.node.edit_form') {
+    $candidate = $route_match->getParameter('node');
+    if ($candidate instanceof NodeInterface && $candidate->bundle() === ForumManager::BUNDLE) {
+      $node = $candidate;
+      $forum = _astro_forum_node_forum($candidate);
+      $trail = [$home, $community(TRUE)];
+      if ($forum) {
+        $trail[] = ['text' => (string) $forum->label(), 'url' => _astro_forum_manager()->forumUrl((int) $forum->id())];
+      }
+      $trail[] = ['text' => (string) $candidate->label(), 'url' => $candidate->toUrl('canonical')->toString()];
+      $trail[] = ['text' => 'Редактировать тему', 'url' => NULL];
+      $remove_title = TRUE;
+      $attach = TRUE;
+    }
+  }
+
+  if ($node instanceof NodeInterface) {
+    $forum = _astro_forum_node_forum($node);
+    $trail = [$home, $community(TRUE)];
+    if ($forum) {
+      $trail[] = ['text' => (string) $forum->label(), 'url' => _astro_forum_manager()->forumUrl((int) $forum->id())];
+    }
+    $trail[] = ['text' => (string) $node->label(), 'url' => NULL];
+    $attach = TRUE;
+  }
+  elseif ($route === 'astro_forum.index') {
+    $trail = [$home, $community(FALSE)];
+    $remove_title = TRUE;
+    $attach = TRUE;
+  }
+  elseif ($route === 'astro_forum.forum') {
+    $term = $route_match->getParameter('tid');
+    if (!$term instanceof TermInterface) {
+      $term = $route_match->getParameter('tid') ? _astro_forum_manager()->loadForum((int) $route_match->getParameter('tid')) : NULL;
+    }
+    $trail = [$home, $community(TRUE)];
+    if ($term instanceof TermInterface) {
+      $trail[] = ['text' => (string) $term->label(), 'url' => NULL];
+    }
+    $remove_title = TRUE;
+    $attach = TRUE;
+  }
+  elseif ($route === 'astro_forum.search') {
+    $trail = [$home, $community(TRUE), ['text' => 'Поиск', 'url' => NULL]];
+    $remove_title = TRUE;
+    $attach = TRUE;
+  }
+  elseif ($route === 'astro_forum.topic_move') {
+    $candidate = $route_match->getParameter('node');
+    if ($candidate instanceof NodeInterface && $candidate->bundle() === ForumManager::BUNDLE) {
+      $forum = _astro_forum_node_forum($candidate);
+      $trail = [$home, $community(TRUE)];
+      if ($forum) {
+        $trail[] = ['text' => (string) $forum->label(), 'url' => _astro_forum_manager()->forumUrl((int) $forum->id())];
+      }
+      $trail[] = ['text' => (string) $candidate->label(), 'url' => $candidate->toUrl('canonical')->toString()];
+      $trail[] = ['text' => 'Перенести тему', 'url' => NULL];
+      $remove_title = TRUE;
+      $attach = TRUE;
+    }
+  }
+
+  if ($trail !== NULL) {
+    $variables['astro_breadcrumbs'] = $trail;
+  }
+  if ($remove_title && isset($variables['page']['content']) && is_array($variables['page']['content'])) {
+    unset($variables['page']['content']['astro_page_title']);
+  }
+  if ($attach) {
+    $variables['#attached']['library'][] = 'astro_forum/forum';
+    // Дополнительная страховка к request policy: запрещаем сохранять ответ в
+    // page cache и dynamic page cache (если он включён) для страниц форума.
+    try {
+      \Drupal::service('page_cache_kill_switch')->trigger();
+    }
+    catch (\Throwable $e) {
+      // Сервис есть в ядре; сбой не должен ломать страницу.
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function astro_forum_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  $viewMode = (string) ($variables['view_mode'] ?? '');
+  $variables['#attached']['library'][] = 'astro_forum/forum';
+  if ($viewMode === 'teaser') {
+    return;
+  }
+
+  $manager = _astro_forum_manager();
+  $guard = _astro_forum_guard();
+  $context = $manager->getTopicContext($node);
+
+  $nid = (int) $node->id();
+  static $counted = [];
+  $increment = $guard->shouldCountView($node, \Drupal::currentUser(), \Drupal::request());
+  if ($increment && !isset($counted[$nid])) {
+    $counted[$nid] = TRUE;
+    $context['views'] = $manager->registerView($node, TRUE);
+  }
+
+  foreach ($context as $key => $value) {
+    $variables[$key] = $value;
+  }
+  $variables['#cache']['contexts'][] = 'user';
+  $variables['#cache']['max-age'] = 0;
+  $variables['#cache']['tags'][] = 'node:' . $nid;
+}
+
+/**
+ * Implements hook_node_access().
+ *
+ * Модератор форума видит скрытые темы, чтобы восстановить их из панели.
+ */
+function astro_forum_node_access(NodeInterface $node, $op, AccountInterface $account): AccessResultInterface {
+  if ($node->bundle() === ForumManager::BUNDLE && $op === 'view' && !$node->isPublished() && $account->hasPermission('moderate forum')) {
+    return AccessResult::allowed()->cachePerPermissions()->addCacheableDependency($node);
+  }
+
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_preprocess_field().
+ *
+ * Настраивает блок ответов темы: заголовок «Ответы», пустые состояния,
+ * приглашение гостю, закрытую тему и подписи подписки.
+ */
+function astro_forum_preprocess_field(array &$variables): void {
+  $element = $variables['element'] ?? [];
+  if (($element['#field_type'] ?? '') !== 'comment' || ($element['#field_name'] ?? '') !== ForumManager::COMMENT_FIELD) {
+    return;
+  }
+  $items = $element['#items'] ?? NULL;
+  if (!$items instanceof FieldItemListInterface) {
+    return;
+  }
+  $entity = $items->getEntity();
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  if (!isset($variables['community']) || !is_array($variables['community'])) {
+    return;
+  }
+  $community = &$variables['community'];
+  $account = \Drupal::currentUser();
+  $isModerator = $account->hasPermission('moderate forum');
+  $canModerateComments = $isModerator || $account->hasPermission('administer comments') || $account->hasPermission('moderate comments');
+  $closed = $entity->hasField(ForumManager::FIELD_CLOSED) && !empty($entity->get(ForumManager::FIELD_CLOSED)->value);
+  $published = $entity->isPublished();
+  $hasComments = !empty($community['has_comments']);
+  $guest = $account->isAnonymous();
+
+  $community['title'] = 'Ответы';
+  $community['empty_title'] = 'Ответов пока нет';
+  $community['empty_text'] = 'Начните обсуждение: задайте вопрос или поделитесь мнением.';
+  $community['empty_cta'] = 'Ответить первым';
+  $community['comment_form_title'] = 'Ответить в теме';
+  $community['guest_text'] = $hasComments
+    ? 'Отвечать в темах могут только зарегистрированные читатели. Читать обсуждение можно без регистрации.'
+    : 'Ответов пока нет. Войдите, чтобы ответить первым.';
+  $community['login_label'] = 'Войти';
+  $community['register_label'] = 'Создать аккаунт';
+
+  if (!empty($community['subscribe']['#subscribe']) && is_array($community['subscribe']['#subscribe'])) {
+    $community['subscribe']['#subscribe'] = array_merge($community['subscribe']['#subscribe'], [
+      'label_subscribe' => 'Подписаться на тему',
+      'label_unsubscribe' => 'Отписаться от темы',
+      'note_subscribed' => 'Вы получите уведомление, когда в этой теме появится новый ответ.',
+      'note_unsubscribed' => 'Уведомления о новых ответах в этой теме приходить не будут.',
+      'message_subscribed' => 'Вы подписались на тему.',
+      'message_unsubscribed' => 'Вы отписались от темы.',
+      'message_error' => 'Не удалось изменить подписку. Попробуйте ещё раз.',
+      'aria' => 'Подписка на тему',
+    ]);
+  }
+
+  if ($guest) {
+    if (!$published || ($closed && !$hasComments)) {
+      $community['show'] = FALSE;
+      $community['guest'] = FALSE;
+      $community['can_post'] = FALSE;
+      unset($variables['comment_form']);
+      $variables['element'][0]['comment_form'] = [];
+      return;
+    }
+    if ($closed) {
+      $community['show'] = (bool) $hasComments;
+      $community['guest'] = FALSE;
+      $community['can_post'] = FALSE;
+      unset($variables['comment_form']);
+      $variables['element'][0]['comment_form'] = [];
+      return;
+    }
+    // Гость в открытой теме: показываем приглашение войти (в том числе в
+    // пустой теме - по требованиям 5B пустой блок ответов не скрываем).
+    $community['show'] = TRUE;
+    $community['guest'] = TRUE;
+    $community['can_post'] = FALSE;
+    $community['login_url'] = _astro_forum_route_url('user.login', [], '/user/login');
+    $community['register_url'] = _astro_forum_route_url('user.register', [], '/user/register');
+    unset($variables['comment_form']);
+    $variables['element'][0]['comment_form'] = [];
+    return;
+  }
+
+  if (!$published) {
+    $community['show'] = (bool) $hasComments;
+    $community['guest'] = FALSE;
+    $community['can_post'] = FALSE;
+    unset($variables['comment_form']);
+    $variables['element'][0]['comment_form'] = [];
+    return;
+  }
+
+  if ($closed && !$canModerateComments) {
+    $community['show'] = (bool) $hasComments;
+    $community['guest'] = FALSE;
+    $community['can_post'] = FALSE;
+    unset($variables['comment_form']);
+    $variables['element'][0]['comment_form'] = [];
+    return;
+  }
+}
+
+/**
+ * Implements hook_comment_view().
+ *
+ * В закрытой теме скрывает ссылку «Ответить» у комментариев (кроме
+ * модераторов).
+ */
+function astro_forum_comment_view(array &$build, CommentInterface $comment, EntityViewDisplayInterface $display, $view_mode): void {
+  $node = $comment->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  if (!_astro_forum_can_moderate_comments(\Drupal::currentUser()) && _astro_forum_is_closed($node)) {
+    unset($build['community_reply']);
+  }
+}
+
+/**
+ * Implements hook_preprocess_comment().
+ *
+ * Изображения ответа (field_comment_images) и скрытие «Ответить» в закрытой
+ * теме.
+ */
+function astro_forum_preprocess_comment(array &$variables): void {
+  $comment = $variables['comment'] ?? NULL;
+  if (!$comment instanceof CommentInterface) {
+    return;
+  }
+  $node = $comment->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if (isset($variables['community']) && is_array($variables['community'])) {
+    if (!_astro_forum_can_moderate_comments($account) && _astro_forum_is_closed($node)) {
+      unset($variables['community']['actions']['reply'], $variables['community']['reply_form']);
+    }
+  }
+  $deleted = !empty($variables['community']['deleted']);
+  if ($deleted) {
+    return;
+  }
+  $images = _astro_forum_manager()->collectImages($comment, ForumManager::FIELD_COMMENT_IMAGES);
+  if ($images === []) {
+    return;
+  }
+  $html = '<div class="ast-comment__images">';
+  foreach ($images as $image) {
+    $html .= '<figure class="ast-comment__image"><a href="' . Html::escape($image['full']) . '" target="_blank" rel="noopener noreferrer"><img src="' . Html::escape($image['src']) . '" alt="' . Html::escape($image['alt']) . '" loading="lazy" decoding="async"></a></figure>';
+  }
+  $html .= '</div>';
+
+  if (isset($variables['content']['comment_body']) && is_array($variables['content']['comment_body'])) {
+    $variables['content']['comment_body']['#suffix'] = ($variables['content']['comment_body']['#suffix'] ?? '') . $html;
+  }
+  else {
+    $variables['content']['astro_forum_images'] = ['#markup' => Markup::create($html)];
+  }
+  $variables['#cache']['tags'][] = 'comment:' . (int) $comment->id();
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function astro_forum_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  $object = $form_state->getFormObject();
+  if (!$object instanceof EntityFormInterface) {
+    return;
+  }
+  $entity = $object->getEntity();
+  if ($entity instanceof NodeInterface && $entity->bundle() === ForumManager::BUNDLE) {
+    _astro_forum_node_form_alter($form, $form_state, $entity);
+    return;
+  }
+  if ($entity instanceof CommentInterface) {
+    _astro_forum_comment_form_alter($form, $form_state, $entity);
+  }
+}
+
+/**
+ * Форма создания/редактирования темы.
+ */
+function _astro_forum_node_form_alter(array &$form, FormStateInterface $form_state, NodeInterface $node): void {
+  $isNew = $node->isNew();
+  $account = \Drupal::currentUser();
+  $manager = _astro_forum_manager();
+  $guard = _astro_forum_guard();
+  $settings = $manager->getSettings();
+  $form_state->set('astro_forum_is_new', $isNew);
+
+  $form['#attributes']['class'][] = 'ast-forum-form';
+  $form['#attributes']['class'][] = 'ast-card';
+  $form['#attached']['library'][] = 'astro_forum/forum';
+  $form['#cache']['max-age'] = 0;
+
+  _astro_forum_tune_image_validators($form, 'field_forum_images');
+
+  // Служебные поля скрываем: темой управляют форма и панель модератора.
+  foreach (['uid', 'created', 'changed', 'path', 'status', 'langcode', 'field_forum_comments', 'field_forum_status', 'field_forum_pinned', 'field_forum_closed', 'promote', 'sticky', 'revision', 'revision_log', 'menu', 'advanced', 'comment'] as $key) {
+    if (isset($form[$key])) {
+      $form[$key]['#access'] = FALSE;
+    }
+  }
+
+  // Заголовок страницы (системный блок заголовка убирает preprocess_page).
+  $headTitle = $isNew ? 'Новая тема' : 'Редактировать тему';
+  $headIntro = $isNew
+    ? 'Опишите вопрос или идею так, чтобы было понятно, о чём вы хотите поговорить.'
+    : 'Измените заголовок или текст темы. Форум и изображения можно поправить здесь же.';
+  $form['#prefix'] = '<div class="ast-forum-form-page"><header class="ast-forum__head"><p class="ast-eyebrow ast-eyebrow--dot">Форум</p><h1>' . $headTitle . '</h1><p class="ast-lead">' . $headIntro . '</p></header>';
+  $form['#suffix'] = '</div>';
+
+  // Форум: только дочерние термины, обязателен, предзаполнение ?forum=.
+  $options = $manager->getForumOptions();
+  if (isset($form['field_forum_category']['widget']) && is_array($form['field_forum_category']['widget'])) {
+    $widget = &$form['field_forum_category']['widget'];
+    $widget['#options'] = $options;
+    $widget['#empty_option'] = 'Выберите форум';
+    $widget['#required'] = TRUE;
+    $widget['#required_error'] = 'Выберите форум для темы.';
+    $widget['#weight'] = -20;
+    $widget['#title'] = 'Форум';
+    $widget['#description'] = 'Выберите раздел, где тема будет уместнее всего.';
+    $widget['#attributes']['class'][] = 'ast-select';
+    $widget['#wrapper_attributes']['class'][] = 'ast-field';
+    if ($isNew) {
+      $default = $widget['#default_value'] ?? [];
+      $currentTid = is_array($default) && $default !== [] ? (int) reset($default) : (int) $default;
+      if ($currentTid <= 0 || !isset($options[$currentTid])) {
+        $forumParam = (int) \Drupal::request()->query->get('forum', 0);
+        if ($forumParam > 0 && isset($options[$forumParam])) {
+          $widget['#default_value'] = [$forumParam];
+        }
+      }
+    }
+    else {
+      $widget['#disabled'] = TRUE;
+      $widget['#description'] = 'Форум меняется переносом темы: кнопка «Перенести» в панели модератора.';
+    }
+    unset($widget);
+  }
+  if (isset($form['field_forum_category'])) {
+    $form['field_forum_category']['#prefix'] = '<div class="ast-forum-form__section"><h2 class="ast-forum-form__section-title">Куда</h2>';
+    $form['field_forum_category']['#suffix'] = '</div>';
+    $form['field_forum_category']['#weight'] = -20;
+  }
+
+  // Заголовок: у string_textfield само поле лежит в widget[0]['value'].
+  if (isset($form['title']['widget'][0]['value']) && is_array($form['title']['widget'][0]['value'])) {
+    $t = &$form['title']['widget'][0]['value'];
+    $t['#title'] = 'Заголовок темы';
+    $t['#required_error'] = 'Напишите заголовок темы.';
+    $t['#placeholder'] = 'О чём хотите поговорить?';
+    $t['#description'] = 'Коротко и понятно: так тему заметят быстрее.';
+    $t['#attributes']['class'][] = 'ast-input';
+    $t['#attributes']['placeholder'] = 'О чём хотите поговорить?';
+    $t['#wrapper_attributes']['class'][] = 'ast-field';
+    unset($t);
+  }
+  if (isset($form['title'])) {
+    $form['title']['#weight'] = -10;
+    $form['title']['#prefix'] = '<div class="ast-forum-form__section"><h2 class="ast-forum-form__section-title">Тема и текст</h2>';
+  }
+
+  // Текст темы.
+  if (isset($form['field_forum_body']['widget'][0]) && is_array($form['field_forum_body']['widget'][0])) {
+    $b = &$form['field_forum_body']['widget'][0];
+    $b['#title'] = 'Текст темы';
+    $b['#required_error'] = 'Напишите текст темы.';
+    $b['#placeholder'] = 'Расскажите подробнее...';
+    $b['#description'] = 'Можно задать вопрос, поделиться мыслью о книге или показать идею для конкурса.';
+    $b['#rows'] = 8;
+    $b['#attributes']['class'][] = 'ast-textarea';
+    $b['#wrapper_attributes']['class'][] = 'ast-field';
+    unset($b);
+  }
+  if (isset($form['field_forum_body'])) {
+    $form['field_forum_body']['#weight'] = 0;
+    $form['field_forum_body']['#suffix'] = '</div>';
+  }
+
+  // Изображения темы.
+  if (isset($form['field_forum_images'])) {
+    $form['field_forum_images']['#weight'] = 10;
+    $form['field_forum_images']['#prefix'] = '<div class="ast-forum-form__section"><h2 class="ast-forum-form__section-title">Изображения</h2>';
+    $form['field_forum_images']['#suffix'] = '</div>';
+    if (isset($form['field_forum_images']['widget']) && is_array($form['field_forum_images']['widget'])) {
+      $w = &$form['field_forum_images']['widget'];
+      $w['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+      if (isset($w[0]['upload']) && is_array($w[0]['upload'])) {
+        $w[0]['upload']['#attributes']['accept'] = 'image/jpeg,image/png,image/webp';
+        $w[0]['upload']['#attributes']['class'][] = 'ast-input';
+        $w[0]['upload']['#attributes']['class'][] = 'ast-forum-form__file';
+      }
+      unset($w);
+    }
+  }
+
+  // Проверка и правила: капча и согласие при создании темы.
+  $showCaptcha = $isNew && !empty($settings['topic_captcha']);
+  $showRules = $isNew && $account->isAuthenticated() && !$guard->hasAcceptedRules((int) $account->id());
+  if ($showCaptcha || $showRules) {
+    $sectionOpen = '<div class="ast-forum-form__section"><h2 class="ast-forum-form__section-title">Проверка и правила</h2>';
+    $first = TRUE;
+    if ($showCaptcha) {
+      $captchaKey = 'astro_forum_captcha';
+      $captcha = NULL;
+      $userInput = $form_state->getUserInput();
+      $submittedToken = $userInput[$captchaKey]['token'] ?? NULL;
+      if (is_string($submittedToken) && $submittedToken !== '') {
+        $captcha = $guard->captchaFromToken($submittedToken);
+      }
+      $captcha ??= $guard->buildCaptcha();
+      $form[$captchaKey] = [
+        '#type' => 'container',
+        '#tree' => TRUE,
+        '#weight' => 20,
+        '#prefix' => $first ? $sectionOpen : '',
+      ];
+      $first = FALSE;
+      $form[$captchaKey]['token'] = [
+        '#type' => 'hidden',
+        '#value' => $captcha['token'],
+      ];
+      $form[$captchaKey]['answer'] = [
+        '#type' => 'textfield',
+        '#title' => $captcha['question'],
+        '#description' => $captcha['hint'],
+        '#placeholder' => $captcha['placeholder'],
+        '#required' => TRUE,
+        '#required_error' => 'Введите ответ на пример.',
+        '#size' => 6,
+        '#maxlength' => 4,
+        '#attributes' => [
+          'class' => ['ast-input', 'ast-captcha__input'],
+          'inputmode' => 'numeric',
+          'autocomplete' => 'off',
+          'aria-label' => $captcha['aria'],
+        ],
+        '#label_attributes' => ['class' => ['ast-captcha__label']],
+        '#wrapper_attributes' => ['class' => ['ast-field', 'ast-captcha']],
+      ];
+    }
+    if ($showRules) {
+      $rulesUrl = $manager->rulesUrl();
+      $changed = $guard->hasRulesRecord((int) $account->id());
+      $description = 'Я прочитал(а) <a href="' . Html::escape($rulesUrl) . '" target="_blank" rel="noopener noreferrer">правила форума</a> и понимаю, что тема может быть скрыта модератором при нарушении правил.';
+      if ($changed) {
+        $description .= ' <strong>Правила форума обновились. Подтвердите согласие ещё раз.</strong>';
+      }
+      $form['astro_forum_rules_accept'] = [
+        '#type' => 'checkbox',
+        '#title' => Markup::create('С правилами форума ознакомлен(а) и согласен(на)'),
+        '#description' => Markup::create($description),
+        '#weight' => 21,
+        '#prefix' => $first ? $sectionOpen : '',
+        '#suffix' => '</div>',
+        '#wrapper_attributes' => ['class' => ['ast-field', 'ast-forum-form__rules']],
+        '#attributes' => ['class' => ['ast-checkbox']],
+      ];
+      $first = FALSE;
+    }
+    elseif ($showCaptcha) {
+      $form['astro_forum_captcha']['#suffix'] = '</div>';
+    }
+  }
+
+  // Кнопки.
+  if (isset($form['actions']) && is_array($form['actions'])) {
+    $form['actions']['#weight'] = 100;
+    $form['actions']['#attributes']['class'][] = 'ast-forum-form__actions';
+  }
+  if (isset($form['actions']['submit']) && is_array($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = $isNew ? 'Опубликовать тему' : 'Сохранить изменения';
+    $form['actions']['submit']['#button_type'] = 'primary';
+    $form['actions']['submit']['#attributes']['class'][] = 'ast-btn';
+    $form['actions']['submit']['#attributes']['class'][] = 'ast-btn--primary';
+    $form['actions']['submit']['#submit'][] = 'astro_forum_topic_form_submit';
+  }
+  if (isset($form['actions']['preview']) && is_array($form['actions']['preview'])) {
+    $form['actions']['preview']['#value'] = 'Предпросмотр';
+    $form['actions']['preview']['#attributes']['class'][] = 'ast-btn';
+    $form['actions']['preview']['#attributes']['class'][] = 'ast-btn--secondary';
+  }
+  $cancelUrl = $manager->createTopicUrl();
+  $forumTid = 0;
+  if (!$isNew && $node->hasField(ForumManager::FIELD_FORUM) && !$node->get(ForumManager::FIELD_FORUM)->isEmpty()) {
+    $forumTid = (int) $node->get(ForumManager::FIELD_FORUM)->target_id;
+  }
+  elseif ($isNew) {
+    $forumTid = (int) \Drupal::request()->query->get('forum', 0);
+  }
+  if ($forumTid > 0 && $manager->loadForum($forumTid)) {
+    $cancelUrl = $manager->forumUrl($forumTid);
+  }
+  elseif ($forumTid <= 0) {
+    $cancelUrl = Url::fromRoute('astro_forum.index')->toString();
+  }
+  else {
+    $cancelUrl = Url::fromRoute('astro_forum.index')->toString();
+  }
+  $form['actions']['cancel'] = [
+    '#type' => 'link',
+    '#title' => 'Отмена',
+    '#url' => Url::fromUri('internal:' . _astro_forum_internal_path($cancelUrl)),
+    '#weight' => 30,
+    '#attributes' => ['class' => ['ast-btn', 'ast-btn--ghost']],
+  ];
+
+  $form['#validate'][] = 'astro_forum_topic_form_validate';
+  $form['#submit'][] = 'astro_forum_topic_form_submit';
+  $form['#after_build'][] = 'astro_forum_topic_form_after_build';
+}
+
+/**
+ * After-build формы темы: порядок полей и атрибуты загрузки изображений.
+ *
+ * EntityFormDisplay::processForm() возвращает полям веса из form display,
+ * а виджет файла создаёт input загрузки во время #process, поэтому финальные
+ * правки делаем здесь - после всех process-колбэков.
+ */
+function astro_forum_topic_form_after_build(array $form, FormStateInterface $form_state): array {
+  $form['field_forum_category']['#weight'] = -20;
+  $form['title']['#weight'] = -10;
+  $form['field_forum_body']['#weight'] = 0;
+  $form['field_forum_images']['#weight'] = 10;
+  if (isset($form['astro_forum_captcha'])) {
+    $form['astro_forum_captcha']['#weight'] = 20;
+  }
+  if (isset($form['astro_forum_rules_accept'])) {
+    $form['astro_forum_rules_accept']['#weight'] = 21;
+  }
+  if (isset($form['actions'])) {
+    $form['actions']['#weight'] = 100;
+  }
+
+  // Заголовок: подпись, подсказка и placeholder у самого поля.
+  if (isset($form['title']['widget'][0]['value']) && is_array($form['title']['widget'][0]['value'])) {
+    $t = &$form['title']['widget'][0]['value'];
+    $t['#title'] = 'Заголовок темы';
+    $t['#required_error'] = 'Напишите заголовок темы.';
+    $t['#description'] = 'Коротко и понятно: так тему заметят быстрее.';
+    $t['#placeholder'] = 'О чём хотите поговорить?';
+    $t['#attributes']['placeholder'] = 'О чём хотите поговорить?';
+    $t['#attributes']['class'][] = 'ast-input';
+    $t['#wrapper_attributes']['class'][] = 'ast-field';
+    unset($t);
+  }
+
+  // Текст темы.
+  if (isset($form['field_forum_body']['widget'][0]) && is_array($form['field_forum_body']['widget'][0])) {
+    $b = &$form['field_forum_body']['widget'][0];
+    $b['#title'] = 'Текст темы';
+    $b['#required_error'] = 'Напишите текст темы.';
+    $b['#placeholder'] = 'Расскажите подробнее...';
+    $b['#description'] = 'Можно задать вопрос, поделиться мыслью о книге или показать идею для конкурса.';
+    $b['#attributes']['placeholder'] = 'Расскажите подробнее...';
+    unset($b);
+  }
+
+  // Изображения темы: input загрузки создаётся виджетом в #process.
+  if (isset($form['field_forum_images']['widget'][0]['upload']) && is_array($form['field_forum_images']['widget'][0]['upload'])) {
+    $u = &$form['field_forum_images']['widget'][0]['upload'];
+    $u['#attributes']['accept'] = 'image/jpeg,image/png,image/webp';
+    $u['#attributes']['class'][] = 'ast-input';
+    $u['#attributes']['class'][] = 'ast-forum-form__file';
+    $u['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+    unset($u);
+  }
+  if (isset($form['field_forum_images']['widget'][0]) && is_array($form['field_forum_images']['widget'][0])) {
+    $form['field_forum_images']['widget'][0]['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+  }
+  if (isset($form['field_forum_images']['widget']) && is_array($form['field_forum_images']['widget'])) {
+    $form['field_forum_images']['widget']['#title'] = 'Прикрепить изображения';
+    $form['field_forum_images']['widget']['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+  }
+
+  return $form;
+}
+
+/**
+ * Форма ответа (комментария) к теме форума.
+ */
+function _astro_forum_comment_form_alter(array &$form, FormStateInterface $form_state, CommentInterface $comment): void {
+  $node = $comment->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    if (isset($form['field_comment_images'])) {
+      $form['field_comment_images']['#access'] = FALSE;
+    }
+    return;
+  }
+
+  $form['#attached']['library'][] = 'astro_forum/forum';
+  _astro_forum_tune_image_validators($form, 'field_comment_images');
+  // Ответы форума отправляются обычной формой: так работают изображения
+  // ответа и согласие с правилами (AJAX-контроллер их не передаёт).
+  unset($form['astro_community_ajax'], $form['astro_community_ajax_token']);
+  if (isset($form['#attributes']['data-astro-ajax-comment'])) {
+    unset($form['#attributes']['data-astro-ajax-comment']);
+  }
+
+  $isNew = $comment->isNew();
+  $account = \Drupal::currentUser();
+  $guard = _astro_forum_guard();
+  $isModerator = _astro_forum_can_moderate_comments($account);
+  $closed = _astro_forum_is_closed($node);
+
+  if ($isNew && $closed && !$isModerator) {
+    $form['#prefix'] = ($form['#prefix'] ?? '') . '<p class="ast-topic__notice ast-topic__notice--closed" role="status">Тема закрыта: новые ответы не принимаются.</p>';
+  }
+
+  // Текст ответа.
+  if (isset($form['comment_body']['widget'][0]) && is_array($form['comment_body']['widget'][0])) {
+    $w = &$form['comment_body']['widget'][0];
+    $w['#title'] = Markup::create('Ответ <span class="ast-label__req" aria-hidden="true">*</span>');
+    $w['#placeholder'] = 'Напишите ответ...';
+    $description = 'Пишите по делу и уважайте собеседников. Упоминание: @имя.';
+    $premoderate = (bool) \Drupal::config('astro_community.settings')->get('premoderate_new');
+    if (!$isModerator && $premoderate) {
+      $description .= ' Ответ появится после проверки модератором.';
+    }
+    $w['#description'] = $description;
+    $w['#attributes']['aria-required'] = 'true';
+    unset($w);
+  }
+
+  // Изображения ответа.
+  if (isset($form['field_comment_images'])) {
+    $form['field_comment_images']['#weight'] = 12;
+    $form['field_comment_images']['#prefix'] = '<div class="ast-comment-form__images">' . ($form['field_comment_images']['#prefix'] ?? '');
+    $form['field_comment_images']['#suffix'] = ($form['field_comment_images']['#suffix'] ?? '') . '</div>';
+    if (isset($form['field_comment_images']['widget'][0]) && is_array($form['field_comment_images']['widget'][0])) {
+      $w = &$form['field_comment_images']['widget'][0];
+      if (isset($w['upload']) && is_array($w['upload'])) {
+        $w['upload']['#attributes']['accept'] = 'image/jpeg,image/png,image/webp';
+        $w['upload']['#attributes']['class'][] = 'ast-input';
+        $w['upload']['#attributes']['class'][] = 'ast-comment-form__file';
+        $w['upload']['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+      }
+      unset($w);
+    }
+  }
+
+  // Согласие с правилами при первом сообщении на форуме.
+  $showRules = $isNew && $account->isAuthenticated() && !$guard->hasAcceptedRules((int) $account->id());
+  if ($showRules) {
+    $rulesUrl = _astro_forum_manager()->rulesUrl();
+    $changed = $guard->hasRulesRecord((int) $account->id());
+    $description = 'Я прочитал(а) <a href="' . Html::escape($rulesUrl) . '" target="_blank" rel="noopener noreferrer">правила форума</a> и понимаю, что ответ может быть скрыт модератором при нарушении правил.';
+    if ($changed) {
+      $description .= ' <strong>Правила форума обновились. Подтвердите согласие ещё раз.</strong>';
+    }
+    $form['astro_forum_rules_accept'] = [
+      '#type' => 'checkbox',
+      '#title' => Markup::create('С правилами форума ознакомлен(а) и согласен(на)'),
+      '#description' => Markup::create($description),
+      '#weight' => 15,
+      '#wrapper_attributes' => ['class' => ['ast-field', 'ast-forum-form__rules', 'ast-forum-form__rules--reply']],
+      '#attributes' => ['class' => ['ast-checkbox']],
+    ];
+  }
+
+  if ($isNew) {
+    if (isset($form['actions']['submit']) && is_array($form['actions']['submit'])) {
+      $form['actions']['submit']['#value'] = 'Ответить';
+    }
+    if (isset($form['actions']['preview']) && is_array($form['actions']['preview'])) {
+      $form['actions']['preview']['#value'] = 'Предпросмотр';
+    }
+  }
+
+  $form['#validate'][] = 'astro_forum_comment_form_validate';
+  $form['#submit'][] = 'astro_forum_comment_form_submit';
+  if (isset($form['actions']['submit']) && is_array($form['actions']['submit'])) {
+    $form['actions']['submit']['#submit'][] = 'astro_forum_comment_form_submit';
+  }
+  $form['#after_build'][] = 'astro_forum_comment_form_after_build';
+}
+
+/**
+ * After-build формы ответа: порядок полей и атрибуты загрузки изображений.
+ */
+function astro_forum_comment_form_after_build(array $form, FormStateInterface $form_state): array {
+  if (isset($form['field_comment_images'])) {
+    $form['field_comment_images']['#weight'] = 12;
+    if (isset($form['field_comment_images']['widget'][0]['upload']) && is_array($form['field_comment_images']['widget'][0]['upload'])) {
+      $u = &$form['field_comment_images']['widget'][0]['upload'];
+      $u['#attributes']['accept'] = 'image/jpeg,image/png,image/webp';
+      $u['#attributes']['class'][] = 'ast-input';
+      $u['#attributes']['class'][] = 'ast-comment-form__file';
+      $u['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+      unset($u);
+    }
+    if (isset($form['field_comment_images']['widget'][0]) && is_array($form['field_comment_images']['widget'][0])) {
+      $form['field_comment_images']['widget'][0]['#description'] = 'До 3 изображений: JPG, PNG или WebP, не больше 5 МБ каждое.';
+    }
+  }
+  if (isset($form['astro_forum_rules_accept'])) {
+    $form['astro_forum_rules_accept']['#weight'] = 15;
+  }
+  if (isset($form['actions'])) {
+    $form['actions']['#weight'] = 100;
+  }
+
+  return $form;
+}
+
+/**
+ * Валидация формы темы: длины, ссылки, стоп-слова, дубли, флуд, капча,
+ * согласие и изображения.
+ */
+function astro_forum_topic_form_validate(array &$form, FormStateInterface $form_state): void {
+  $object = $form_state->getFormObject();
+  if (!$object instanceof EntityFormInterface) {
+    return;
+  }
+  $node = $object->getEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  $isNew = $node->isNew();
+  $account = \Drupal::currentUser();
+  $manager = _astro_forum_manager();
+  $guard = _astro_forum_guard();
+  $settings = $manager->getSettings();
+
+  $trigger = $form_state->getTriggeringElement();
+  $isPreview = is_array($trigger) && str_contains((string) ($trigger['#id'] ?? ''), 'preview');
+
+  $title = trim((string) $form_state->getValue(['title', 0, 'value']));
+  $body = (string) $form_state->getValue(['field_forum_body', 0, 'value']);
+  $plainBody = $manager->plainText($body);
+
+  if ($isNew) {
+    $tid = _astro_forum_extract_tid($form_state->getValue('field_forum_category'));
+    $options = $manager->getForumOptions();
+    if ($tid <= 0) {
+      $form_state->setErrorByName('field_forum_category', 'Выберите форум для темы.');
+    }
+    elseif (!isset($options[$tid])) {
+      $form_state->setErrorByName('field_forum_category', 'Выберите форум из списка: корневую категорию выбрать нельзя.');
+    }
+  }
+
+  if ($title === '') {
+    $form_state->setErrorByName('title', 'Напишите заголовок темы.');
+  }
+  elseif (mb_strlen($title, 'UTF-8') < $settings['min_title']) {
+    $form_state->setErrorByName('title', str_replace('@min', (string) $settings['min_title'], 'Заголовок слишком короткий. Напишите хотя бы @min знаков: так тему заметят быстрее.'));
+  }
+
+  if (trim($plainBody) === '') {
+    $form_state->setErrorByName('field_forum_body', 'Напишите текст темы.');
+  }
+  elseif (mb_strlen($plainBody, 'UTF-8') < $settings['min_body']) {
+    $form_state->setErrorByName('field_forum_body', str_replace('@min', (string) $settings['min_body'], 'Текст темы слишком короткий. Расскажите подробнее: хотя бы @min знаков.'));
+  }
+
+  $links = $guard->countLinks($body);
+  if ($links > $settings['max_links']) {
+    $form_state->setErrorByName('field_forum_body', str_replace('@max', (string) $settings['max_links'], 'В теме можно оставить не больше @max ссылок. Уберите лишние и попробуйте снова.'));
+  }
+
+  if ($guard->hasStopWords($title . ' ' . $plainBody)) {
+    $form_state->setErrorByName('field_forum_body', 'Тема не отправлена: в тексте есть слова, которые запрещены правилами форума. Переформулируйте мысль и попробуйте снова.');
+  }
+
+  if ($isNew && !$isPreview) {
+    $uid = (int) $account->id();
+    if ($guard->isDuplicate($title, $body, $uid)) {
+      $form_state->setErrorByName('field_forum_body', 'Похожая тема уже была. Проверьте форум: возможно, разговор уже идёт.');
+    }
+    if (!$guard->isFloodAllowed($uid)) {
+      $minutes = max(1, (int) ceil($settings['flood_window'] / 60));
+      $form_state->setErrorByName('field_forum_body', str_replace('@minutes', (string) $minutes, 'Слишком много тем подряд. Подождите @minutes мин. и попробуйте снова.'));
+    }
+    if (!empty($settings['topic_captcha'])) {
+      $captcha = $form_state->getValue('astro_forum_captcha');
+      $token = is_array($captcha) ? (string) ($captcha['token'] ?? '') : '';
+      $answer = is_array($captcha) ? (string) ($captcha['answer'] ?? '') : '';
+      $result = $guard->validateCaptcha($token, $answer);
+      if ($result !== 'ok') {
+        $message = match ($result) {
+          'empty' => 'Введите ответ на пример.',
+          'expired' => 'Проверочный пример устарел. Обновите страницу и попробуйте снова.',
+          default => 'Неверный ответ. Решите пример ещё раз.',
+        };
+        $form_state->setErrorByName('astro_forum_captcha][answer', $message);
+      }
+    }
+    if (!$guard->hasAcceptedRules($uid) && empty($form_state->getValue('astro_forum_rules_accept'))) {
+      $form_state->setErrorByName('astro_forum_rules_accept', 'Подтвердите согласие с правилами форума: без него тему опубликовать нельзя.');
+    }
+  }
+
+  _astro_forum_validate_images($form_state, ForumManager::FIELD_TOPIC_IMAGES, 3, 'К теме можно приложить не больше 3 изображений.');
+}
+
+/**
+ * Submit формы темы: запоминает согласие и заменяет стандартные сообщения.
+ */
+function astro_forum_topic_form_submit(array &$form, FormStateInterface $form_state): void {
+  if ($form_state->isRebuilding()) {
+    return;
+  }
+  $object = $form_state->getFormObject();
+  if (!$object instanceof EntityFormInterface) {
+    return;
+  }
+  $node = $object->getEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated() && $form_state->getValue('astro_forum_rules_accept')) {
+    _astro_forum_guard()->acceptRules((int) $account->id());
+  }
+  $wasNew = (bool) $form_state->get('astro_forum_is_new');
+  $messenger = \Drupal::messenger();
+  $messenger->deleteByType('status');
+  $messenger->addStatus($wasNew ? 'Тема создана и опубликована.' : 'Тема обновлена.');
+}
+
+/**
+ * Валидация формы ответа: закрытая тема, правила, изображения.
+ */
+function astro_forum_comment_form_validate(array &$form, FormStateInterface $form_state): void {
+  $object = $form_state->getFormObject();
+  if (!$object instanceof EntityFormInterface) {
+    return;
+  }
+  $comment = $object->getEntity();
+  if (!$comment instanceof CommentInterface) {
+    return;
+  }
+  $node = $comment->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  $isNew = $comment->isNew();
+  $guard = _astro_forum_guard();
+  $isModerator = _astro_forum_can_moderate_comments($account);
+
+  if ($isNew && _astro_forum_is_closed($node) && !$isModerator) {
+    $form_state->setErrorByName('comment_body', 'Тема закрыта: новые ответы не принимаются.');
+    return;
+  }
+  if ($isNew && $account->isAuthenticated() && !$guard->hasAcceptedRules((int) $account->id()) && empty($form_state->getValue('astro_forum_rules_accept'))) {
+    $form_state->setErrorByName('astro_forum_rules_accept', 'Подтвердите согласие с правилами форума, чтобы отправить ответ.');
+  }
+  _astro_forum_validate_images($form_state, ForumManager::FIELD_COMMENT_IMAGES, 3, 'К ответу можно приложить не больше 3 изображений.');
+}
+
+/**
+ * Submit формы ответа: запоминает согласие с правилами.
+ */
+function astro_forum_comment_form_submit(array &$form, FormStateInterface $form_state): void {
+  if ($form_state->isRebuilding()) {
+    return;
+  }
+  $object = $form_state->getFormObject();
+  if (!$object instanceof EntityFormInterface) {
+    return;
+  }
+  $comment = $object->getEntity();
+  if (!$comment instanceof CommentInterface) {
+    return;
+  }
+  $node = $comment->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated() && $form_state->getValue('astro_forum_rules_accept')) {
+    _astro_forum_guard()->acceptRules((int) $account->id());
+  }
+}
+
+/**
+ * Implements hook_entity_presave().
+ *
+ * Серверная защита закрытой темы: новые ответы (в том числе через AJAX или
+ * API в обход формы) запрещены всем, кроме модераторов.
+ */
+function astro_forum_entity_presave(EntityInterface $entity): void {
+  if (!$entity instanceof CommentInterface || !$entity->isNew()) {
+    return;
+  }
+  if ($entity->getFieldName() !== ForumManager::COMMENT_FIELD) {
+    return;
+  }
+  $node = $entity->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE) {
+    return;
+  }
+  if (_astro_forum_is_closed($node) && !_astro_forum_can_moderate_comments(\Drupal::currentUser())) {
+    throw new \Drupal\Core\Entity\EntityStorageException('Тема закрыта: новые ответы не принимаются.');
+  }
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function astro_forum_entity_insert(EntityInterface $entity): void {
+  $manager = _astro_forum_manager();
+  if ($entity instanceof NodeInterface && $entity->bundle() === ForumManager::BUNDLE) {
+    $manager->ensureStats((int) $entity->id(), (int) $entity->getCreatedTime());
+    _astro_forum_guard()->registerFlood((int) $entity->getOwnerId());
+    return;
+  }
+  if ($entity instanceof CommentInterface) {
+    $node = $entity->getCommentedEntity();
+    if ($node instanceof NodeInterface && $node->bundle() === ForumManager::BUNDLE
+      && $entity->getFieldName() === ForumManager::COMMENT_FIELD && $entity->isPublished()) {
+      $manager->touchActivity((int) $node->id(), (int) $entity->getCreatedTime());
+      $manager->notifyTopicAuthor($entity);
+    }
+  }
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+function astro_forum_entity_update(EntityInterface $entity): void {
+  if (!$entity instanceof CommentInterface) {
+    return;
+  }
+  $original = $entity->original ?? (method_exists($entity, 'getOriginal') ? $entity->getOriginal() : NULL);
+  if (!$original instanceof CommentInterface) {
+    return;
+  }
+  $node = $entity->getCommentedEntity();
+  if (!$node instanceof NodeInterface || $node->bundle() !== ForumManager::BUNDLE || $entity->getFieldName() !== ForumManager::COMMENT_FIELD) {
+    return;
+  }
+  if (!$original->isPublished() && $entity->isPublished()) {
+    $manager = _astro_forum_manager();
+    $manager->touchActivity((int) $node->id(), (int) $entity->getCreatedTime());
+    $manager->notifyTopicAuthor($entity);
+  }
+}
+
+/**
+ * Implements hook_entity_delete().
+ */
+function astro_forum_entity_delete(EntityInterface $entity): void {
+  if ($entity instanceof NodeInterface && $entity->bundle() === ForumManager::BUNDLE) {
+    try {
+      \Drupal::database()->delete('astro_forum_topic_stats')->condition('nid', (int) $entity->id())->execute();
+    }
+    catch (\Throwable $e) {
+      // Таблица могла ещё не существовать.
+    }
+  }
+}
+
+/**
+ * Русские сообщения валидаторов изображений (JPG/PNG/WebP, 5 МБ).
+ */
+function _astro_forum_tune_image_validators(array &$form, string $fieldName): void {
+  if (!isset($form[$fieldName]['widget'][0]) || !is_array($form[$fieldName]['widget'][0])) {
+    return;
+  }
+  // Проверки ядра оставляем (тип, размер, защита от опасных расширений),
+  // но подставляем русские сообщения и свою проверку количества файлов.
+  if (isset($form[$fieldName]['widget'][0]['#upload_validators']) && is_array($form[$fieldName]['widget'][0]['#upload_validators'])) {
+    $validators = &$form[$fieldName]['widget'][0]['#upload_validators'];
+    if (isset($validators['FileExtension'])) {
+      $validators['FileExtension']['message'] = 'Можно загрузить только JPG, PNG или WebP.';
+    }
+    if (isset($validators['FileIsImage'])) {
+      $validators['FileIsImage']['message'] = 'Можно загрузить только JPG, PNG или WebP.';
+    }
+    if (isset($validators['FileSizeLimit'])) {
+      $validators['FileSizeLimit']['maxFileSizeMessage'] = 'Файл больше 5 МБ. Уменьшите изображение и попробуйте снова.';
+    }
+    if (isset($validators['FileNameLength'])) {
+      $validators['FileNameLength']['messageEmpty'] = 'У файла пустое имя. Переименуйте изображение и попробуйте снова.';
+      $validators['FileNameLength']['messageTooLong'] = 'Слишком длинное имя файла. Переименуйте изображение и попробуйте снова.';
+    }
+    unset($validators);
+  }
+  // Количество файлов проверяем сами: иначе ядро молча отбросит лишние
+  // с английским предупреждением или добавит английскую ошибку кардинальности.
+  if (isset($form[$fieldName]['widget'][0]['#element_validate']) && is_array($form[$fieldName]['widget'][0]['#element_validate'])) {
+    $validators = &$form[$fieldName]['widget'][0]['#element_validate'];
+    $validators = array_values(array_filter($validators, static function ($callback): bool {
+      return !(is_array($callback) && str_contains((string) ($callback[1] ?? ''), 'validateMultipleCount'));
+    }));
+    $validators[] = '_astro_forum_validate_image_count';
+    unset($validators);
+  }
+}
+
+/**
+ * Проверяет количество изображений до валидации сущности и режет лишние.
+ */
+function _astro_forum_validate_image_count(array &$element, FormStateInterface $form_state, array &$form): void {
+  $fieldName = (string) ($element['#field_name'] ?? '');
+  if (!in_array($fieldName, ['field_forum_images', 'field_comment_images'], TRUE)) {
+    return;
+  }
+  $parents = $element['#parents'] ?? [];
+  $values = \Drupal\Component\Utility\NestedArray::getValue($form_state->getValues(), $parents);
+  if (!is_array($values) || empty($values['fids'])) {
+    return;
+  }
+  $fids = is_array($values['fids']) ? $values['fids'] : explode(',', (string) $values['fids']);
+  $fids = array_values(array_filter(array_map('intval', $fids)));
+  $arrayParents = $element['#array_parents'] ?? [];
+  array_pop($arrayParents);
+  $previous = count(\Drupal\Core\Render\Element::children(\Drupal\Component\Utility\NestedArray::getValue($form, $arrayParents))) - 1;
+  $previous = max(0, $previous);
+  $max = (int) ($element['#cardinality'] ?? 3);
+  if ($max <= 0) {
+    $max = 3;
+  }
+  $total = count($fids) + $previous;
+  if ($total <= $max) {
+    return;
+  }
+  $message = $fieldName === 'field_forum_images'
+    ? 'К теме можно приложить не больше 3 изображений.'
+    : 'К ответу можно приложить не больше 3 изображений.';
+  $form_state->setErrorByName($fieldName, $message);
+  $keep = max(0, $max - $previous);
+  $values['fids'] = array_slice($fids, 0, $keep);
+  \Drupal\Component\Utility\NestedArray::setValue($form_state->getValues(), $parents, $values);
+}
+
+/**
+ * Валидация изображений поля: количество, тип и размер.
+ */
+function _astro_forum_validate_images(FormStateInterface $form_state, string $fieldName, int $maxFiles, string $countMessage): void {
+  $value = $form_state->getValue($fieldName);
+  $fids = [];
+  if (is_array($value)) {
+    foreach ($value as $item) {
+      if (is_array($item)) {
+        if (isset($item['fids'])) {
+          $raw = $item['fids'];
+          if (is_array($raw)) {
+            foreach ($raw as $fid) {
+              $fids[] = (int) $fid;
+            }
+          }
+          else {
+            foreach (explode(',', (string) $raw) as $fid) {
+              $fids[] = (int) $fid;
+            }
+          }
+        }
+        if (isset($item['target_id'])) {
+          $fids[] = (int) $item['target_id'];
+        }
+      }
+      elseif (is_numeric($item)) {
+        $fids[] = (int) $item;
+      }
+    }
+  }
+  $fids = array_values(array_unique(array_filter($fids)));
+  if (count($fids) > $maxFiles) {
+    $form_state->setErrorByName($fieldName, $countMessage);
+    return;
+  }
+  if ($fids === []) {
+    return;
+  }
+  $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+  $maxSize = 5 * 1024 * 1024;
+  $files = \Drupal::entityTypeManager()->getStorage('file')->loadMultiple($fids);
+  foreach ($files as $file) {
+    if (!$file instanceof FileInterface) {
+      $form_state->setErrorByName($fieldName, 'Не удалось загрузить изображение. Попробуйте ещё раз.');
+      continue;
+    }
+    $extension = strtolower(pathinfo($file->getFilename(), PATHINFO_EXTENSION));
+    if (!in_array($extension, $allowed, TRUE)) {
+      $form_state->setErrorByName($fieldName, 'Можно загрузить только JPG, PNG или WebP.');
+      break;
+    }
+    if ((int) $file->getSize() > $maxSize) {
+      $form_state->setErrorByName($fieldName, 'Файл больше 5 МБ. Уменьшите изображение и попробуйте снова.');
+      break;
+    }
+    try {
+      $image = \Drupal::service('image.factory')->get($file->getFileUri());
+      if (!$image || !$image->isValid()) {
+        $form_state->setErrorByName($fieldName, 'Можно загрузить только JPG, PNG или WebP.');
+        break;
+      }
+    }
+    catch (\Throwable $e) {
+      $form_state->setErrorByName($fieldName, 'Можно загрузить только JPG, PNG или WebP.');
+      break;
+    }
+  }
+}
+
+/**
+ * Извлекает tid из значения поля-ссылки на форум.
+ */
+function _astro_forum_extract_tid(mixed $value): int {
+  if (is_numeric($value)) {
+    return (int) $value;
+  }
+  if (is_array($value)) {
+    if (isset($value['target_id'])) {
+      return (int) $value['target_id'];
+    }
+    foreach ($value as $item) {
+      if (is_array($item) && isset($item['target_id'])) {
+        return (int) $item['target_id'];
+      }
+      if (is_numeric($item)) {
+        return (int) $item;
+      }
+    }
+  }
+
+  return 0;
+}
+
+/**
+ * Закрыта ли тема.
+ */
+function _astro_forum_is_closed(NodeInterface $node): bool {
+  return $node->hasField(ForumManager::FIELD_CLOSED) && !empty($node->get(ForumManager::FIELD_CLOSED)->value);
+}
+
+/**
+ * Может ли пользователь отвечать в закрытой теме / модерировать ответы.
+ */
+function _astro_forum_can_moderate_comments(AccountInterface $account): bool {
+  return $account->hasPermission('moderate forum')
+    || $account->hasPermission('administer comments')
+    || $account->hasPermission('moderate comments');
+}
+
+/**
+ * Форум темы (термин) или NULL.
+ */
+function _astro_forum_node_forum(NodeInterface $node): ?TermInterface {
+  if (!$node->hasField(ForumManager::FIELD_FORUM) || $node->get(ForumManager::FIELD_FORUM)->isEmpty()) {
+    return NULL;
+  }
+  $term = $node->get(ForumManager::FIELD_FORUM)->entity;
+
+  return $term instanceof TermInterface && _astro_forum_manager()->isForum($term) ? $term : NULL;
+}
+
+/**
+ * URL главной страницы для хлебных крошек.
+ */
+function _astro_forum_home_url(): string {
+  try {
+    return Url::fromRoute('<front>')->toString();
+  }
+  catch (\Throwable $e) {
+    return base_path();
+  }
+}
+
+/**
+ * URL маршрута с запасным вариантом.
+ */
+function _astro_forum_route_url(string $routeName, array $parameters = [], string $fallback = '/'): string {
+  try {
+    return Url::fromRoute($routeName, $parameters)->toString();
+  }
+  catch (\Throwable $e) {
+    return base_path() . ltrim($fallback, '/');
+  }
+}
+
+/**
+ * Внутренний путь из относительного URL (для Url::fromUri).
+ */
+function _astro_forum_internal_path(string $url): string {
+  $base = base_path();
+  if ($base !== '/' && str_starts_with($url, $base)) {
+    $url = '/' . ltrim(substr($url, strlen($base)), '/');
+  }
+  if (!str_starts_with($url, '/')) {
+    $url = '/' . $url;
+  }
+
+  return $url;
+}
+
+/**
+ * Сервис данных форума.
+ */
+function _astro_forum_manager(): ForumManager {
+  return \Drupal::service('astro_forum.manager');
+}
+
+/**
+ * Сервис правил и проверок форума.
+ */
+function _astro_forum_guard(): ForumGuard {
+  return \Drupal::service('astro_forum.guard');
+}

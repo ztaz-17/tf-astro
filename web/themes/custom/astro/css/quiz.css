@@ -1,0 +1,457 @@
+/* ==========================================================================
+   Квиз «Кто ты из Астровитянки?» — прохождение личностного теста
+   ==========================================================================
+   Слой поверх tokens.css и base.css, подключается библиотекой astro/quiz
+   только на странице квиза. Содержит:
+   - .ast-progress — полоса прогресса (пока используется только квизом);
+   - .ast-quiz-* — страница, шаги, варианты, результат;
+   - .ast-quiz-classic* — статичный список вопросов для classic;
+   - .ast-quiz-teaser — карточка в листингах.
+
+   Контракт с шаблоном node--quiz.html.twig: тёмная шапка — обычная
+   .ast-card--contest, виджет — светлая .ast-card. Все цвета и отступы
+   берутся из семантических токенов, поэтому компонент переживёт смену
+   темы без правок.
+   ========================================================================== */
+
+/* ---- Страница: одна узкая колонка по центру ------------------------------ */
+.ast-quiz-page {
+  width: 100%;
+  max-width: var(--ast-container-narrow);
+  margin-inline: auto;
+}
+
+/* ---- Тёмная шапка ------------------------------------------------------- */
+.ast-quiz-hero__title {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.ast-quiz-hero__intro {
+  max-width: 62ch;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.ast-quiz-hero__intro p {
+  margin: 0;
+}
+
+.ast-quiz-hero__intro p + p {
+  margin-top: var(--ast-space-3);
+}
+
+.ast-quiz-hero__meta {
+  margin-top: var(--ast-space-2);
+}
+
+/* ---- Виджет прохождения -------------------------------------------------- */
+.ast-quiz {
+  width: 100%;
+  border-radius: var(--ast-radius-cinematic);
+}
+
+.ast-quiz > .ast-card__body {
+  gap: var(--ast-space-6);
+  padding: clamp(20px, 3.4vw, 36px);
+}
+
+.ast-quiz__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+}
+
+.ast-quiz__counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ast-space-2) var(--ast-space-4);
+}
+
+.ast-quiz__hint {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+/* Полоса прогресса: 8px, скруглённая, синяя заливка по ширине шага. */
+.ast-progress {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-progress__bar {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background-color: var(--ast-blue-text);
+  transition: width var(--ast-dur-slow) var(--ast-ease);
+}
+
+.ast-quiz__noscript,
+.ast-quiz__error {
+  margin: 0;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-sm);
+  font-size: var(--ast-fs-md);
+  line-height: 1.45;
+}
+
+.ast-quiz__noscript {
+  background-color: var(--ast-info-bg);
+  color: var(--ast-info-fg);
+}
+
+.ast-quiz__login-hint {
+  margin: 0;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-alt);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-quiz__login-hint a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+  white-space: nowrap;
+}
+
+.ast-quiz__error {
+  border-color: var(--ast-danger-fg);
+  background-color: var(--ast-danger-bg);
+  color: var(--ast-danger-fg);
+}
+
+/* ---- Форма и шаги ------------------------------------------------------- */
+.ast-quiz__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+}
+
+.ast-quiz__step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ast-quiz__question {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  width: 100%;
+  margin: 0 0 var(--ast-space-5);
+  padding: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.25;
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+.ast-quiz__question:focus {
+  outline: none;
+}
+
+.ast-quiz__question:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 4px;
+}
+
+.ast-quiz__question-num {
+  flex: none;
+  padding-top: 0.4em;
+  color: var(--ast-link);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-xs);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-wide);
+}
+
+.ast-quiz__question-text {
+  min-width: 0;
+}
+
+.ast-quiz__options {
+  display: grid;
+  gap: var(--ast-space-3);
+}
+
+/* Вариант-карточка: кликабельна вся строка, радио слева, выбранное
+   состояние — синяя рамка и заливка (не только цвет: рамка + заливка). */
+.ast-choice.ast-quiz__option {
+  align-items: flex-start;
+  gap: var(--ast-space-3);
+  min-height: var(--ast-tap-min);
+  padding: var(--ast-space-4) var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  line-height: 1.45;
+  transition:
+    border-color var(--ast-dur) ease,
+    background-color var(--ast-dur) ease,
+    box-shadow var(--ast-dur) ease;
+}
+
+.ast-choice.ast-quiz__option:hover {
+  border-color: var(--ast-border-strong);
+  background-color: var(--ast-bg-alt);
+}
+
+.ast-choice.ast-quiz__option.is-selected,
+.ast-choice.ast-quiz__option:has(input:checked) {
+  border-color: var(--ast-blue-text);
+  background-color: var(--ast-blue-soft);
+}
+
+/* Фокус-кольцо вокруг всей карточки варианта; нативный outline радио
+   оставляем как запасной вариант для браузеров без :has(). */
+.ast-quiz__option:has(input:focus-visible) {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+@supports selector(:has(*)) {
+  .ast-quiz__option input[type='radio']:focus-visible {
+    outline: none;
+  }
+}
+
+.ast-choice.ast-quiz__option input[type='radio'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ast-blue-text);
+  cursor: pointer;
+}
+
+.ast-quiz__option-label {
+  min-width: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ast-quiz__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ast-space-3);
+  margin-top: var(--ast-space-2);
+}
+
+.ast-quiz__actions--result {
+  justify-content: flex-start;
+}
+
+.ast-quiz__next {
+  margin-left: auto;
+}
+
+/* ---- Экран результата ---------------------------------------------------- */
+.ast-quiz__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+}
+
+.ast-quiz__result-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ast-space-2);
+}
+
+.ast-quiz__result-intro {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.45;
+}
+
+.ast-quiz__result-intro p {
+  margin: 0;
+}
+
+.ast-quiz__result-archetype {
+  margin-top: var(--ast-space-1);
+}
+
+.ast-quiz__result-title {
+  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: var(--ast-ls-heading);
+  text-wrap: balance;
+}
+
+.ast-quiz__result-title:focus {
+  outline: none;
+}
+
+.ast-quiz__result-title:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 4px;
+}
+
+.ast-quiz__result-media {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-lg);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-quiz__result-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.ast-quiz__result-text {
+  max-width: 62ch;
+}
+
+/* Первый абзац описания — «Вдохновлён: …», читается как лид. Поле приходит
+   с обёрткой .field__item, поэтому цепляем и прямой, и вложенный вариант. */
+.ast-quiz__result-text > p:first-child,
+.ast-quiz__result-text > .field__item > p:first-child {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-lg);
+  line-height: 1.55;
+}
+
+.ast-quiz__result-note {
+  margin: 0;
+  padding: var(--ast-space-3) var(--ast-space-4);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-info-bg);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+/* ---- Классический квиз: статичный список вопросов ----------------------- */
+.ast-quiz-classic > .ast-card__body {
+  gap: var(--ast-space-4);
+}
+
+.ast-quiz-classic__note {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+}
+
+.ast-quiz-classic__list {
+  display: grid;
+  gap: var(--ast-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-quiz-classic__item {
+  padding: var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-md);
+  background-color: var(--ast-bg-raised);
+}
+
+.ast-quiz-classic__question {
+  margin: 0 0 var(--ast-space-3);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-quiz-classic__options {
+  display: grid;
+  gap: var(--ast-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-quiz-classic__option {
+  position: relative;
+  padding-left: var(--ast-space-5);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-base);
+  line-height: 1.5;
+}
+
+.ast-quiz-classic__option::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ast-control-border);
+  border-radius: 50%;
+}
+
+/* ---- Teaser -------------------------------------------------------------- */
+.ast-quiz-teaser__intro p {
+  margin: 0;
+}
+
+/* ---- Адаптив -------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .ast-quiz__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ast-quiz__actions .ast-btn {
+    width: 100%;
+  }
+
+  .ast-quiz__next {
+    margin-left: 0;
+  }
+
+  .ast-quiz__question {
+    gap: var(--ast-space-2);
+  }
+
+  .ast-quiz__actions--result .ast-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ast-progress__bar {
+    transition: none;
+  }
+}

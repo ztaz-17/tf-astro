@@ -1,0 +1,28 @@
+uuid: 9fd358ef-42e0-4659-ba3e-3018f859bf85
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_level
+  module:
+    - user
+_core:
+  default_config_hash: JqZKoYiadd88HoAZ3ZVOKlq43_Ja_H_f3H7pk_PBOPs
+id: user.user.field_level
+field_name: field_level
+entity_type: user
+bundle: user
+label: Уровень
+description: 'Номер текущего уровня по пороговой шкале из настроек геймификации. Обновляется автоматически при изменении баллов.'
+required: false
+translatable: false
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

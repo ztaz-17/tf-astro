@@ -1,0 +1,23 @@
+uuid: 0a3386ba-076f-4ed9-aca9-7802d92f68f7
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.universe_point
+  module:
+    - node
+id: universe_point
+label: 'Точка вселенной'
+type: 'canonical_entities:node'
+pattern: '/universe/[node:title]'
+selection_criteria:
+  7c374361-5285-43b4-b78d-6d89a5061441:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      universe_point: universe_point
+selection_logic: and
+weight: 4
+relationships: {  }

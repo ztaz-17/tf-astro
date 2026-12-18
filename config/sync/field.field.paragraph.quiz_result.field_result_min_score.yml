@@ -1,0 +1,25 @@
+uuid: a2f19f46-0b6a-4af3-bcd4-a7a98a2e5c5c
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_result_min_score
+    - paragraphs.paragraphs_type.quiz_result
+_core:
+  default_config_hash: HZA_myIIMPtVwB5o90E8QSXGhZInqSLAfS_yB7TYtxM
+id: paragraph.quiz_result.field_result_min_score
+field_name: field_result_min_score
+entity_type: paragraph
+bundle: quiz_result
+label: 'Минимальная сумма баллов'
+description: 'Результат выбирается, если сумма баллов не меньше этого значения. Пороги результатов задавайте от большего к меньшему.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

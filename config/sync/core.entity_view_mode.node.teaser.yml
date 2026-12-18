@@ -1,0 +1,13 @@
+uuid: 8b9c0c9a-c61a-45fe-9131-7deed1b87f9a
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: KgGJDZFpMaz_8bTv6fN1bXS3Qi5LWmRJI9R53kEGsNQ
+id: node.teaser
+label: Анонс
+description: ''
+targetEntityType: node
+cache: true

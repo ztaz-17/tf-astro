@@ -1,0 +1,6 @@
+astro_home.settings:
+  title: 'Главная страница'
+  description: 'Блоки главной: hero, «Войди во вселенную», квиз и сообщество.'
+  route_name: astro_home.settings
+  parent: 'system.admin_config_content'
+  weight: 10

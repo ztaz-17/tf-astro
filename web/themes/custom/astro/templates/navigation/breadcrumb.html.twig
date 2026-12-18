@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Theme override for a breadcrumb trail.
+ *
+ * Разметка под .ast-breadcrumbs из base.css: разделитель "/" рисуется
+ * псевдоэлементом, последний пункт без ссылки - .ast-breadcrumbs__current.
+ * Трейлы готовит preprocess_page (AstroHooks::buildBreadcrumbs): для них
+ * последний пункт приходит с url = null. Штатный блок breadcrumb тоже
+ * рендерится этим шаблоном (тогда ссылки есть у всех пунктов).
+ *
+ * Available variables:
+ * - breadcrumb: Breadcrumb trail items: text, url (может быть null).
+ */
+#}
+{% if breadcrumb %}
+  <nav class="ast-breadcrumbs" aria-label="Хлебные крошки">
+    <ol class="ast-breadcrumbs__list">
+    {% for item in breadcrumb %}
+      <li class="ast-breadcrumbs__item">
+        {% if item.url %}
+          <a class="ast-breadcrumbs__link" href="{{ item.url }}">{{ item.text }}</a>
+        {% else %}
+          <span class="ast-breadcrumbs__current" aria-current="page">{{ item.text }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ol>
+  </nav>
+{% endif %}

@@ -1,0 +1,50 @@
+uuid: 75bcb1f3-e505-4bd5-a533-c3aa4bf87a31
+langcode: ru
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.article.field_body
+    - field.field.node.article.field_comments
+    - field.field.node.article.field_date
+    - field.field.node.article.field_image
+    - field.field.node.article.field_lead
+    - field.field.node.article.field_related
+    - field.field.node.article.field_source
+    - field.field.node.article.field_tags
+    - image.style.large
+    - node.type.article
+  module:
+    - image
+    - text
+id: node.article.teaser
+targetEntityType: node
+bundle: article
+mode: teaser
+content:
+  field_image:
+    type: image
+    label: hidden
+    settings:
+      image_link: content
+      image_style: large
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_lead:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_body: true
+  field_comments: true
+  field_date: true
+  field_related: true
+  field_source: true
+  field_tags: true
+  links: true

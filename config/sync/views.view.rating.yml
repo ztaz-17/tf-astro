@@ -1,0 +1,110 @@
+uuid: 4589a636-6893-466b-b155-0f32336e47dc
+langcode: ru
+status: true
+dependencies:
+  module:
+    - user
+id: rating
+label: 'Рейтинг участников'
+module: views
+description: ''
+tag: ''
+base_table: users_field_data
+base_field: uid
+display:
+  default:
+    id: default
+    display_title: Мастер
+    display_plugin: default
+    position: 0
+    display_options:
+      title: 'Рейтинг участников'
+      fields:
+        name:
+          id: name
+          table: users_field_data
+          field: name
+          entity_type: user
+          entity_field: name
+          plugin_id: field
+          label: Участник
+        field_points:
+          id: field_points
+          table: user__field_points
+          field: field_points
+          entity_type: user
+          plugin_id: field
+          label: Баллы
+        field_level:
+          id: field_level
+          table: user__field_level
+          field: field_level
+          entity_type: user
+          plugin_id: field
+          label: Уровень
+      pager:
+        type: mini
+        options:
+          offset: 0
+          items_per_page: 20
+      exposed_form:
+        type: basic
+        options:
+          submit_button: Применить
+          reset_button: false
+      access:
+        type: perm
+        options:
+          perm: 'access content'
+      cache:
+        type: tag
+        options: {  }
+      sorts:
+        field_points_value:
+          id: field_points_value
+          table: user__field_points
+          field: field_points_value
+          plugin_id: standard
+          order: DESC
+      filters:
+        status:
+          id: status
+          table: users_field_data
+          field: status
+          entity_type: user
+          entity_field: status
+          plugin_id: boolean
+          value: '1'
+          group: 1
+      style:
+        type: table
+        options: {  }
+      row:
+        type: fields
+        options: {  }
+      query:
+        type: views_query
+        options:
+          disable_sql_rewrite: false
+          distinct: false
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_interface'
+        - url.query_args
+        - user.permissions
+      tags: {  }
+  page_1:
+    id: page_1
+    display_title: Страница
+    display_plugin: page
+    position: 1
+    display_options:
+      path: rating
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_interface'
+        - url.query_args
+        - user.permissions
+      tags: {  }

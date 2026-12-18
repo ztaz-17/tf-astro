@@ -1,0 +1,36 @@
+uuid: 5c74c691-f75b-4a4b-a4e8-9087a81e9990
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.user.user.field_level
+    - field.field.user.user.field_points
+  module:
+    - user
+id: user.user.default
+targetEntityType: user
+bundle: user
+mode: default
+content:
+  field_level:
+    type: number_integer
+    label: above
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_points:
+    type: number_integer
+    label: above
+    settings:
+      thousand_separator: ' '
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  langcode: true
+  member_for: true

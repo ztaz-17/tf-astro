@@ -1,0 +1,434 @@
+/* ==========================================================================
+   Астровитянка - списки представлений и страница конкурса
+   ==========================================================================
+   Слой поверх base.css и layout.css. Здесь только то, чего нет в дизайн-
+   системе: вертикальный ритм заголовка страницы и списка, сетка конкурсов,
+   футер карточки конкурса, тёмная шапка страницы конкурса.
+
+   Подключается в библиотеке layout (astro.libraries.yml) после layout.css,
+   поэтому доступна на всех страницах темы.
+
+   Классы:
+   - .view-content--{view} - добавляет views-view.html.twig (id представления);
+   - .ast-contest-teaser - карточка конкурса в списке /contests;
+   - .ast-node--contest.ast-stack - полная страница конкурса.
+
+   Секции:
+   1. Заголовок страницы и ритм списков.
+   2. Список конкурсов (/contests).
+   3. Карточка конкурса в списке.
+   4. Страница конкурса (/contests/{alias}).
+   5. Адаптив 360/390/768/1024/1200.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. ЗАГОЛОВОК СТРАНИЦЫ И РИТМ СПИСКОВ
+   ==========================================================================
+   На страницах-списках H1 рисует блок page-title (в отличие от node-страниц,
+   где H1 внутри шаблона узла). Раньше блок стоял вплотную к списку, а строки
+   представления - друг к другу. Задаём общий ритм: как у .ast-section-head,
+   заголовок отделяется от контента, строки списка - гаттером системы. */
+
+.ast-page .block-page-title-block {
+  margin-bottom: var(--ast-space-8);
+}
+
+@media (max-width: 767px) {
+  .ast-page .block-page-title-block {
+    margin-bottom: var(--ast-space-6);
+  }
+}
+
+/* Общий ритм для ВСЕХ списков: новости, афиша, форум, опросы, страницы
+   терминов таксономии, промо-лента /node и любые другие view. Раньше правило
+   перечисляло только известные id, поэтому карточки на /taxonomy/term/{tid}
+   и /node слипались. Конкурсы и страницы терминов с карточками конкурсов
+   ниже переопределяют колонку на сетку. */
+.ast-page .view-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-grid-gap);
+}
+
+/* У представлений с таблицей (рейтинг) контент не трогаем: таблица сама
+   держит ритм. */
+
+
+/* ==========================================================================
+   2. СПИСОК КОНКУРСОВ (/contests)
+   ==========================================================================
+   Карточки конкурса - тёмные cinematic-карточки. В одну колонку на широком
+   экране они растягивались на всю ширину контейнера, и справа оставалась
+   пустая половина. Собираем их в сетку: 1 колонка до ~1024px, 2 колонки на
+   десктопе, гаттер системы. auto-fill не даёт одинокому конкурсу растянуться
+   на всю ширину: он занимает одну колонку, как и в паре. */
+
+.ast-page .view-content--contests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--ast-space-6);
+  align-items: stretch;
+}
+
+.view-content--contests > .views-row {
+  display: flex;
+  min-width: 0;
+}
+
+.view-content--contests .ast-contest-teaser {
+  width: 100%;
+  height: 100%;
+  /* На светлом тёмная карточка не должна давать тяжёлое облако тени:
+     для списка берём мягкую тень приподнятой карточки. */
+  box-shadow: var(--ast-shadow-raise);
+}
+
+.view-content--contests .ast-contest-teaser:hover,
+.view-content--contests .ast-contest-teaser:focus-within {
+  box-shadow: var(--ast-shadow-raise);
+}
+
+/* Страницы терминов таксономии, где выводятся карточки конкурсов
+   (/taxonomy/term/{tid} для номинаций): та же сетка, что и в /contests,
+   чтобы карточки не растягивались и не слипались. Для остальных терминов
+   работает общий вертикальный ритм .view-content. */
+.ast-page .view-content--taxonomy-term:has(.ast-contest-teaser) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--ast-space-6);
+  align-items: stretch;
+}
+
+.ast-page .view-content--taxonomy-term:has(.ast-contest-teaser) > .views-row {
+  display: flex;
+  min-width: 0;
+}
+
+.ast-page .view-content--taxonomy-term:has(.ast-contest-teaser) .ast-contest-teaser {
+  width: 100%;
+  height: 100%;
+  box-shadow: var(--ast-shadow-raise);
+}
+
+
+/* ==========================================================================
+   3. КАРТОЧКА КОНКУРСА В СПИСКЕ
+   ==========================================================================
+   Разметка: article.ast-contest-teaser > .ast-card__body (eyebrow, title,
+   status) + .ast-card__footer (слева мета, справа кнопка «Подробнее»).
+   Футер всегда одинаков: слева сроки / состояние, справа кнопка. У архивной
+   карточки без дат слева - «Итоги подведены». */
+
+.ast-contest-teaser .ast-card__body {
+  gap: var(--ast-space-3);
+}
+
+/* Тексты статуса на тёмной карточке: активные - с пульсом, архив - спокойный
+   приглушённый, без анимации. */
+.ast-contest-teaser .ast-status--muted {
+  color: var(--ast-fg-muted);
+}
+
+.ast-contest-teaser .ast-status--muted .ast-status__dot {
+  background-color: currentColor;
+  box-shadow: none;
+}
+
+/* Футер прижат к низу одинаковых по высоте карточек сетки. */
+.ast-contest-teaser .ast-card__footer {
+  margin-top: auto;
+  padding-top: var(--ast-space-3);
+}
+
+.ast-contest-teaser__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ast-space-2);
+  min-width: 0;
+}
+
+.ast-contest-teaser .ast-pill {
+  border-color: var(--ast-line-dark);
+  background-color: rgba(219, 233, 255, 0.06);
+  color: var(--ast-text-soft);
+  white-space: normal;
+}
+
+.ast-contest-teaser .ast-pill .field {
+  margin: 0;
+}
+
+/* Кнопка «Подробнее»: на тёмной карточке - светлая, как в системе. */
+.ast-contest-teaser .ast-btn--light {
+  flex: none;
+}
+
+
+/* ==========================================================================
+   4. СТРАНИЦА КОНКУРСА (/contests/{alias})
+   ==========================================================================
+   Полная страница: тёмная карточка-шапка, затем секции этапов, правил,
+   номинаций, призов и жюри. Раньше секции шли вплотную друг к другу, а тень
+   шапки наезжала на следующий заголовок. */
+
+.ast-node--contest.ast-stack {
+  gap: clamp(32px, 4vw, 48px);
+}
+
+/* Тёмная шапка: мягкая тень на светлом, аккуратные внутренние отступы,
+   заголовок как у события и точки карты. */
+.ast-node--contest.ast-stack .ast-node__hero {
+  box-shadow: var(--ast-shadow-raise);
+}
+
+.ast-node--contest.ast-stack .ast-node__hero .ast-card__body {
+  gap: var(--ast-space-4);
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.ast-node--contest.ast-stack .ast-node__hero .ast-node__title {
+  color: var(--ast-text-bright);
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+}
+
+.ast-node--contest.ast-stack .ast-node__hero .ast-pill {
+  border-color: var(--ast-line-dark);
+  background-color: rgba(219, 233, 255, 0.06);
+  color: var(--ast-text-soft);
+}
+
+.ast-node--contest.ast-stack .ast-node__hero .ast-pill .field {
+  margin: 0;
+}
+
+/* Секции страницы: заголовок и контент стоят с одним шагом. Секции без
+   .ast-stack (этапы) держат заголовок и сетку через .ast-section-head. */
+.ast-node--contest.ast-stack .ast-node__section {
+  min-width: 0;
+}
+
+.ast-node--contest.ast-stack .ast-node__section > .ast-prose {
+  max-width: 68ch;
+}
+
+/* Карточки «Номинации» / «Возрастные категории»: списки внутри карточки
+   не должны прилипать к заголовку. */
+.ast-node--contest.ast-stack .ast-card__body > .field {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+.ast-node--contest.ast-stack .ast-card__body > .field ul,
+.ast-node--contest.ast-stack .ast-card__body > .field ol {
+  margin: 0;
+  padding-inline-start: 1.2em;
+}
+
+.ast-node--contest.ast-stack .ast-card__body > .field li + li {
+  margin-top: 6px;
+}
+
+/* «Призы»: светлая карточка на бумаге, без тени; заголовок-карточка не
+   спорит с заголовками секций. */
+.ast-node--contest.ast-stack .ast-node__prizes .ast-card__title {
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+
+/* ==========================================================================
+   4.5. ПОИСК (/search/node)
+   ==========================================================================
+   Стандартная выдача core Search выводит <ol> без карточек: заголовок
+   «Результаты поиска» прилипал к форме, а результаты - друг к другу.
+   Приводим форму и выдачу к ритму и карточкам сайта. */
+
+.path-search .search-form {
+  margin: 0 0 var(--ast-space-4);
+}
+
+.path-search .search-form .container-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ast-space-3);
+}
+
+.path-search .search-form .form-item-keys {
+  flex: 1 1 280px;
+  max-width: 560px;
+  margin: 0;
+}
+
+.path-search .search-form .form-item-keys label {
+  display: block;
+  margin-bottom: var(--ast-space-2);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+}
+
+.path-search .search-form input[type='search'] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--ast-space-4);
+  border: 1px solid var(--ast-border-strong);
+  border-radius: var(--ast-radius-control);
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-fg);
+  font: inherit;
+}
+
+.path-search .search-form input[type='search']:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+.path-search .search-form input[type='submit'],
+.path-search .search-form button[type='submit'] {
+  min-height: 44px;
+  padding: 0 var(--ast-space-6);
+  border: 0;
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-btn-primary-bg);
+  color: var(--ast-btn-primary-fg);
+  font: inherit;
+  font-weight: var(--ast-fw-medium);
+  cursor: pointer;
+}
+
+.path-search .search-form input[type='submit']:hover,
+.path-search .search-form button[type='submit']:hover {
+  background-color: var(--ast-btn-primary-bg-hover);
+}
+
+.path-search .search-form input[type='submit']:focus-visible,
+.path-search .search-form button[type='submit']:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+.path-search .search-help-link {
+  display: inline-block;
+  margin-top: var(--ast-space-2);
+  font-size: var(--ast-fs-sm);
+}
+
+.path-search .ast-main h2 {
+  margin: var(--ast-space-6) 0 var(--ast-space-4);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-h3);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.path-search .item-list ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-search .item-list li {
+  margin: 0;
+  padding: var(--ast-space-5);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-card);
+  background-color: var(--ast-bg-raised);
+}
+
+.path-search .item-list li h3 {
+  margin: 0 0 var(--ast-space-2);
+  font-family: var(--ast-font-display);
+  font-size: var(--ast-fs-lg);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.25;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.path-search .item-list li h3 a {
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.path-search .item-list li h3 a:hover,
+.path-search .item-list li h3 a:focus-visible {
+  color: var(--ast-link);
+  text-decoration: underline;
+}
+
+.path-search .item-list li p {
+  margin: var(--ast-space-2) 0 0;
+  font-size: var(--ast-fs-md);
+  line-height: var(--ast-lh-body);
+}
+
+.path-search .item-list li p + p {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+}
+
+@media (max-width: 599px) {
+  .path-search .search-form .container-inline {
+    align-items: stretch;
+  }
+
+  .path-search .search-form .form-item-keys {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .path-search .search-form input[type='submit'],
+  .path-search .search-form button[type='submit'] {
+    width: 100%;
+  }
+}
+
+
+/* ==========================================================================
+   5. АДАПТИВ
+   ========================================================================== */
+
+/* 360-599: в карточке списка футер столбцом: мета сверху, кнопка на всю
+   ширину. Так сроки не сжимаются и кнопка не уезжает влево. */
+@media (max-width: 599px) {
+  .ast-contest-teaser .ast-card__footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ast-space-3);
+  }
+
+  .ast-contest-teaser .ast-btn--light {
+    width: 100%;
+  }
+}
+
+/* 768-1023: список ещё в одну колонку (auto-fill сам решит по ширине), но
+   футер уже в строку: мета слева, кнопка справа. */
+@media (min-width: 600px) {
+  .ast-contest-teaser .ast-card__footer {
+    flex-wrap: nowrap;
+  }
+}
+
+/* 360: на странице конкурса этапы - в одну колонку, как и в base.css;
+   заголовок шапки не рвётся по буквам. */
+@media (max-width: 479px) {
+  .ast-node--contest.ast-stack .ast-node__hero .ast-node__title {
+    font-size: clamp(1.75rem, 7.8vw, 2rem);
+    overflow-wrap: break-word;
+  }
+
+  .ast-node--contest.ast-stack .ast-node__hero .ast-card__body {
+    padding: var(--ast-space-5);
+  }
+}

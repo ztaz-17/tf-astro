@@ -1,0 +1,11 @@
+uuid: e7393705-f3a0-4c7c-89ed-691e02f72a9f
+langcode: ru
+status: true
+dependencies: {  }
+name: Опрос
+type: poll
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

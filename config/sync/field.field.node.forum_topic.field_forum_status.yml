@@ -1,0 +1,21 @@
+uuid: 898ece65-c7b2-475b-93c7-3cda565e86cb
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_forum_status
+    - node.type.forum_topic
+  module:
+    - options
+id: node.forum_topic.field_forum_status
+field_name: field_forum_status
+entity_type: node
+bundle: forum_topic
+label: Статус
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

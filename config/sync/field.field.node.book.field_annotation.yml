@@ -1,0 +1,22 @@
+uuid: 75c49cfb-2edb-4634-92a9-69108e22bd6a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_annotation
+    - node.type.book
+  module:
+    - text
+id: node.book.field_annotation
+field_name: field_annotation
+entity_type: node
+bundle: book
+label: Аннотация
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

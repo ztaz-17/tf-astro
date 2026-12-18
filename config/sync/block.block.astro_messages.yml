@@ -1,0 +1,22 @@
+uuid: 31fa7828-e5fa-4246-9e75-ac510df2df21
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - astro
+_core:
+  default_config_hash: aeqlWs7HwctZeZC7ADcbxfqehJzBRfZKmuZz3DsH3_4
+id: astro_messages
+theme: astro
+region: highlighted
+weight: 0
+provider: null
+plugin: system_messages_block
+settings:
+  id: system_messages_block
+  label: 'Системные сообщения'
+  label_display: '0'
+  provider: system
+visibility: {  }

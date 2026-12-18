@@ -1,0 +1,20 @@
+uuid: 65f4be4c-cc9a-4c22-bf4f-4064328b071e
+langcode: en
+status: true
+dependencies:
+  theme:
+    - astro
+_core:
+  default_config_hash: ABoKnlk20KHqZRw_2Qr4EvaFvH4lnQ2nuhunHeE1JIU
+id: astro_local_actions
+theme: astro
+region: content
+weight: -10
+provider: null
+plugin: local_actions_block
+settings:
+  id: local_actions_block
+  label: 'Основные действия администратора'
+  label_display: '0'
+  provider: core
+visibility: {  }

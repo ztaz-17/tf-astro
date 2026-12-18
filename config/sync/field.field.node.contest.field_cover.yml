@@ -1,0 +1,38 @@
+uuid: d58855e5-7d4c-43cc-865a-f9be50856bcb
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_cover
+    - node.type.contest
+  module:
+    - image
+id: node.contest.field_cover
+field_name: field_cover
+entity_type: node
+bundle: contest
+label: Обложка
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: '[date:custom:Y]-[date:custom:m]'
+  file_extensions: 'png gif jpg jpeg webp'
+  max_filesize: ''
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: true
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: null
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

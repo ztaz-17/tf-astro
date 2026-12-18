@@ -1,0 +1,22 @@
+uuid: e10f46e8-6da3-4692-8a91-804e6c9e6925
+langcode: ru
+status: true
+dependencies:
+  module:
+    - user
+_core:
+  default_config_hash: LhpS3wco1CqW-WAXh2mm6KVMg89b5ycsyyAhqtsVeeM
+id: user.field_level
+field_name: field_level
+entity_type: user
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

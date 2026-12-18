@@ -1,0 +1,7 @@
+astro_universe.page:
+  path: '/universe'
+  defaults:
+    _controller: '\Drupal\astro_universe\Controller\UniverseController::page'
+    _title: 'Вселенная Астровитянки'
+  requirements:
+    _permission: 'access content'

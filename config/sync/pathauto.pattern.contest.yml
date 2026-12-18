@@ -1,0 +1,23 @@
+uuid: 3b62ad88-cc88-4594-a675-9c335b4b4d4a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.contest
+  module:
+    - node
+id: contest
+label: Конкурс
+type: 'canonical_entities:node'
+pattern: '/contests/[node:title]'
+selection_criteria:
+  d46023cf-cb8b-4548-b502-9ec8ed393596:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      contest: contest
+selection_logic: and
+weight: 5
+relationships: {  }

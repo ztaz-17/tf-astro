@@ -1,0 +1,156 @@
+{#
+/**
+ * @file
+ * Шаблон комментария: лайк, действия, статусы, встроенный ответ.
+ *
+ * Дополнительные переменные (модуль astro_community):
+ * - community: флаги и ссылки комментария (level, status, deleted, actions,
+ *   like, reply_form, reply_open, автор, даты). Если модуль отключён,
+ *   шаблон выводит базовую разметку ядра.
+ *
+ * @see \Drupal\comment\CommentThemeHooks::preprocessComment()
+ */
+#}
+{% if threaded %}
+  {{ attach_library('astro/indented') }}
+{% endif %}
+{% set community = community|default({}) %}
+{% set level = community.level|default(1) %}
+{% set status = community.status|default('published') %}
+{%
+  set classes = [
+    'comment',
+    'js-comment',
+    'ast-comment',
+    'ast-comment--level-' ~ level,
+    status == 'pending' ? 'ast-comment--pending',
+    status == 'hidden' ? 'ast-comment--hidden',
+    status == 'deleted' ? 'ast-comment--deleted',
+    comment.owner.anonymous ? 'by-anonymous',
+    author_id and author_id == commented_entity.getOwnerId() ? 'by-' ~ commented_entity.getEntityTypeId() ~ '-author',
+  ]
+%}
+<article{{ attributes.addClass(classes) }}>
+  {#
+    Скрытый индикатор «нового» комментария оставлен для совместимости с
+    ядром; визуально его показывает JS истории, если модуль подключён.
+  #}
+  <mark class="hidden" data-comment-timestamp="{{ new_indicator_timestamp }}"></mark>
+
+  {% if community is not empty %}
+    <header class="ast-comment__head">
+      {% if community.author_url %}
+        <a class="ast-comment__avatar ast-avatar ast-avatar--sm" href="{{ community.author_url }}" aria-hidden="true" tabindex="-1">{{ community.author_initial }}</a>
+      {% else %}
+        <span class="ast-comment__avatar ast-avatar ast-avatar--sm" aria-hidden="true">{{ community.author_initial }}</span>
+      {% endif %}
+      <div class="ast-comment__who">
+        {% if community.author_url %}
+          <a class="ast-comment__author" href="{{ community.author_url }}">{{ community.author_name }}</a>
+        {% else %}
+          <span class="ast-comment__author">{{ community.author_name }}</span>
+        {% endif %}
+        {% if status == 'pending' %}
+          <span class="ast-badge ast-badge--gold">{{ 'На модерации'|t }}</span>
+        {% elseif status == 'hidden' %}
+          <span class="ast-badge ast-badge--danger">{{ 'Скрыт'|t }}</span>
+        {% endif %}
+      </div>
+      <div class="ast-comment__meta">
+        <time class="ast-comment__time" datetime="{{ community.created_iso }}">{{ community.created }}</time>
+        {% if community.edited %}
+          <span class="ast-comment__edited" title="{{ 'Комментарий отредактирован автором'|t }}">{{ 'изменён'|t }}</span>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if community.deleted %}
+      <div class="ast-comment__stub" role="note">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 2h7l4 4v12H5V2Zm6 1.5V7h3.5L11 3.5ZM8 10h5v1.4H8V10Zm0 3h5v1.4H8V13Z" fill="currentColor"/></svg>
+        <div class="ast-comment__stub-body">
+          <span class="ast-comment__stub-title">{{ 'Комментарий удалён'|t }}</span>
+          <span class="ast-comment__stub-text">{{ community.stub_text }}</span>
+        </div>
+      </div>
+    {% else %}
+      {% if status == 'pending' %}
+        <p class="ast-comment__notice" role="status">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M9 1.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm0 3.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1 8.3H8V8h2v5Z" fill="currentColor"/></svg>
+          <span><strong>{{ 'На модерации:'|t }}</strong> {{ 'Комментарий ждёт проверки. Он появится в обсуждении после одобрения модератором.'|t }}</span>
+        </p>
+      {% elseif status == 'hidden' %}
+        <p class="ast-comment__notice ast-comment__notice--muted" role="status">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M9 2.5 16 15H2L9 2.5Zm0 4.2a1 1 0 0 0-1 1v3a1 1 0 1 0 2 0v-3a1 1 0 0 0-1-1Zm0 6.7a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z" fill="currentColor"/></svg>
+          <span><strong>{{ 'Скрыт:'|t }}</strong> {{ 'Комментарий скрыт модератором.'|t }}</span>
+        </p>
+      {% endif %}
+      {% if parent %}
+        <p class="parent visually-hidden">{{ parent }}</p>
+      {% endif %}
+      <div class="ast-comment__body ast-prose">
+        {{ content.comment_body }}
+      </div>
+    {% endif %}
+
+    {% if not community.deleted and (community.like is not empty or community.actions is not empty) %}
+      <div class="ast-comment__actions">
+        {% if community.like is not empty %}
+          {{ community.like }}
+        {% endif %}
+
+        {% if community.actions.reply is defined %}
+          <a class="ast-comment__action ast-comment__action--reply" href="{{ community.actions.reply.url }}" data-astro-reply-toggle="reply-{{ comment.id }}" aria-controls="reply-{{ comment.id }}" aria-expanded="false">
+            <svg class="ast-comment__action-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.2 3.2 2 7.4l4.2 4.2V9c2.6 0 4.5.7 5.9 2.9-.5-3.4-2.3-5.7-5.9-6.2V3.2Z" fill="currentColor"/></svg>
+            <span>{{ community.actions.reply.label }}</span>
+          </a>
+        {% endif %}
+
+        {% if community.actions.edit is defined %}
+          <a class="ast-comment__action ast-comment__action--edit" href="{{ community.actions.edit.url }}">
+            <svg class="ast-comment__action-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m11.7 2.1 2.2 2.2-7.6 7.6-2.6.4.4-2.6 7.6-7.6ZM2 13.8h12v1.4H2v-1.4Z" fill="currentColor"/></svg>
+            <span>{{ community.actions.edit.label }}</span>
+          </a>
+        {% endif %}
+
+        {% if community.actions.delete is defined %}
+          <a class="ast-comment__action ast-comment__action--delete ast-comment__action--danger" href="{{ community.actions.delete.url }}">
+            <svg class="ast-comment__action-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 2h4l.6 1.4H14v1.4H2V3.4h3.4L6 2Zm-2 4h8l-.7 8.2H4.7L4 6Zm2.3 1.6.3 5h1.1l-.3-5H6.3Zm2.3 0-.3 5h1.1l.3-5H8.6Z" fill="currentColor"/></svg>
+            <span>{{ community.actions.delete.label }}</span>
+          </a>
+        {% endif %}
+
+        {% if community.actions.report is defined %}
+          <a class="ast-comment__action ast-comment__action--report" href="{{ community.actions.report.url }}" data-astro-report="true">
+            <svg class="ast-comment__action-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h1.6v12H3V2Zm2.6 1h7.8l-1.6 2.9 1.6 2.9H5.6V3Z" fill="currentColor"/></svg>
+            <span>{{ community.actions.report.label }}</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if community.reply_form is not empty %}
+      <div class="ast-reply" id="reply-{{ comment.id }}"{% if not community.reply_open %} hidden{% endif %}>
+        <h3 class="ast-comment-form__title">{{ 'Ответить на комментарий'|t }}</h3>
+        {{ community.reply_form }}
+      </div>
+    {% endif %}
+  {% else %}
+    {# Запасной вывод без модуля сообщества. #}
+    {% if submitted %}
+      <footer class="comment__meta">
+        {{ user_picture }}
+        <p class="comment__submitted">{{ submitted }}</p>
+        <p class="parent visually-hidden">{{ parent }}</p>
+        {{ permalink }}
+      </footer>
+    {% endif %}
+    <div{{ content_attributes.addClass('content') }}>
+      {% if title %}
+        {{ title_prefix }}
+        <h3{{ title_attributes }}>{{ title }}</h3>
+        {{ title_suffix }}
+      {% endif %}
+      {{ content }}
+    </div>
+  {% endif %}
+</article>

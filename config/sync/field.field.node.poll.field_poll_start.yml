@@ -1,0 +1,21 @@
+uuid: dd812446-f163-4d1d-abcc-ac3440375526
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_poll_start
+    - node.type.poll
+  module:
+    - datetime
+id: node.poll.field_poll_start
+field_name: field_poll_start
+entity_type: node
+bundle: poll
+label: Начало
+description: 'Необязательно. До этого времени форма скрыта, показывается статус «Голосование ещё не началось». Время указывайте по Москве.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

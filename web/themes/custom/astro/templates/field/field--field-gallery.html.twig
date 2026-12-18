@@ -1,0 +1,31 @@
+{#
+/**
+ * @file
+ * Галерея книги (field_gallery).
+ *
+ * Плитка из медиа-карточек: .ast-grid + .ast-card + .ast-card__media
+ * (картинка заполняет область 16:10 через правила .ast-card__media img).
+ * Если форматтер вернул не изображение, содержимое всё равно выводится.
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+    label_display == 'above' ? 'ast-stack',
+  ]
+%}
+<div{{ attributes.addClass(classes) }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', 'ast-eyebrow') }}>{{ label }}</div>
+  {% endif %}
+  <div class="ast-grid ast-grid--3">
+    {% for item in items %}
+      <figure{{ item.attributes.addClass('ast-card', 'ast-node__gallery-item') }}>
+        <div class="ast-card__media">{{ item.content }}</div>
+      </figure>
+    {% endfor %}
+  </div>
+</div>

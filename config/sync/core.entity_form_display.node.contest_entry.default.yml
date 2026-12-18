@@ -1,0 +1,152 @@
+uuid: 80aaeb5f-20ea-4274-87b7-589689ba0709
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.contest_entry.field_age_category
+    - field.field.node.contest_entry.field_contest
+    - field.field.node.contest_entry.field_description
+    - field.field.node.contest_entry.field_entry_author_confirm
+    - field.field.node.contest_entry.field_entry_consent
+    - field.field.node.contest_entry.field_entry_status
+    - field.field.node.contest_entry.field_file
+    - field.field.node.contest_entry.field_link
+    - field.field.node.contest_entry.field_nomination
+    - field.field.node.contest_entry.field_reject_reason
+    - field.field.node.contest_entry.field_special_nomination
+    - field.field.node.contest_entry.field_user_author
+    - node.type.contest_entry
+  module:
+    - file
+    - link
+    - path
+    - text
+id: node.contest_entry.default
+targetEntityType: node
+bundle: contest_entry
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_age_category:
+    type: entity_reference_autocomplete
+    weight: 20
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_description:
+    type: text_textarea
+    weight: 40
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_entry_author_confirm:
+    type: boolean_checkbox
+    weight: 100
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  field_entry_consent:
+    type: boolean_checkbox
+    weight: 101
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  field_file:
+    type: file_generic
+    weight: 60
+    region: content
+    settings:
+      progress_indicator: throbber
+    third_party_settings: {  }
+  field_link:
+    type: link_default
+    weight: 70
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_nomination:
+    type: entity_reference_autocomplete
+    weight: 80
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_reject_reason:
+    type: string_textarea
+    weight: 110
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_special_nomination:
+    type: string_textfield
+    weight: 90
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 120
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -10
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 5
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  field_comments: true
+  field_contest: true
+  field_entry_status: true
+  field_user_author: true
+  promote: true
+  sticky: true

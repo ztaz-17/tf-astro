@@ -1,0 +1,247 @@
+{#
+/**
+ * @file
+ * Шаблон конкурса (contest).
+ *
+ * Сценарий «борт станции»: тёмная карточка-шапка со статусом, сроками,
+ * моделью оценки и обложкой. После шапки - кнопки действий, работы с
+ * фильтрами, голосование, панель модератора и итоги (данные готовит
+ * astro_contest_preprocess_node в astro_contest). Ниже - статичный блок
+ * этапов, правила, номинации, возрастные категории, призы и жюри.
+ * Teaser: тёмная карточка .ast-card--contest.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-contest',
+    'ast-node',
+    'ast-node--contest',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set has_cover = (content.field_cover is defined) and (node.field_cover is not empty) %}
+{% set has_status = (content.field_contest_status is defined) and (node.field_contest_status is not empty) %}
+{% set has_deadline = (content.field_deadline is defined) and (node.field_deadline is not empty) %}
+{% set has_vote_period = (content.field_vote_period is defined) and (node.field_vote_period is not empty) %}
+{% set has_results_date = (content.field_results_date is defined) and (node.field_results_date is not empty) %}
+{% set has_model = (content.field_model is defined) and (node.field_model is not empty) %}
+{% set has_rules = (content.field_rules is defined) and (node.field_rules is not empty) %}
+{% set has_nominations = (content.field_nominations is defined) and (node.field_nominations is not empty) %}
+{% set has_age_categories = (content.field_age_categories is defined) and (node.field_age_categories is not empty) %}
+{% set has_prizes = (content.field_prizes is defined) and (node.field_prizes is not empty) %}
+{% set has_jury = (content.field_jury is defined) and (node.field_jury is not empty) %}
+{% set status_value = has_status ? node.field_contest_status.value : '' %}
+{% set status_modifier = status_value == 'priem' ? 'ast-badge--gold' : (status_value == 'golosovanie' ? 'ast-badge--info' : (status_value == 'itogi' ? 'ast-badge--success' : 'ast-badge--neutral')) %}
+{# Статус в списке: активные этапы - с пульсом, итоги - успех, архив и
+   прочие - спокойный приглушённый, без анимации. #}
+{% set teaser_status_class = status_value == 'priem' ? 'ast-status ast-status--pulse' : (status_value == 'golosovanie' ? 'ast-status ast-status--info ast-status--pulse' : (status_value == 'itogi' ? 'ast-status ast-status--success' : 'ast-status ast-status--muted')) %}
+{{ attach_library('astro/node') }}
+{% set ac = astro_contest|default(null) %}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--contest', 'ast-card--interactive', 'ast-contest-teaser') }}>
+    {% if has_cover %}
+      <div class="ast-card__media">{{ content.field_cover }}</div>
+    {% endif %}
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ 'Конкурс'|t }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_status %}
+        <div class="{{ teaser_status_class }}">
+          <span class="ast-status__dot"></span>{{ content.field_contest_status }}
+        </div>
+      {% endif %}
+      <div class="ast-card__footer">
+        {# Слева всегда есть мета: сроки, голосование, итоги или честная
+           подпись. Благодаря этому кнопка «Подробнее» всегда справа, в том
+           числе у архивного конкурса без дат. #}
+        <div class="ast-contest-teaser__meta">
+          {% if has_deadline %}
+            {# field_deadline - диапазон (daterange): «15.01.2027 - 10.02.2027». #}
+            <div class="ast-pill">{{ 'Сроки'|t }}: {{ content.field_deadline }}</div>
+          {% elseif status_value == 'arkhiv' %}
+            <div class="ast-pill">{{ 'Итоги подведены'|t }}</div>
+          {% elseif has_vote_period %}
+            <div class="ast-pill">{{ 'Голосование'|t }}: {{ content.field_vote_period }}</div>
+          {% elseif has_results_date %}
+            <div class="ast-pill">{{ 'Итоги'|t }}: {{ content.field_results_date }}</div>
+          {% else %}
+            <div class="ast-pill">{{ 'Сроки уточняются'|t }}</div>
+          {% endif %}
+        </div>
+        <a class="ast-btn ast-btn--light ast-btn--sm" href="{{ url }}">{{ 'Подробнее'|t }}</a>
+      </div>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <div class="ast-card ast-card--contest ast-node__hero">
+      {% if has_cover %}
+        <div class="ast-card__media">{{ content.field_cover }}</div>
+      {% endif %}
+      <div class="ast-card__body">
+        {{ title_prefix }}
+        <div class="ast-cluster">
+          <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Конкурс'|t }}</p>
+          {% if has_status %}
+            <div class="ast-badge {{ status_modifier }} ast-badge--dot">{{ content.field_contest_status }}</div>
+          {% endif %}
+        </div>
+        <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+        {% if has_deadline or has_vote_period or has_results_date or has_model %}
+          <div class="ast-cluster">
+            {% if has_deadline %}
+              <div class="ast-pill">{{ 'Приём работ'|t }}: {{ content.field_deadline }}</div>
+            {% endif %}
+            {% if has_vote_period %}
+              <div class="ast-pill">{{ 'Голосование'|t }}: {{ content.field_vote_period }}</div>
+            {% endif %}
+            {% if has_results_date %}
+              <div class="ast-pill">{{ 'Итоги'|t }}: {{ content.field_results_date }}</div>
+            {% endif %}
+            {% if has_model %}
+              <div class="ast-pill">{{ 'Оценка'|t }}: {{ content.field_model }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+        {{ title_suffix }}
+      </div>
+    </div>
+
+    {% if ac %}
+      {# Кнопки действий по правам и состоянию приёма. #}
+      {% if ac.actions.apply_url or ac.actions.my_url or ac.actions.jury_url %}
+        <div class="ast-contest-actions">
+          {% if ac.actions.apply_url %}
+            <a class="ast-btn ast-btn--primary" href="{{ ac.actions.apply_url }}">{{ 'Подать заявку'|t }}</a>
+          {% endif %}
+          {% if ac.actions.my_url %}
+            <a class="ast-btn ast-btn--secondary" href="{{ ac.actions.my_url }}">{{ 'Мои заявки'|t }}</a>
+          {% endif %}
+          {% if ac.actions.jury_url %}
+            <a class="ast-btn ast-btn--secondary" href="{{ ac.actions.jury_url }}">{{ 'Кабинет жюри'|t }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if ac.actions.notice %}
+        <p class="ast-contest__notice ast-contest__notice--{{ ac.actions.notice.type }}" role="status">{{ ac.actions.notice.text }}</p>
+      {% endif %}
+
+      {% include '@astro_contest/contest-works.html.twig' with {'works': ac.works, 'contest': ac.contest} only %}
+
+      {% include '@astro_contest/contest-voting.html.twig' with {'voting': ac.voting, 'contest': ac.contest} only %}
+
+      {% if ac.moderation.show %}
+        <section class="ast-contest-mod" id="moderation" aria-labelledby="contest-mod-title">
+          <div class="ast-contest-mod__head">
+            <h2 class="ast-contest-mod__title" id="contest-mod-title">{{ 'Модерация конкурса'|t }}</h2>
+            <p class="ast-contest-mod__hint">{{ 'Доступно модераторам и администраторам. Действия пишутся в журнал модерации; после публикации итогов работы и оценки доступны только для просмотра.'|t }}</p>
+          </div>
+          <div class="ast-contest-mod__actions">
+            {% if ac.moderation.stage_form %}{{ ac.moderation.stage_form }}{% endif %}
+            {% for link in ac.moderation.links %}
+              <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ link.url }}">{{ link.label }}</a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if ac.results %}
+        {% include '@astro_contest/contest-results.html.twig' with {'results': ac.results, 'contest': ac.contest} only %}
+      {% endif %}
+    {% endif %}
+
+    <section class="ast-node__section">
+      <div class="ast-section-head">
+        <div>
+          <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Этапы'|t }}</p>
+          <h2>{{ 'Как проходит конкурс'|t }}</h2>
+        </div>
+        <p>{{ 'Четыре шага от идеи до победы.'|t }}</p>
+      </div>
+      <div class="ast-grid ast-grid--4">
+        <div class="ast-card">
+          <div class="ast-card__body">
+            <p class="ast-eyebrow">01</p>
+            <h3 class="ast-card__title">{{ 'Придумай'|t }}</h3>
+            <p class="ast-card__text">{{ 'Планету, станцию, существо или город будущего. Главное — чтобы идея работала.'|t }}</p>
+          </div>
+        </div>
+        <div class="ast-card">
+          <div class="ast-card__body">
+            <p class="ast-eyebrow">02</p>
+            <h3 class="ast-card__title">{{ 'Создай'|t }}</h3>
+            <p class="ast-card__text">{{ 'Нарисуй, напиши рассказ или собери комикс. Работу можно подписать и добавить описание.'|t }}</p>
+          </div>
+        </div>
+        <div class="ast-card">
+          <div class="ast-card__body">
+            <p class="ast-eyebrow">03</p>
+            <h3 class="ast-card__title">{{ 'Отправь'|t }}</h3>
+            <p class="ast-card__text">{{ 'Загрузи работу в личном кабинете. Модератор проверит её и опубликует на странице конкурса.'|t }}</p>
+          </div>
+        </div>
+        <div class="ast-card">
+          <div class="ast-card__body">
+            <p class="ast-eyebrow">04</p>
+            <h3 class="ast-card__title">{{ 'Побеждай'|t }}</h3>
+            <p class="ast-card__text">{{ 'Жюри и читатели выбирают лучшие работы. Итоги и призы — в сроки конкурса.'|t }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if has_rules %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Правила конкурса'|t }}</h2>
+        <div class="ast-prose">{{ content.field_rules }}</div>
+      </section>
+    {% endif %}
+
+    {% if has_nominations or has_age_categories %}
+      <div class="ast-grid ast-grid--2">
+        {% if has_nominations %}
+          <div class="ast-card">
+            <div class="ast-card__body">
+              <h2 class="ast-card__title">{{ 'Номинации'|t }}</h2>
+              {{ content.field_nominations }}
+            </div>
+          </div>
+        {% endif %}
+        {% if has_age_categories %}
+          <div class="ast-card">
+            <div class="ast-card__body">
+              <h2 class="ast-card__title">{{ 'Возрастные категории'|t }}</h2>
+              {{ content.field_age_categories }}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if has_prizes %}
+      <section class="ast-card ast-node__prizes">
+        <div class="ast-card__body">
+          <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Призы'|t }}</p>
+          <h2 class="ast-card__title">{{ 'Что можно получить'|t }}</h2>
+          <div class="ast-prose">{{ content.field_prizes }}</div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if has_jury %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Жюри'|t }}</h2>
+        {{ content.field_jury }}
+      </section>
+    {% endif %}
+  </article>
+{% endif %}

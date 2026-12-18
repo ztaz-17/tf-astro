@@ -1,0 +1,33 @@
+astro_points.settings:
+  type: config_object
+  label: 'Настройки Astro Points'
+  mapping:
+    actions:
+      type: sequence
+      label: 'Действия и баллы'
+      sequence:
+        type: mapping
+        label: 'Действие'
+        mapping:
+          label:
+            type: label
+            label: 'Название действия'
+          points:
+            type: integer
+            label: 'Баллы за действие'
+          limit:
+            type: integer
+            label: 'Суточный лимит (0 — без ограничения)'
+    levels:
+      type: sequence
+      label: 'Уровни'
+      sequence:
+        type: mapping
+        label: 'Уровень'
+        mapping:
+          threshold:
+            type: integer
+            label: 'Порог баллов'
+          name:
+            type: label
+            label: 'Название уровня'

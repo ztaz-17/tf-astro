@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * Цена издания (field_price).
+ *
+ * Число форматирует display (number_decimal: scale, thousand_separator).
+ * Знак рубля добавляем здесь, в одной строке со значением: у decimal-поля
+ * нет отдельного суффикса валюты. Разметка остаётся строчной, чтобы цена
+ * вставала в .ast-card__price / .ast-card__footer без переноса.
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+    label_display == 'above' ? 'ast-stack',
+  ]
+%}
+<div{{ attributes.addClass(classes) }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', 'ast-eyebrow') }}>{{ label }}</div>
+  {% endif %}
+  {% for item in items %}
+    <span{{ item.attributes.addClass('field__item') }}>{{ item.content }} ₽</span>
+  {% endfor %}
+</div>

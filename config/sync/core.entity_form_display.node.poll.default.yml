@@ -1,0 +1,119 @@
+uuid: a92201a1-885d-4334-a04f-1e937154f193
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.field.node.poll.field_poll_end
+    - field.field.node.poll.field_poll_option_images
+    - field.field.node.poll.field_poll_options
+    - field.field.node.poll.field_poll_question
+    - field.field.node.poll.field_poll_show_results
+    - field.field.node.poll.field_poll_start
+    - field.field.node.poll.field_poll_type
+    - node.type.poll
+  module:
+    - datetime
+    - image
+    - path
+    - text
+id: node.poll.default
+targetEntityType: node
+bundle: poll
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_poll_end:
+    type: datetime_default
+    weight: 20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_poll_option_images:
+    type: image_image
+    weight: 31
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_poll_options:
+    type: string_textfield
+    weight: 30
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_poll_question:
+    type: text_textarea
+    weight: 40
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_poll_show_results:
+    type: boolean_checkbox
+    weight: 50
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  field_poll_start:
+    type: datetime_default
+    weight: 60
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_poll_type:
+    type: options_select
+    weight: 70
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 120
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -10
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 5
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  promote: true
+  sticky: true

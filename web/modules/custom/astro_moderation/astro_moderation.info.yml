@@ -1,0 +1,11 @@
+name: 'Astro Moderation'
+type: module
+description: 'Модерация комментариев: жалобы, очередь модерации, скрытие и восстановление, журнал действий.'
+package: Astrovityanka
+core_version_requirement: ^11
+dependencies:
+  - drupal:comment
+  - drupal:field
+  - drupal:node
+  - drupal:options
+  - drupal:user

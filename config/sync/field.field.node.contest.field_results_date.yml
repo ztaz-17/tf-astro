@@ -1,0 +1,21 @@
+uuid: 695046e4-fed1-422e-80e4-eeee4b196efb
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_results_date
+    - node.type.contest
+  module:
+    - datetime
+id: node.contest.field_results_date
+field_name: field_results_date
+entity_type: node
+bundle: contest
+label: 'Дата итогов'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

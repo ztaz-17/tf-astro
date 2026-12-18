@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * Теги материала (field_tags).
+ *
+ * Ссылки на термины — чипы .ast-chip в контейнере .ast-chips. Если форматтер
+ * вывел не ссылки (например, «Без ссылки»), значения становятся статичными
+ * метками .ast-tag.
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+    label_display == 'above' ? 'ast-stack',
+  ]
+%}
+<div{{ attributes.addClass(classes, 'ast-node__tags-field') }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', 'ast-eyebrow') }}>{{ label }}</div>
+  {% endif %}
+  <div class="ast-chips">
+    {% for item in items %}
+      {% set item_content = item.content %}
+      {% if item_content['#type'] is defined and item_content['#type'] == 'link' and item_content['#url'] is defined and item_content['#title'] is defined %}
+        {{ link(item_content['#title'], item_content['#url'], {'class': ['ast-chip']}) }}
+      {% else %}
+        <div{{ item.attributes.addClass('ast-tag') }}>{{ item_content }}</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

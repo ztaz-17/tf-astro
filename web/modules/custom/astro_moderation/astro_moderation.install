@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * Установка и обновление модуля Astro Moderation.
+ */
+
+use Drupal\user\RoleInterface;
+
+/**
+ * Права модуля: кому что выдаём при установке и обновлении.
+ */
+function _astro_moderation_grant_permissions(): void {
+  $grants = [
+    'authenticated' => ['report comments', 'report forum topics', 'report contest entries'],
+    'moderator' => ['report comments', 'moderate comments', 'report forum topics', 'moderate forum', 'report contest entries'],
+    'administrator' => ['report comments', 'moderate comments', 'report forum topics', 'moderate forum', 'report contest entries'],
+  ];
+
+  $roleStorage = \Drupal::entityTypeManager()->getStorage('user_role');
+  foreach ($grants as $roleId => $permissions) {
+    $role = $roleStorage->load($roleId);
+    if (!$role instanceof RoleInterface) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach ($permissions as $permission) {
+      if (!$role->hasPermission($permission)) {
+        $role->grantPermission($permission);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $role->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_install().
+ */
+function astro_moderation_install(): void {
+  _astro_moderation_grant_permissions();
+}
+
+/**
+ * Добавляет сущность forum_report и права для форума (этап 5B).
+ */
+function astro_moderation_update_8001(): void {
+  // Права: report forum topics - authenticated, moderate forum - moderator
+  // и administrator. Роль authenticated действует для всех авторизованных.
+  _astro_moderation_grant_permissions();
+
+  // Новую контент-сущность forum_report регистрируем в схеме БД, чтобы
+  // таблица astro_moderation_forum_report появилась при updb.
+  $updateManager = \Drupal::entityDefinitionUpdateManager();
+  if ($updateManager->getEntityType('forum_report') === NULL) {
+    $definition = \Drupal::entityTypeManager()->getDefinition('forum_report');
+    $fieldStorageDefinitions = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('forum_report');
+    $updateManager->installFieldableEntityType($definition, $fieldStorageDefinitions);
+  }
+}
+
+/**
+ * Добавляет сущность contest_report и право report contest entries (этап 5C).
+ *
+ * Право moderate contests объявляет astro_contest; здесь его не дублируем
+ * и не выдаём.
+ */
+function astro_moderation_update_8002(): void {
+  _astro_moderation_grant_permissions();
+
+  $updateManager = \Drupal::entityDefinitionUpdateManager();
+  if ($updateManager->getEntityType('contest_report') === NULL) {
+    $definition = \Drupal::entityTypeManager()->getDefinition('contest_report');
+    $fieldStorageDefinitions = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('contest_report');
+    $updateManager->installFieldableEntityType($definition, $fieldStorageDefinitions);
+  }
+}

@@ -1,0 +1,45 @@
+{#
+/**
+ * @file
+ * Секция «Голосование» на странице конкурса: формы по номинациям, статусы,
+ * причины недоступности. Формы строит ContestVoteForm (Form API + CSRF).
+ */
+#}
+<section class="ast-contest-votes" id="voting" aria-labelledby="votes-title">
+  <div class="ast-contest-votes__head">
+    <div>
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Голосование'|t }}</p>
+      <h2 id="votes-title">{{ 'Выберите работу в номинации'|t }}</h2>
+    </div>
+    {% if voting.state.end_label %}
+      <p class="ast-contest-count">{{ 'Один голос за номинацию'|t }} · {{ 'до'|t }} {{ voting.state.end_label }}</p>
+    {% endif %}
+  </div>
+
+  {% for notice in voting.notices %}
+    <p class="ast-contest__notice ast-contest__notice--{{ notice.type }}" role="status">
+      {{ notice.text }}
+      {% if notice.login_url %} <a href="{{ notice.login_url }}">{{ 'Войти'|t }}</a>{% endif %}
+    </p>
+  {% endfor %}
+
+  {% if voting.has_items %}
+    {% for item in voting.items %}
+      <div id="nomination-{{ item.nomination_id }}">
+        {% if item.form %}
+          {{ item.form }}
+        {% else %}
+          <div class="ast-contest-vote ast-card">
+            <div class="ast-card__body">
+              <h3 class="ast-contest-vote__title">{{ item.title }}</h3>
+              <p class="ast-contest-vote__hint">{{ item.hint }}</p>
+              {% if item.status %}
+                <p class="ast-contest-vote__status ast-contest-vote__status--{{ item.status.type }}">{{ item.status.text }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+</section>

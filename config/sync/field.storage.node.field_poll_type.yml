@@ -1,0 +1,27 @@
+uuid: 6dce4677-21a2-453f-9671-70cbc7b17d56
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_poll_type
+field_name: field_poll_type
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: single
+      label: 'Один ответ'
+    -
+      value: multiple
+      label: 'Несколько ответов'
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,11 @@
+uuid: 41c8aa14-e973-495c-8c4d-84fd0a333ea9
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Книга / том'
+type: book
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

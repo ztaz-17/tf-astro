@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * Один вариант ответа опроса: карточка-строка с radio/checkbox.
+ *
+ * Подключается темой astro_poll_option из PollVoteForm::processOptions().
+ * Переменные:
+ * - attributes: атрибуты input (type, id, name, value, checked, data-*);
+ * - title: текст варианта;
+ * - image: картинка варианта {url, alt} или NULL.
+ */
+#}
+<li class="ast-poll-option">
+  <label class="ast-poll-option__label">
+    <input{{ attributes.addClass('ast-poll-option__input') }}>
+    {% if image %}
+      <span class="ast-poll-option__media" aria-hidden="true">
+        <img src="{{ image.url }}" alt="" loading="lazy" decoding="async">
+      </span>
+    {% endif %}
+    <span class="ast-poll-option__body">
+      <span class="ast-poll-option__title">{{ title }}</span>
+    </span>
+  </label>
+</li>

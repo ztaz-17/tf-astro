@@ -1,0 +1,19 @@
+uuid: 11c3b4d6-d4b0-4563-b3fc-e6718da185b9
+langcode: ru
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_books
+field_name: field_books
+entity_type: node
+type: entity_reference
+settings:
+  target_type: node
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

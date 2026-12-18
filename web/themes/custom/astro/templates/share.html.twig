@@ -1,0 +1,91 @@
+{#
+/**
+ * @file
+ * Компактный блок «Поделиться»: только иконки-пиктограммы.
+ *
+ * Подключается из шаблонов материалов: {% include 'share.html.twig' %}.
+ * Внешние ссылки - обычные <a>, работают без JavaScript. Кнопка копирования
+ * скрыта в разметке и показывается только после запуска js/share.js модуля
+ * astro_events. При успехе скрипт меняет иконку на галочку (класс is-copied)
+ * и aria-label/title на «Скопировано», содержимое кнопки не заменяется.
+ *
+ * Опциональные переменные (все с fallback):
+ * - share_url: абсолютный URL страницы; по умолчанию url('<current>').
+ * - share_title: заголовок страницы; по умолчанию node.label, затем label.
+ * - share_text: текст для соцсетей и копирования; по умолчанию share_title.
+ * - share_label: подпись блока; по умолчанию «Поделиться».
+ *
+ * Библиотеку astro_events/share подключает hook_preprocess_page модуля
+ * astro_events. attach_library здесь намеренно не вызывается: пока модуль не
+ * включён, внешние ссылки всё равно работают, а кнопка копирования скрыта.
+ */
+#}
+{% set share_label_value = 'Поделиться'|t %}
+{% if share_label is defined and share_label %}
+  {% set share_label_value = share_label %}
+{% endif %}
+
+{% set share_title_value = 'Астровитянка'|t %}
+{% if share_title is defined and share_title %}
+  {% set share_title_value = share_title %}
+{% elseif node is defined and node and node.label is defined and node.label %}
+  {% set share_title_value = node.label %}
+{% elseif label is defined and label %}
+  {# В node-шаблонах label может быть render-массивом заголовка. #}
+  {% set share_title_value = label|render %}
+{% endif %}
+
+{% set share_text_value = share_title_value %}
+{% if share_text is defined and share_text %}
+  {% set share_text_value = share_text %}
+{% endif %}
+
+{% if share_url is defined and share_url %}
+  {% set share_url_value = share_url|render %}
+{% else %}
+  {% set share_url_value = url('<current>', [], {'absolute': true})|render %}
+{% endif %}
+
+{# Приводим значения к обычным строкам: так Twig экранирует кавычки и "&"
+   в атрибутах, а url_encode получает строку, а не Markup. #}
+{% set share_label_value = share_label_value|render ~ '' %}
+{% set share_title_value = share_title_value|render ~ '' %}
+{% set share_text_value = share_text_value|render ~ '' %}
+{% set share_url_value = share_url_value ~ '' %}
+
+{% set share_url_encoded = share_url_value|url_encode %}
+{% set share_title_encoded = share_title_value|url_encode %}
+{% set share_text_encoded = share_text_value|url_encode %}
+{% set share_whatsapp_encoded = (share_text_value ~ ' ' ~ share_url_value)|url_encode %}
+
+{% set share_vk_url = 'https://vk.com/share.php?url=' ~ share_url_encoded ~ '&title=' ~ share_title_encoded ~ '&description=' ~ share_text_encoded %}
+{% set share_telegram_url = 'https://t.me/share/url?url=' ~ share_url_encoded ~ '&text=' ~ share_text_encoded %}
+{% set share_whatsapp_url = 'https://wa.me/?text=' ~ share_whatsapp_encoded %}
+{% set share_ok_url = 'https://connect.ok.ru/offer?url=' ~ share_url_encoded ~ '&title=' ~ share_title_encoded %}
+
+<div class="ast-share ast-cluster" data-ast-share data-share-url="{{ share_url_value }}" data-share-title="{{ share_title_value }}" data-share-text="{{ share_text_value }}">
+  <span class="ast-eyebrow ast-eyebrow--muted ast-share__label">{{ share_label_value }}</span>
+
+  <a class="ast-share__btn" href="{{ share_vk_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'Поделиться во ВКонтакте'|t }}" title="{{ 'Поделиться во ВКонтакте'|t }}">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.9 17.6c-5.7 0-9-3.9-9.2-10.4h2.9c.1 4.8 2.3 6.8 3.9 7.2V7.2h2.8v4.3c1.6-.2 3.2-2 3.7-4.3h2.8c-.4 2.7-2.1 4.6-3.3 5.4 1.2.6 3.1 2.3 3.8 5.1h-3.1c-.6-1.8-2-3.1-3.7-3.3v3.2h-.6z"/></svg>
+  </a>
+
+  <a class="ast-share__btn" href="{{ share_telegram_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'Поделиться в Telegram'|t }}" title="{{ 'Поделиться в Telegram'|t }}">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 4.2L2.9 11.3l4.9 1.8 1.9 6 2.9-4 4.1 3.1L21 4.2zM9.7 13.1l7.8-5-6.4 6.2-.2 3.1-1.2-4.3z"/></svg>
+  </a>
+
+  <a class="ast-share__btn" href="{{ share_whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'Поделиться в WhatsApp'|t }}" title="{{ 'Поделиться в WhatsApp'|t }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.6-4A8 8 0 1 1 20 11.5z"/><path d="M9 8.6c.2 3.1 2.4 5.3 5.4 5.4l.8-1.4-2-1-1 1a6.6 6.6 0 0 1-2.8-2.8l1-1-1-2L9 8.6z"/></svg>
+  </a>
+
+  <a class="ast-share__btn" href="{{ share_ok_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'Поделиться в Одноклассниках'|t }}" title="{{ 'Поделиться в Одноклассниках'|t }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="3.2"/><path d="M8.4 12.6c1.1 1.4 2.3 2 3.6 2s2.5-.6 3.6-2"/><path d="M12 14.6V21M8.8 18.4h6.4"/></svg>
+  </a>
+
+  <button type="button" class="ast-share__btn ast-share__copy" data-share-copy hidden aria-label="{{ 'Копировать ссылку'|t }}" title="{{ 'Копировать ссылку'|t }}">
+    <svg class="ast-share__icon ast-share__icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>
+    <svg class="ast-share__icon ast-share__icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+  </button>
+
+  <span class="ast-share__status ast-sr-only" role="status" aria-live="polite" data-share-copy-status></span>
+</div>

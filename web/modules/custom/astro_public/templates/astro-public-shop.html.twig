@@ -1,0 +1,223 @@
+{#
+/**
+ * @file
+ * Страница «Магазин» (/shop): комплект и две книги, цены, статусы, ссылки в магазин.
+ *
+ * Данные готовит ShopController и PublicContentBuilder:
+ * - package: комплект (цена, статус, SKU, кнопка с UTM, честное состояние);
+ * - books: карточки книг (цена, статус, SKU, кнопка покупки или запасная
+ *   ссылка на магазин);
+ * - steps / faq: «Как заказать» и вопросы о заказе;
+ * - legal: оферта, политика, помощь; contacts: контакты.
+ *
+ * Внешние .ast-section / .ast-container даёт page.html.twig. Внешние ссылки
+ * магазина приходят с UTM-метками и флагом external (target="_blank").
+ */
+#}
+{{ attach_library('astro_public/shop') }}
+{% set labels = labels|default({}) %}
+<div class="ast-shop">
+  <header class="ast-shop-head">
+    <div>
+      <p class="ast-eyebrow ast-eyebrow--dot">{{ page.eyebrow|default('Магазин'|t) }}</p>
+      <h1>{{ page.title|default('Книги «Астровитянки»'|t) }}</h1>
+      {% if page.intro is defined and page.intro %}
+        <p class="ast-lead">{{ page.intro }}</p>
+      {% endif %}
+    </div>
+    {% if page.note is defined and page.note %}
+      <p class="ast-shop-head__note">{{ page.note }}</p>
+    {% endif %}
+  </header>
+
+  {% if package.enabled %}
+    <section class="ast-card ast-card--contest ast-shop-package" id="komplekt" aria-labelledby="shop-package-title">
+      <div class="ast-shop-package__inner{{ package.covers is empty ? ' ast-shop-package__inner--single' }}">
+        {% if package.covers is not empty %}
+          <div class="ast-shop-package__art" aria-hidden="true">
+            {% for cover in package.covers %}
+              <figure class="ast-shop-package__cover ast-shop-package__cover--{{ loop.index }}">{{ cover }}</figure>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="ast-shop-package__body">
+          <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ page.package_eyebrow|default('Комплект'|t) }}</p>
+          <h2 id="shop-package-title">{{ package.title }}</h2>
+          {% if package.description %}
+            <p class="ast-shop-package__text">{{ package.description }}</p>
+          {% endif %}
+          <div class="ast-shop-package__meta">
+            {% if package.price %}
+              <p class="ast-shop-package__price">{{ package.price }}</p>
+            {% else %}
+              <p class="ast-shop-package__price">{{ package.price_missing }}</p>
+            {% endif %}
+            <span class="ast-badge ast-badge--{{ package.status.modifier|default('neutral') }} ast-badge--dot">{{ package.status.label }}</span>
+            {% if package.sku %}
+              <span class="ast-shop-package__sku">{{ labels.sku_label|default('Артикул'|t) }}: {{ package.sku }}</span>
+            {% endif %}
+          </div>
+          {% if package.link_pending %}
+            <p class="ast-shop-card__note">{{ package.note }}{% if package.contacts %} <a href="{{ package.contacts.url }}">{{ package.contacts.label }}</a>{% endif %}</p>
+          {% endif %}
+          <div class="ast-shop-package__actions">
+            {% if package.cta %}
+              <a class="ast-btn ast-btn--primary" href="{{ package.cta.url }}"{% if package.cta.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ package.cta.label }}</a>
+            {% endif %}
+            <a class="ast-btn ast-btn--secondary" href="#izdaniya">{{ page.package_secondary_label|default('Все издания'|t) }}</a>
+          </div>
+          {% if package.legal.offer or package.legal.privacy or package.package_note %}
+            <p class="ast-shop-package__legal">
+              {% if package.legal.offer and package.legal.privacy %}
+                {{ 'Оформляя заказ, вы соглашаетесь с'|t }}
+                <a href="{{ package.legal.offer.url }}"{% if package.legal.offer.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'офертой'|t }}</a>
+                {{ 'и'|t }}
+                <a href="{{ package.legal.privacy.url }}"{% if package.legal.privacy.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'политикой конфиденциальности'|t }}</a>.
+              {% elseif package.legal.offer %}
+                {{ 'Перед заказом загляните в'|t }}
+                <a href="{{ package.legal.offer.url }}"{% if package.legal.offer.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'оферту'|t }}</a>.
+              {% elseif package.legal.privacy %}
+                {{ 'Перед заказом загляните в'|t }}
+                <a href="{{ package.legal.privacy.url }}"{% if package.legal.privacy.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ 'политику конфиденциальности'|t }}</a>.
+              {% endif %}
+              {% if package.package_note %} {{ package.package_note }}{% endif %}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="ast-shop-editions" id="izdaniya" aria-labelledby="shop-editions-title">
+    <div class="ast-section-head">
+      <div>
+        <p class="ast-eyebrow">{{ page.books_eyebrow|default('Издания'|t) }}</p>
+        <h2 id="shop-editions-title">{{ page.books_title|default('Книги по отдельности'|t) }}</h2>
+      </div>
+      {% if page.books_intro is defined and page.books_intro %}
+        <p>{{ page.books_intro }}</p>
+      {% endif %}
+    </div>
+
+    {% if books is not empty %}
+      <div class="ast-shop-grid">
+        {% for item in books %}
+          <article class="ast-card ast-shop-card{{ item.cover ? '' : ' ast-shop-card--no-cover' }}">
+            <div class="ast-shop-card__inner">
+              {% if item.cover %}
+                <figure class="ast-shop-card__cover">{{ item.cover }}</figure>
+              {% endif %}
+              <div class="ast-shop-card__body">
+                <p class="ast-eyebrow">{{ item.eyebrow }}</p>
+                <h3 class="ast-shop-card__title">
+                  <a href="{{ item.url }}">{{ item.short_title }}</a>
+                </h3>
+                {% if item.summary %}
+                  <p class="ast-shop-card__text">{{ item.summary }}</p>
+                {% endif %}
+                <p class="ast-shop-card__price">{{ item.shop.price ?: item.shop.price_missing }}</p>
+                <div class="ast-shop-card__meta">
+                  <span class="ast-badge ast-badge--{{ item.shop.status.modifier|default('neutral') }} ast-badge--dot">{{ item.shop.status.label }}</span>
+                  {% if item.shop.sku %}
+                    <span class="ast-shop-card__sku">{{ labels.sku_label|default('Артикул'|t) }}: {{ item.shop.sku }}</span>
+                  {% endif %}
+                </div>
+                {% if item.shop.link_pending %}
+                  <p class="ast-shop-card__note">{{ item.shop.note }}{% if item.shop.contacts %} <a href="{{ item.shop.contacts.url }}">{{ item.shop.contacts.label }}</a>{% endif %}</p>
+                {% endif %}
+                <div class="ast-shop-card__actions">
+                  {% if item.shop.cta %}
+                    <a class="ast-btn ast-btn--primary ast-btn--sm" href="{{ item.shop.cta.url }}"{% if item.shop.cta.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.shop.cta.label }}</a>
+                  {% elseif item.shop.fallback_cta %}
+                    <a class="ast-btn ast-btn--primary ast-btn--sm" href="{{ item.shop.fallback_cta.url }}"{% if item.shop.fallback_cta.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.shop.fallback_cta.label }}</a>
+                  {% endif %}
+                  <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ item.url }}">{{ labels.details|default('Подробнее о книге'|t) }}</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ast-empty">
+        <p class="ast-empty__title">{{ empty_books.title }}</p>
+        {% if empty_books.text is defined and empty_books.text %}
+          <p class="ast-empty__text">{{ empty_books.text }}</p>
+        {% endif %}
+        {% if empty_books.action %}
+          <div class="ast-empty__actions">
+            <a class="ast-btn ast-btn--primary" href="{{ empty_books.action.url }}"{% if empty_books.action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ empty_books.action.label }}</a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if steps is not empty %}
+    <section class="ast-shop-section" aria-labelledby="shop-how-title">
+      <div class="ast-section-head">
+        <div>
+          <p class="ast-eyebrow">{{ page.how_eyebrow|default('Как заказать'|t) }}</p>
+          <h2 id="shop-how-title">{{ page.how_title|default('Три шага до заказа'|t) }}</h2>
+        </div>
+        {% if page.how_note is defined and page.how_note %}
+          <p>{{ page.how_note }}</p>
+        {% endif %}
+      </div>
+      <ol class="ast-shop-steps">
+        {% for step in steps %}
+          <li class="ast-shop-steps__item">
+            <span class="ast-shop-steps__num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+            {% if step.title %}<h3 class="ast-shop-steps__title">{{ step.title }}</h3>{% endif %}
+            {% if step.text %}<p class="ast-shop-steps__text">{{ step.text }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  {% if faq is not empty %}
+    <section class="ast-shop-section" aria-labelledby="shop-faq-title">
+      <div class="ast-section-head">
+        <div>
+          <p class="ast-eyebrow">{{ page.faq_eyebrow|default('Вопросы'|t) }}</p>
+          <h2 id="shop-faq-title">{{ page.faq_title|default('Вопросы о заказе'|t) }}</h2>
+        </div>
+        {% if page.faq_note is defined and page.faq_note %}
+          <p>{{ page.faq_note }}</p>
+        {% endif %}
+      </div>
+      <div class="ast-faq">
+        {% for item in faq %}
+          <div class="ast-faq__item">
+            <h3 class="ast-faq__q">{{ item.question }}</h3>
+            <p class="ast-faq__a">{{ item.answer }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <aside class="ast-card ast-shop-notes" aria-labelledby="shop-docs-title">
+    <div class="ast-shop-notes__body">
+      <h2 id="shop-docs-title" class="ast-shop-notes__title">{{ page.legal_title|default('Документы'|t) }}</h2>
+      {% if page.legal_note is defined and page.legal_note %}
+        <p class="ast-shop-notes__text">{{ page.legal_note }}</p>
+      {% endif %}
+    </div>
+    <div class="ast-shop-notes__links">
+      {% if legal.offer %}
+        <a href="{{ legal.offer.url }}"{% if legal.offer.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ legal.offer.label }}</a>
+      {% endif %}
+      {% if legal.privacy %}
+        <a href="{{ legal.privacy.url }}"{% if legal.privacy.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ legal.privacy.label }}</a>
+      {% endif %}
+      {% if legal.help %}
+        <a href="{{ legal.help.url }}">{{ legal.help.label }}</a>
+      {% endif %}
+      {% if contacts %}
+        <a href="{{ contacts.url }}">{{ contacts.label }}</a>
+      {% endif %}
+    </div>
+  </aside>
+</div>

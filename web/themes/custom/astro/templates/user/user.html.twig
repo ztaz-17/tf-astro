@@ -1,0 +1,254 @@
+{#
+/**
+ * @file
+ * Космический паспорт (публичный профиль пользователя).
+ *
+ * Разметка по макету astro-site-local/PASSPORT.html: тёмная карточка-борт
+ * .ast-passport и светлая панель .ast-passport-panel со статистикой и
+ * маршрутом званий. Демо-шапка, крошки и внешний контейнер не выводятся:
+ * их роль выполняет page.html.twig, а h1 рисует сам паспорт (page_title на
+ * /user/{id} снимает preprocess_page в AstroHooks).
+ *
+ * Переменные готовит hook_preprocess_user() в src/Hook/AstroHooks.php:
+ * - passport_name, passport_initials, passport_picture;
+ * - passport_points, passport_points_word, passport_level, passport_level_name,
+ *   passport_level_total, passport_slogan, passport_levels;
+ * - passport_progress_percent, passport_remaining, passport_remaining_word,
+ *   passport_next_name, passport_next_threshold, passport_current_threshold;
+ * - passport_id, passport_rank, passport_total, passport_rating_url;
+ * - passport_public_url, passport_public_label, passport_since;
+ * - passport_stats (topics, comments, works, days, days_unit).
+ *
+ * @see \Drupal\astro\Hook\AstroHooks::preprocessUser()
+ */
+#}
+<div{{ attributes.addClass('ast-passport-page', 'profile') }}>
+
+  {# =====================================================================
+     ТЁМНАЯ КАРТОЧКА-БОРТ
+     ===================================================================== #}
+  <article class="ast-passport ast-starfield ast-theme-dark" aria-labelledby="passport-name">
+
+    <!-- Звёздная карта: декоративная. -->
+    <svg class="ast-passport__sky" viewBox="0 0 1240 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                  <g fill="none" stroke="#7FA7FF" stroke-width="1" opacity=".24">
+              <path d="M700 128 L800 82 L900 140 L1000 96 L1100 164"/>
+              <path d="M760 470 L850 430 L940 482 L1030 442"/>
+              <path d="M1080 210 L1160 260 L1190 360"/>
+            </g>
+            <g fill="#DBE9FF">
+              <circle cx="700" cy="128" r="2" opacity=".65"/><circle cx="800" cy="82" r="1.7" opacity=".5"/>
+              <circle cx="900" cy="140" r="1.8" opacity=".55"/><circle cx="1000" cy="96" r="1.6" opacity=".5"/>
+              <circle cx="1100" cy="164" r="1.8" opacity=".55"/><circle cx="760" cy="470" r="1.8" opacity=".5"/>
+              <circle cx="850" cy="430" r="1.5" opacity=".45"/><circle cx="940" cy="482" r="1.7" opacity=".5"/>
+              <circle cx="1030" cy="442" r="1.5" opacity=".45"/><circle cx="1080" cy="210" r="1.7" opacity=".5"/>
+              <circle cx="1160" cy="260" r="1.7" opacity=".5"/><circle cx="1190" cy="360" r="1.5" opacity=".45"/>
+              <circle cx="814.3" cy="110.5" r="1.4" opacity=".25"/><circle cx="1112.8" cy="76.5" r="1.2" opacity=".25"/>
+              <circle cx="924.5" cy="42.5" r="1" opacity=".46"/><circle cx="764.4" cy="350.6" r=".7" opacity=".7"/>
+              <circle cx="694.3" cy="153.9" r="1.4" opacity=".56"/><circle cx="657.1" cy="371.3" r=".7" opacity=".79"/>
+              <circle cx="647.9" cy="535.1" r=".9" opacity=".46"/><circle cx="944.4" cy="362.5" r="1.2" opacity=".69"/>
+              <circle cx="728.4" cy="369" r="1.4" opacity=".33"/><circle cx="678.5" cy="447.3" r="1.2" opacity=".25"/>
+              <circle cx="743.6" cy="428.2" r="1" opacity=".67"/><circle cx="899.4" cy="574.1" r=".9" opacity=".39"/>
+              <circle cx="1096.6" cy="439.4" r=".8" opacity=".27"/><circle cx="800.1" cy="317.1" r=".9" opacity=".64"/>
+              <circle cx="792.8" cy="608.1" r=".7" opacity=".52"/><circle cx="719" cy="225.2" r="1" opacity=".46"/>
+              <circle cx="1197.2" cy="66.6" r="1.2" opacity=".55"/><circle cx="1145.3" cy="208.2" r="1.4" opacity=".42"/>
+              <circle cx="918" cy="498.1" r=".7" opacity=".71"/><circle cx="1186.8" cy="304.5" r="1.4" opacity=".26"/>
+              <circle cx="1058.7" cy="205.8" r="1.2" opacity=".8"/><circle cx="1113.2" cy="190.8" r="1" opacity=".73"/>
+              <circle cx="828.2" cy="584.4" r=".9" opacity=".32"/><circle cx="690.3" cy="55.4" r="1.6" opacity=".39"/>
+              <circle cx="1063" cy="258.7" r="1.6" opacity=".51"/><circle cx="719.8" cy="261" r=".9" opacity=".73"/>
+              <circle cx="1111.6" cy="538.4" r=".9" opacity=".63"/><circle cx="1211.9" cy="429.6" r="1" opacity=".78"/>
+              <circle cx="710.6" cy="125.7" r=".8" opacity=".6"/><circle cx="627.2" cy="518.7" r=".8" opacity=".37"/>
+              <circle cx="622.5" cy="271.4" r=".9" opacity=".57"/><circle cx="811.2" cy="95.3" r="1.6" opacity=".52"/>
+              <circle cx="398.2" cy="425.7" r=".7" opacity=".48"/><circle cx="545.2" cy="591.1" r="1.4" opacity=".68"/>
+              <circle cx="267.6" cy="259.4" r=".7" opacity=".5"/><circle cx="272.3" cy="134.4" r=".8" opacity=".48"/>
+              <circle cx="103.8" cy="380.4" r=".7" opacity=".22"/><circle cx="127.7" cy="80.9" r=".9" opacity=".58"/>
+              <circle cx="80.8" cy="144.8" r="1" opacity=".31"/><circle cx="186.3" cy="228.4" r=".9" opacity=".5"/>
+              <circle cx="106.9" cy="312.8" r="1" opacity=".5"/><circle cx="220.9" cy="106.5" r="1.4" opacity=".42"/>
+              <circle cx="193.6" cy="517.3" r=".8" opacity=".52"/><circle cx="159" cy="591.2" r=".9" opacity=".31"/>
+            </g>
+            <g fill="#DBE9FF">
+              <path d="M760 84 l2.97 8.03 8.03 2.97 -8.03 2.97 -2.97 8.03 -2.97 -8.03 -8.03 -2.97 8.03 -2.97z" opacity=".85"/>
+              <path d="M1080 161 l2.43 6.57 6.57 2.43 -6.57 2.43 -2.43 6.57 -2.43 -6.57 -6.57 -2.43 6.57 -2.43z" opacity=".7"/>
+              <path d="M1160 462 l2.16 5.84 5.84 2.16 -5.84 2.16 -2.16 5.84 -2.16 -5.84 -5.84 -2.16 5.84 -2.16z" opacity=".55"/>
+              <path d="M700 491.5 l2.295 6.205 6.205 2.295 -6.205 2.295 -2.295 6.205 -2.295 -6.205 -6.205 -2.295 6.205 -2.295z" opacity=".6"/>
+              <path d="M930 350 l2.7 7.3 7.3 2.7 -7.3 2.7 -2.7 7.3 -2.7 -7.3 -7.3 -2.7 7.3 -2.7z" opacity=".75"/>
+              <path d="M520 102.5 l2.025 5.475 5.475 2.025 -5.475 2.025 -2.025 5.475 -2.025 -5.475 -5.475 -2.025 5.475 -2.025z" opacity=".5"/>
+              <path d="M1000 73 l1.89 5.11 5.11 1.89 -5.11 1.89 -1.89 5.11 -1.89 -5.11 -5.11 -1.89 5.11 -1.89z" opacity=".55"/>
+            </g>
+            <g fill="none" stroke="#6A9AFF" opacity=".14">
+              <ellipse cx="980" cy="320" rx="420" ry="150" transform="rotate(-18 980 320)"/>
+              <ellipse cx="980" cy="320" rx="330" ry="108" transform="rotate(-18 980 320)"/>
+            </g>
+    </svg>
+
+    <div class="ast-passport__content">
+
+      <header class="ast-passport__head">
+
+        <div class="ast-passport__identity">
+          <div class="ast-passport__avatar-wrap">
+            <span class="ast-avatar ast-avatar--xl ast-passport__avatar" aria-hidden="true">
+              {%- if passport_picture -%}
+                <img src="{{ passport_picture }}" alt="">
+              {%- else -%}
+                {{ passport_initials }}
+              {%- endif -%}
+            </span>
+            {% if passport_level %}
+              <span class="ast-passport__level-medal" aria-hidden="true">{{ passport_level }}</span>
+            {% endif %}
+          </div>
+
+          <div class="ast-passport__who">
+            <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Космический паспорт'|t }}</p>
+            <h1 class="ast-passport__name" id="passport-name">{{ passport_name }}</h1>
+            <p class="ast-passport__rankline">
+              {%- if passport_level_name -%}
+                <span class="ast-passport__rank">{{ passport_level_name }}</span>
+              {%- endif -%}
+              {%- if passport_level_total -%}
+                <span class="ast-passport__level">{{ 'уровень @level из @total'|t({'@level': passport_level, '@total': passport_level_total}) }}</span>
+              {%- endif -%}
+            </p>
+            {% if passport_slogan %}
+              <p class="ast-passport__slogan">{{ passport_slogan }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="ast-passport__board">
+          <div class="ast-passport__metric ast-passport__metric--points">
+            <span class="ast-passport__metric-label">{{ 'Баллы'|t }}</span>
+            <strong class="ast-passport__points">{{ passport_points|number_format(0, ',', ' ') }}</strong>
+            <span class="ast-passport__metric-unit">{{ passport_points_word }}</span>
+          </div>
+
+          <div class="ast-passport__metric ast-passport__metric--rank">
+            <span class="ast-passport__metric-label">{{ 'Место в рейтинге'|t }}</span>
+            <a class="ast-passport__rating" href="{{ passport_rating_url }}" aria-label="{% if passport_rank %}{{ 'Место в рейтинге: @rank из @total. Открыть рейтинг'|t({'@rank': passport_rank, '@total': passport_total}) }}{% else %}{{ 'Открыть рейтинг участников'|t }}{% endif %}">
+              {% if passport_rank %}
+                <strong>№ {{ passport_rank|number_format(0, ',', ' ') }}</strong>
+              {% else %}
+                <strong>—</strong>
+              {% endif %}
+              {% if passport_total %}
+                <span>{{ 'из'|t }} {{ passport_total|number_format(0, ',', ' ') }}</span>
+              {% endif %}
+            </a>
+          </div>
+
+          <div class="ast-passport__metric ast-passport__metric--id">
+            <span class="ast-passport__metric-label">ID</span>
+            <strong class="ast-passport__id">{{ passport_id }}</strong>
+          </div>
+        </div>
+
+      </header>
+
+      {# Прогресс до следующего звания. #}
+      {% if passport_level_total %}
+        <div class="ast-passport__progress">
+          {% if passport_next_name %}
+            <div class="ast-passport__progress-head">
+              <span class="ast-passport__progress-title">{{ 'До звания «@name»'|t({'@name': passport_next_name}) }}</span>
+              <span class="ast-passport__progress-meta"><strong>{{ passport_progress_percent }}%</strong> · {{ 'осталось @count @word'|t({'@count': passport_remaining|number_format(0, ',', ' '), '@word': passport_remaining_word}) }}</span>
+            </div>
+            <div class="ast-progress ast-passport__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ passport_progress_percent }}" aria-valuetext="{{ passport_progress_percent }}% {{ 'до звания'|t }} «{{ passport_next_name }}», {{ 'осталось'|t }} {{ passport_remaining }} {{ passport_remaining_word }}">
+              <span class="ast-progress__bar" style="width: {{ passport_progress_percent }}%"></span>
+            </div>
+            <div class="ast-passport__scale">
+              <span><b>{{ passport_current_threshold|number_format(0, ',', ' ') }}</b> {{ passport_level_name }}</span>
+              <span><b>{{ passport_next_threshold|number_format(0, ',', ' ') }}</b> {{ passport_next_name }}</span>
+            </div>
+          {% else %}
+            <div class="ast-passport__progress-head">
+              <span class="ast-passport__progress-title">{{ 'Максимальное звание достигнуто'|t }}</span>
+              <span class="ast-passport__progress-meta"><strong>100%</strong></span>
+            </div>
+            <div class="ast-progress ast-passport__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="{{ 'Максимальное звание достигнуто'|t }}">
+              <span class="ast-progress__bar" style="width: 100%"></span>
+            </div>
+            <div class="ast-passport__scale">
+              <span><b>{{ passport_current_threshold|number_format(0, ',', ' ') }}</b> {{ passport_level_name }}</span>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <footer class="ast-passport__foot">
+        <span>
+          {%- if passport_since -%}{{ 'На борту с @year'|t({'@year': passport_since}) }} · {% endif -%}
+          {{ 'Сектор 7'|t }}
+        </span>
+        <span class="ast-passport__link">
+          <span class="ast-passport__link-label">{{ 'Публичная ссылка'|t }}</span>
+          <a href="{{ passport_public_url }}">{{ passport_public_label }}</a>
+        </span>
+      </footer>
+
+    </div>
+  </article>
+
+  {# =====================================================================
+     СВЕТЛАЯ ПАНЕЛЬ: СТАТИСТИКА И ЗНАЧКИ
+     ===================================================================== #}
+  <section class="ast-card ast-passport-panel" aria-labelledby="passport-panel-title">
+
+    <header class="ast-passport-panel__head">
+      <div>
+        <p class="ast-eyebrow">{{ 'Бортовая сводка'|t }}</p>
+        <h2 class="ast-passport-panel__title" id="passport-panel-title">{{ 'Статистика и значки'|t }}</h2>
+      </div>
+      <a class="ast-passport-panel__link" href="{{ passport_rating_url }}">{{ 'Рейтинг участников'|t }} <span aria-hidden="true">→</span></a>
+    </header>
+
+    <div class="ast-passport-panel__grid">
+
+      <div class="ast-passport-panel__block">
+        <h3 class="ast-passport-panel__subtitle">{{ 'Статистика'|t }}</h3>
+        <dl class="ast-passport-stats">
+          <div class="ast-passport-stat">
+            <dt class="ast-passport-stat__label">{{ 'Темы форума'|t }}</dt>
+            <dd class="ast-passport-stat__value">{{ passport_stats.topics|number_format(0, ',', ' ') }}</dd>
+          </div>
+          <div class="ast-passport-stat">
+            <dt class="ast-passport-stat__label">{{ 'Комментарии'|t }}</dt>
+            <dd class="ast-passport-stat__value">{{ passport_stats.comments|number_format(0, ',', ' ') }}</dd>
+          </div>
+          <div class="ast-passport-stat">
+            <dt class="ast-passport-stat__label">{{ 'Работы на конкурсах'|t }}</dt>
+            <dd class="ast-passport-stat__value">{{ passport_stats.works|number_format(0, ',', ' ') }}</dd>
+          </div>
+          <div class="ast-passport-stat">
+            <dt class="ast-passport-stat__label">{{ 'На станции'|t }}</dt>
+            <dd class="ast-passport-stat__value">{{ passport_stats.days|number_format(0, ',', ' ') }} <span class="ast-passport-stat__unit">{{ passport_stats.days_unit }}</span></dd>
+          </div>
+        </dl>
+        <p class="ast-passport-panel__note">{{ 'Считаются опубликованные темы, комментарии и работы.'|t }}</p>
+      </div>
+
+      <div class="ast-passport-panel__block">
+        <h3 class="ast-passport-panel__subtitle">{{ 'Значки'|t }}</h3>
+        {% if passport_levels %}
+          <ol class="ast-level-route" aria-label="{{ 'Звания и прогресс'|t }}">
+            {% for level in passport_levels %}
+              <li class="ast-level-badge {{ level.modifier }}"{% if level.is_current %} aria-current="true"{% endif %}>
+                <span class="ast-level-badge__medal" aria-hidden="true">{{ level.number }}</span>
+                <span class="ast-level-badge__body">
+                  <span class="ast-level-badge__name">{{ level.name }}</span>
+                  <span class="ast-level-badge__threshold">{{ 'от @threshold @word'|t({'@threshold': level.threshold_formatted, '@word': level.threshold_word}) }}</span>
+                </span>
+                <span class="ast-badge {{ level.badge_modifier }} ast-level-badge__state">{{ level.state_label }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+          <p class="ast-passport-panel__note">{{ 'Звания открываются по мере роста баллов. Всего пять ступеней.'|t }}</p>
+        {% else %}
+          <p class="ast-passport-panel__note">{{ 'Шкала званий пока не настроена.'|t }}</p>
+        {% endif %}
+      </div>
+
+    </div>
+  </section>
+
+</div>

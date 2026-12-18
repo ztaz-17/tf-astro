@@ -1,0 +1,8 @@
+uuid: 2c199284-1b1c-4e81-a65b-bbcf07a12060
+langcode: ru
+status: true
+dependencies: {  }
+id: astro_date_short
+label: 'Дата (короткая): дд.мм.гггг'
+locked: false
+pattern: d.m.Y

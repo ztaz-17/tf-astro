@@ -1,0 +1,54 @@
+uuid: 3517dd8f-750b-4a23-bc33-ed02bfd69b48
+langcode: ru
+status: true
+dependencies:
+  config:
+    - filter.format.filtered_html
+  module:
+    - astro_community
+    - astro_contest
+    - astro_moderation
+    - astro_notify
+    - astro_points
+    - astro_poll
+    - comment
+    - filter
+    - media
+    - node
+    - system
+    - taxonomy
+    - views_ui
+id: administrator
+label: Администратор
+weight: 6
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access comments'
+  - 'access content overview'
+  - 'administer astro_notify'
+  - 'administer astro_points'
+  - 'administer comments'
+  - 'administer content types'
+  - 'administer contests'
+  - 'administer media'
+  - 'administer nodes'
+  - 'administer site configuration'
+  - 'administer taxonomy'
+  - 'administer users'
+  - 'administer views'
+  - 'delete own comments'
+  - 'edit own comments'
+  - 'export astro_poll results'
+  - 'jury score'
+  - 'moderate comments'
+  - 'moderate contests'
+  - 'moderate forum'
+  - 'post comments'
+  - 'report comments'
+  - 'report contest entries'
+  - 'report forum topics'
+  - 'skip comment approval'
+  - 'submit contest entries'
+  - 'use text format filtered_html'
+  - 'vote in contests'

@@ -1,0 +1,24 @@
+uuid: aa17f496-308f-4764-8999-4fe122166c5a
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_question_text
+    - paragraphs.paragraphs_type.quiz_question
+  module:
+    - text
+_core:
+  default_config_hash: bCFr1J5W8_5Q2K11xr3VsB9k4tnmCv87oaC_nFwlLDU
+id: paragraph.quiz_question.field_question_text
+field_name: field_question_text
+entity_type: paragraph
+bundle: quiz_question
+label: 'Текст вопроса'
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

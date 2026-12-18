@@ -1,0 +1,100 @@
+{#
+/**
+ * @file
+ * Шаблон новости / статьи (article).
+ *
+ * Полная страница: дата, заголовок, лид, изображения, текст, теги, источник,
+ * связанные материалы и комментарии. Teaser: карточка .ast-card--article.
+ *
+ * Внешние .ast-section / .ast-container не выводятся: их даёт page.html.twig.
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-article',
+    'ast-node',
+    'ast-node--article',
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+  ]
+%}
+{% set has_date = (content.field_date is defined) and (node.field_date is not empty) %}
+{% set has_lead = (content.field_lead is defined) and (node.field_lead is not empty) %}
+{% set has_body = (content.field_body is defined) and (node.field_body is not empty) %}
+{% set has_image = (content.field_image is defined) and (node.field_image is not empty) %}
+{% set has_tags = (content.field_tags is defined) and (node.field_tags is not empty) %}
+{% set has_source = (content.field_source is defined) and (node.field_source is not empty) %}
+{% set has_related = (content.field_related is defined) and (node.field_related is not empty) %}
+{{ attach_library('astro/node') }}
+
+{% if view_mode == 'teaser' %}
+  <article{{ attributes.addClass(classes, 'ast-card', 'ast-card--article', 'ast-card--interactive') }}>
+    {% if has_image %}
+      <div class="ast-card__media">{{ content.field_image }}</div>
+    {% endif %}
+    <div class="ast-card__body">
+      {{ title_prefix }}
+      <span class="ast-card__eyebrow">{{ 'Новость'|t }}</span>
+      <h3 class="ast-card__title"><a href="{{ url }}" rel="bookmark">{{ label }}</a></h3>
+      {{ title_suffix }}
+      {% if has_lead %}
+        <div class="ast-card__text ast-prose">{{ content.field_lead }}</div>
+      {% endif %}
+      {% if has_date %}
+        <div class="ast-card__meta">{{ content.field_date }}</div>
+      {% endif %}
+      <a class="ast-card__more" href="{{ url }}">{{ 'Читать'|t }} →</a>
+    </div>
+  </article>
+{% else %}
+  <article{{ attributes.addClass(classes, 'ast-stack') }}>
+    <header class="ast-node__header ast-stack">
+      {{ title_prefix }}
+      <div class="ast-cluster">
+        <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Новость'|t }}</p>
+        {% if has_date %}
+          <div class="ast-eyebrow ast-eyebrow--muted">{{ content.field_date }}</div>
+        {% endif %}
+      </div>
+      <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
+      {% if has_lead %}
+        <div class="ast-lead ast-node__lead">{{ content.field_lead }}</div>
+      {% endif %}
+      {{ title_suffix }}
+    </header>
+
+    {% if has_image %}
+      <div class="ast-prose ast-node__media">{{ content.field_image }}</div>
+    {% endif %}
+
+    {% if has_body %}
+      <div class="ast-prose ast-node__body">{{ content.field_body }}</div>
+    {% endif %}
+
+    {% if has_tags %}
+      <div class="ast-node__tags">{{ content.field_tags }}</div>
+    {% endif %}
+
+    {% if has_source %}
+      <div class="ast-node__source ast-card__meta">{{ 'Источник'|t }}: {{ content.field_source }}</div>
+    {% endif %}
+
+    <div class="ast-node__share">
+      {% include ['share.html.twig', '@astro/templates/share.html.twig'] %}
+    </div>
+
+    {% if has_related %}
+      <section class="ast-node__section ast-stack">
+        <h2>{{ 'Читайте также'|t }}</h2>
+        {{ content.field_related }}
+      </section>
+    {% endif %}
+
+    {% if content.field_comments is defined %}
+      <div class="ast-node__comments">{{ content.field_comments }}</div>
+    {% endif %}
+  </article>
+{% endif %}

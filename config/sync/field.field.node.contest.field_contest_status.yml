@@ -1,0 +1,21 @@
+uuid: f09430d7-d87d-4d98-a379-e052006bf5e2
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_contest_status
+    - node.type.contest
+  module:
+    - options
+id: node.contest.field_contest_status
+field_name: field_contest_status
+entity_type: node
+bundle: contest
+label: Статус
+description: 'Планируется / Приём работ / Голосование / Итоги / Архив. Приём заявок доступен только в «Приём работ» и до дедлайна; голосование - в «Голосование» и в период голосования.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

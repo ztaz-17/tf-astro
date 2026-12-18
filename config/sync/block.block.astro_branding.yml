@@ -1,0 +1,25 @@
+uuid: 62e1196b-7c63-42c7-923e-a1d5cd212ee1
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - astro
+_core:
+  default_config_hash: sG8t_FghbUscJ-GrnQ8zs_vx5YM4bJCfntrK-J5HcAY
+id: astro_branding
+theme: astro
+region: header
+weight: 0
+provider: null
+plugin: system_branding_block
+settings:
+  id: system_branding_block
+  label: 'Брендинг сайта'
+  label_display: '0'
+  provider: system
+  use_site_logo: true
+  use_site_name: true
+  use_site_slogan: true
+visibility: {  }

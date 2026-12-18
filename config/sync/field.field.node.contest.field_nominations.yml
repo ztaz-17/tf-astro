@@ -1,0 +1,24 @@
+uuid: 50af8f1e-4e07-4ee8-95e7-be7f9b189122
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_nominations
+    - node.type.contest
+    - taxonomy.vocabulary.contest_nomination
+id: node.contest.field_nominations
+field_name: field_nominations
+entity_type: node
+bundle: contest
+label: Номинации
+description: 'Только выбранные номинации доступны в форме заявки, голосовании и итогах.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      contest_nomination: contest_nomination
+field_type: entity_reference

@@ -1,0 +1,24 @@
+uuid: 2f4bd298-d265-4ad1-a465-419947d2195c
+langcode: ru
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_result_description
+    - paragraphs.paragraphs_type.quiz_result
+  module:
+    - text
+_core:
+  default_config_hash: KceIqJDumvuiBsXirUZv9E33sRfnfkv3qiNuPhfKbqc
+id: paragraph.quiz_result.field_result_description
+field_name: field_result_description
+entity_type: paragraph
+bundle: quiz_result
+label: 'Описание результата'
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

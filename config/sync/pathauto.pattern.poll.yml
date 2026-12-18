@@ -1,0 +1,23 @@
+uuid: de3bee67-943f-4b5b-9f46-e8ec7c27c099
+langcode: ru
+status: true
+dependencies:
+  config:
+    - node.type.poll
+  module:
+    - node
+id: poll
+label: Опрос
+type: 'canonical_entities:node'
+pattern: '/poll/[node:title]'
+selection_criteria:
+  10000000-0000-0000-0000-000000000001:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      poll: poll
+selection_logic: and
+weight: 0
+relationships: {  }

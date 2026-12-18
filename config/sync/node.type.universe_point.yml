@@ -1,0 +1,11 @@
+uuid: 43d07738-ce2a-4924-a1ad-72b6643e7fab
+langcode: ru
+status: true
+dependencies: {  }
+name: 'Точка карты'
+type: universe_point
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true
