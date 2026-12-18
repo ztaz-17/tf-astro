@@ -139,7 +139,9 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: var(--ast-space-3);
+  /* Горизонтальный отступ меньше: в узкой колонке асида подписи
+     «Сообщений» и «Участников» должны помещаться целиком. */
+  padding: var(--ast-space-3) var(--ast-space-2);
   border: 1px solid var(--ast-border);
   border-radius: var(--ast-radius-md);
   background-color: var(--ast-bg-alt);
@@ -158,6 +160,11 @@
   color: var(--ast-fg-muted);
   font-size: var(--ast-fs-xs);
   line-height: 1.35;
+  /* Не рвём подписи внутри слова (у темы глобально overflow-wrap: break-word). */
+  white-space: nowrap;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 /* ---- Категории и форумы на /forum ---------------------------------------- */

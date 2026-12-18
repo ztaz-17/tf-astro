@@ -883,14 +883,32 @@ final class CommunityManager {
    * Контекст виджета лайка для текущего пользователя.
    *
    * @return array<string, mixed>
-   *   Пустой массив, если лайк недоступен.
+   *   Пустой массив, если лайк недоступен. Для гостя при count > 0 -
+   *   read-only контекст (readonly, count, label, aria_label).
    */
   public function likeContext(CommentInterface $comment, AccountInterface $account): array {
     $cid = (int) $comment->id();
-    if ($cid <= 0 || !$account->isAuthenticated() || !$comment->isPublished() || $this->isDeleted($cid)) {
+    if ($cid <= 0 || !$comment->isPublished() || $this->isDeleted($cid)) {
       return [];
     }
     $count = $this->getLikeCount($cid);
+
+    // Гость видит только счётчик (без кнопки) и только если отметки есть.
+    // Пустой счётчик гостю не показываем, чтобы не шуметь нулями.
+    if (!$account->isAuthenticated()) {
+      if ($count <= 0) {
+        return [];
+      }
+
+      return [
+        'cid' => $cid,
+        'count' => $count,
+        'readonly' => TRUE,
+        'label' => 'Нравится',
+        'aria_label' => strtr('Нравится, отметок: {count}', ['{count}' => (string) $count]),
+      ];
+    }
+
     $liked = $this->userLiked($cid, (int) $account->id());
 
     return [

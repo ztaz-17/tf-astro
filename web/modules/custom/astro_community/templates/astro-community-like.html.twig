@@ -8,10 +8,21 @@
  *
  * Доступные переменные:
  * - like: контекст лайка (cid, count, liked, action, token, redirect, ...).
+ *   Для гостя при count > 0 приходит read-only контекст (readonly, count,
+ *   label, aria_label) - без формы и кнопки.
  */
 #}
 {% set like = like|default({}) %}
 {% if like is not empty %}
+  {% if like.readonly is defined and like.readonly %}
+    <span class="ast-like ast-like--readonly" role="img" aria-label="{{ like.aria_label }}">
+      <span class="ast-like__icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" focusable="false"><path d="M8 13.6 2.9 8.7a3.2 3.2 0 0 1 4.5-4.5L8 4.7l.6-.5a3.2 3.2 0 0 1 4.5 4.5L8 13.6Z" fill="currentColor"/></svg>
+      </span>
+      <span class="ast-like__label">{{ like.label }}</span>
+      <span class="ast-like__count">{{ like.count }}</span>
+    </span>
+  {% else %}
   <form class="ast-like-form" method="post" action="{{ like.action }}" data-astro-like data-cid="{{ like.cid }}" data-label-pressed="{{ like.aria_pressed }}" data-label-unpressed="{{ like.aria_unpressed }}" data-message-added="{{ like.message_added }}" data-message-removed="{{ like.message_removed }}" data-message-error="{{ like.message_error }}">
     <input type="hidden" name="_csrf_token" value="{{ like.token }}">
     <input type="hidden" name="redirect" value="{{ like.redirect }}">
@@ -24,4 +35,5 @@
     </button>
     <span class="visually-hidden" role="status" data-astro-like-status></span>
   </form>
+  {% endif %}
 {% endif %}

@@ -374,6 +374,21 @@
   opacity: 0.7;
 }
 
+/* Гость: счётчик лайков без кнопки и без формы. */
+.ast-like--readonly {
+  cursor: default;
+  user-select: none;
+}
+
+.ast-like--readonly:hover {
+  border-color: var(--ast-border-strong);
+  color: var(--ast-fg);
+}
+
+.ast-like--readonly:hover svg {
+  color: var(--ast-fg-muted);
+}
+
 /* ---- Формы: ответ, новый комментарий, ошибки ----------------------------- */
 .ast-reply {
   margin-top: var(--ast-space-3);
