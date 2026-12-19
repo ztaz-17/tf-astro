@@ -2,7 +2,7 @@
 
 Репозиторий проекта сайта книжного проекта «Астровитянка».
 
-Сайт работает под `https://астровитянка.рф/tf/`. Корень `/` отдаёт минимальную статическую заглушку с полем пароля, `/tf/` закрыт `auth_request` и подписанной cookie. Drupal-модуль `astro_gate` в коде оставлен, но отключён.
+Сайт работает под `https://астровитянка.рф/tf/`. Корень `/` отдаёт статическую заглушку с обратным счётчиком и полем пароля, `/tf/` закрыт `auth_request` и подписанной cookie. Drupal-модуль `astro_gate` в коде оставлен, но отключён.
 
 Карта реализации ТЗ по этапам, всем требованиям F-01…F-79 и T-01…T-19: [ROADMAP.md](ROADMAP.md).
 
@@ -26,7 +26,7 @@
   - `astro_quiz` - квизы и подсчёт по архетипам;
   - `astro_notify` - уведомления и счётчик непрочитанных;
   - `astro_gate` - прежняя Drupal-заглушка, отключена (`astro_gate.settings enabled: 0`).
-- `gate/` - статическая заглушка с паролем: `index.html` (только поле пароля), `lib.php` (хеш, подпись и проверка cookie), `enter.php` (приём пароля), `check.php` (проверка для `auth_request`), `500.html`, `assets/`. На VDS синхронизируется в `/var/www/astro-gate/`.
+- `gate/` - статическая заглушка: `index.html` (счётчик, обложки и поле пароля), `settings.php` (дата запуска `launch_at`), `launch.php` (JSON с датой), `lib.php` (хеш, подпись и проверка cookie, дата запуска), `enter.php` (приём пароля), `check.php` (проверка для `auth_request`), `500.html`, `assets/`. На VDS синхронизируется в `/var/www/astro-gate/`.
 - `deploy/` - `nginx-astrovityanka.conf` (заглушка на корне, `/tf/` под `auth_request`, ленивые CSS/JS-агрегаты, брендированная 500) и `astro-deploy.sh` (автодеплой).
 - `mockups/` - прототипы страниц и интерфейсов.
 - `assets/` - обложки, изображения и шрифты.
@@ -47,9 +47,9 @@
 - Рабочая инсталляция: `/var/www/astro` (Drupal root `/var/www/astro/web`); чистый клон репозитория: `/var/www/astro-REPO`.
 - В Git хранится переносимая часть: composer-манифест, `config/sync`, тема, кастомные модули, `gate/`, `deploy/`. `vendor/`, `web/core/`, `web/modules/contrib/`, файлы сайта и локальные настройки (`settings.php`, `settings.local.php`) в Git не попадают.
 - Автодеплой: push в `main` → GitHub webhook → `deploy/astro-deploy.sh` на VDS: `git fetch` и `git reset --hard origin/main` (чтобы переписанная история `main` тоже доезжала), rsync `config/sync`/темы/модулей/`gate/`, симлинк `tf`, `composer install`, `drush updb/cim/cr`. Конфигурация применяется через `drush cim`. Лог деплоя: `/var/log/astro-deploy.log`.
-- Заглушка: `/` и всё вне `/tf/` отдаётся из `/var/www/astro-gate/` (в Git - `gate/`). На корне только поле пароля и кнопка «Войти»; пароль сверяется с SHA256-хешем `astro_gate_hash` из `settings.local.php` (вне Git), при верном пароле ставится подписанная cookie `astro_gate`. Счётчика и даты запуска на заглушке нет. `/tf/` без валидной cookie уводит на `/`.
+- Заглушка: `/` и всё вне `/tf/` отдаётся из `/var/www/astro-gate/` (в Git - `gate/`). На корне прежний макет с обратным счётчиком до запуска, обложками и полем пароля; пароль сверяется с SHA256-хешем `astro_gate_hash` из `settings.local.php` (вне Git), при верном пароле ставится подписанная cookie `astro_gate`. Дата запуска для счётчика задаётся в `gate/settings.php` (`launch_at`, ISO 8601 с часовым поясом); после неё плашка со счётчиком скрывается. `/tf/` без валидной cookie уводит на `/`.
 - `/tf/` - симлинк `web/tf -> /var/www/astro/web`; Drupal определяет base path `/tf` по `SCRIPT_NAME` и генерирует ссылки и ассеты с `/tf/`. Внутренние ссылки в шаблонах и модулях строятся через `path()`, `Url::*`, `base_path`, без жёстких путей.
-- Nginx: `/gate/enter` принимает POST пароля и ставит cookie, `/gate/check` - внутренняя проверка для `auth_request`, `/gate/assets/` - статика заглушки; `/tf/` закрыт через `auth_request /gate/check`, при 401 уводит на `/`; для статики под `/tf/` - `try_files $uri /tf/index.php?$query_string` (ленивые CSS/JS-агрегаты Drupal 11.5); `/tf` → 301 `/tf/`; `error_page 500 502 503 504 /500.html` отдаёт брендированную страницу с сохранением кода.
+- Nginx: `/gate/launch` отдаёт JSON с датой запуска, `/gate/enter` принимает POST пароля и ставит cookie, `/gate/check` - внутренняя проверка для `auth_request`, `/gate/assets/` - статика заглушки; `/tf/` закрыт через `auth_request /gate/check`, при 401 уводит на `/`; для статики под `/tf/` - `try_files $uri /tf/index.php?$query_string` (ленивые CSS/JS-агрегаты Drupal 11.5); `/tf` → 301 `/tf/`; `error_page 500 502 503 504 /500.html` отдаёт брендированную страницу с сохранением кода.
 - При изменении конфигурации на VDS: `drush cex -y` и забрать `config/sync` в Git. Иначе следующий `drush cim` откатит изменение.
 - Заглушку не снимать без решения владельца.
 
@@ -72,16 +72,19 @@
 Вход на сайт по паролю заглушки. Пароль хранится вне Git (в `keys` и в виде хеша в `settings.local.php` на VDS), в командах ниже он подставляется из переменной `GATE_PASS`.
 
 ```bash
-# 1. Корень: заглушка с полем пароля (noindex), без счётчика
-curl -s https://астровитянка.рф/ | grep -oE '<title>[^<]*</title>|type="password"|id="gate-pass"|gate-countdown|Скоро запуск|Вход ограничен'
+# 1. Корень: заглушка с обратным счётчиком и полем пароля (noindex)
+curl -s https://астровитянка.рф/ | grep -oE '<title>[^<]*</title>|type="password"|id="gate-pass"|id="gate-countdown"[^>]*>[^<]*'
 
-# 2. /tf/ без cookie уводит на заглушку
+# 2. JSON с датой запуска для счётчика
+curl -s https://астровитянка.рф/gate/launch
+
+# 3. /tf/ без cookie уводит на заглушку
 curl -sI https://астровитянка.рф/tf/ | head -n 3
 
-# 3. Вход по паролю: 302 на /tf/ и cookie astro_gate
+# 4. Вход по паролю: 302 на /tf/ и cookie astro_gate
 curl -sI -X POST --data-urlencode "pass=$GATE_PASS" https://астровитянка.рф/gate/enter | head -n 6
 
-# 4. С cookie /tf/ открывается
+# 5. С cookie /tf/ открывается
 curl -sI -b "astro_gate=$GATE_COOKIE" https://астровитянка.рф/tf/ | head -n 1
 
 # 5. Страницы под /tf/
@@ -96,7 +99,7 @@ curl -s -D - -o /dev/null https://астровитянка.рф/tf/event/27/ics 
 curl -s -o /dev/null -w "forum first topic: %{http_code}\n" https://астровитянка.рф/tf/forum/topic/kak-ya-propustila-ostanovku-iz-za-lunnoy-regaty
 ```
 
-Ожидаемо: `/` - заглушка с `noindex` и только полем пароля, без счётчика; `/tf/...` - 302 на `/` без cookie и 200 с валидной cookie; неверный пароль уводит на `/?need_access=1` с сообщением; `/gate/enter` с верным паролем - 302 на `/tf/`; `/gate/launch` больше нет; ссылки и ассеты на страницах начинаются с `/tf/`; `/deploy-webhook` доступен без заглушки. На `/tf/forum` - 30 тем, 181 сообщение и 13 участников; темы распределены по дням. Административные формы: `/tf/admin/config/astro/home` и `/tf/admin/config/astro/public` (нужен вход с правом `administer site configuration`).
+Ожидаемо: `/` - заглушка с `noindex`, обратным счётчиком, обложками и полем пароля; `/gate/launch` отдаёт JSON `launch_at`/`timestamp`; `/tf/...` - 302 на `/` без cookie и 200 с валидной cookie; неверный пароль уводит на `/?need_access=1` с сообщением; `/gate/enter` с верным паролем - 302 на `/tf/`; ссылки и ассеты на страницах начинаются с `/tf/`; `/deploy-webhook` доступен без заглушки. На `/tf/forum` - 30 тем, 181 сообщение и 13 участников; темы распределены по дням. Административные формы: `/tf/admin/config/astro/home` и `/tf/admin/config/astro/public` (нужен вход с правом `administer site configuration`).
 
 ## Правила репозитория
 
@@ -106,6 +109,7 @@ curl -s -o /dev/null -w "forum first topic: %{http_code}\n" https://астров
 - Каталоги `keys/`, `astro-site-local/` и `ВИЗУАЛ/` в Git не добавляются.
 - Push в `main` запускает автодеплой на VDS; перед push изменения должны быть проверены локально/на стенде.
 - Пароль заглушки и его хеш в Git не хранятся: хеш лежит в `settings.local.php` на VDS (ключ `astro_gate_hash`), сам пароль - в `keys`; в коде и документации пароль не указывается.
+- `gate/settings.php` - единственное место, где задаётся дата запуска для счётчика на заглушке.
 
 ## Автодеплой
 
