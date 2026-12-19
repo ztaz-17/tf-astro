@@ -52,60 +52,127 @@
     </div>
   </article>
 {% else %}
-  <article{{ attributes.addClass(classes, 'ast-stack') }}>
-    <div class="ast-grid ast-grid--sidebar">
-      <header class="ast-node__header ast-stack">
+  {# Полная страница автора: тёмная шапка, биография крупным текстом, цитаты,
+     книги и новости - карточками из связанных сущностей, события - сеткой
+     teaser-карточек. Связанные книги/новости берём из node.field_* (item.entity),
+     чтобы не зависеть от формата вывода entity_reference_label. #}
+  <article{{ attributes.addClass(classes, 'ast-stack', 'ast-node--author-full') }}>
+    <header class="ast-card ast-card--contest ast-node__hero ast-author__hero">
+      <div class="ast-card__body">
         {{ title_prefix }}
-        <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Автор'|t }}</p>
-        <h1{{ title_attributes.addClass('ast-node__title') }}>{{ label }}</h1>
-        {% if has_links %}
-          <div class="ast-node__links">{{ content.field_links }}</div>
-        {% endif %}
-        {{ title_suffix }}
-      </header>
-      {% if has_photo %}
-        <aside class="ast-stack">
-          <div class="ast-card ast-card--book">
-            <div class="ast-card__cover">{{ content.field_photo }}</div>
+        <div class="ast-author__hero-grid{{ has_photo ? ' ast-author__hero-grid--photo' }}">
+          <div class="ast-author__hero-copy">
+            <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Автор'|t }}</p>
+            <h1{{ title_attributes.addClass('ast-node__title', 'ast-author__title') }}>{{ label }}</h1>
+            {% if has_links %}
+              <div class="ast-node__links ast-author__links">{{ content.field_links }}</div>
+            {% endif %}
           </div>
-        </aside>
-      {% endif %}
-    </div>
+          {% if has_photo %}
+            <div class="ast-author__photo">{{ content.field_photo }}</div>
+          {% endif %}
+        </div>
+        {{ title_suffix }}
+      </div>
+    </header>
 
     {% if has_bio %}
-      <section class="ast-node__section ast-stack">
+      <section class="ast-node__section ast-stack ast-author__section">
+        <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Об авторе'|t }}</p>
         <h2>{{ 'Биография'|t }}</h2>
-        <div class="ast-prose">{{ content.field_bio }}</div>
+        <div class="ast-prose ast-author__bio">{{ content.field_bio }}</div>
       </section>
     {% endif %}
 
     {% if has_quotes %}
-      <section class="ast-card ast-node__quotes">
+      <section class="ast-card ast-node__quotes ast-author__quotes">
         <div class="ast-card__body">
-          <h2 class="ast-eyebrow ast-eyebrow--dot">{{ 'Цитаты и интервью'|t }}</h2>
+          <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Слова'|t }}</p>
+          <h2 class="ast-author__quotes-title">{{ 'Цитаты и интервью'|t }}</h2>
           <div class="ast-prose">{{ content.field_quotes }}</div>
         </div>
       </section>
     {% endif %}
 
     {% if has_books %}
-      <section class="ast-node__section ast-stack">
-        <h2>{{ 'Книги'|t }}</h2>
-        {{ content.field_books }}
+      <section class="ast-node__section ast-author__section" aria-labelledby="author-books-title">
+        <div class="ast-author__section-head">
+          <div>
+            <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Библиотека'|t }}</p>
+            <h2 id="author-books-title">{{ 'Книги'|t }}</h2>
+          </div>
+          <p class="ast-author__section-note">{{ 'Книги цикла «Астровитянка».'|t }}</p>
+        </div>
+        <div class="ast-author__cards">
+          {% for item in node.field_books %}
+            {% set book = item.entity %}
+            {% if book and book.isPublished %}
+              {% set book_url = path('entity.node.canonical', {'node': book.id}) %}
+              <article class="ast-card ast-card--book ast-card--interactive ast-author__card ast-author__card--book">
+                <div class="ast-card__body">
+                  <span class="ast-card__eyebrow">{{ 'Книга'|t }}</span>
+                  <h3 class="ast-card__title"><a href="{{ book_url }}" rel="bookmark">{{ book.label }}</a></h3>
+                  {% if book.field_annotation.value %}
+                    <div class="ast-card__text ast-prose">{{ book.field_annotation.value|striptags('<p><br><strong><em><ul><ol><li>')|raw }}</div>
+                  {% endif %}
+                  <div class="ast-card__footer">
+                    <a class="ast-btn ast-btn--secondary ast-btn--sm" href="{{ book_url }}">{{ 'Подробнее'|t }}</a>
+                  </div>
+                </div>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
       </section>
     {% endif %}
 
     {% if has_news %}
-      <section class="ast-node__section ast-stack">
-        <h2>{{ 'Новости'|t }}</h2>
-        {{ content.field_news }}
+      <section class="ast-node__section ast-author__section" aria-labelledby="author-news-title">
+        <div class="ast-author__section-head">
+          <div>
+            <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Лента'|t }}</p>
+            <h2 id="author-news-title">{{ 'Новости'|t }}</h2>
+          </div>
+          <p class="ast-author__section-note">{{ 'Что нового в проекте.'|t }}</p>
+        </div>
+        <div class="ast-author__cards">
+          {% for item in node.field_news %}
+            {% set article = item.entity %}
+            {% if article and article.isPublished %}
+              {% set article_url = path('entity.node.canonical', {'node': article.id}) %}
+              <article class="ast-card ast-card--article ast-card--interactive ast-author__card ast-author__card--news">
+                <div class="ast-card__body">
+                  <div class="ast-author__card-top">
+                    <span class="ast-card__eyebrow">{{ 'Новость'|t }}</span>
+                    {% if article.field_date.value %}
+                      <time class="ast-author__date" datetime="{{ article.field_date.value|date('Y-m-d') }}">{{ article.field_date.value|date('d.m.Y') }}</time>
+                    {% endif %}
+                  </div>
+                  <h3 class="ast-card__title"><a href="{{ article_url }}" rel="bookmark">{{ article.label }}</a></h3>
+                  {% if article.field_lead.value %}
+                    <div class="ast-card__text ast-prose">{{ article.field_lead.value|striptags('<p><br><strong><em>')|raw }}</div>
+                  {% endif %}
+                  <div class="ast-card__footer">
+                    <a class="ast-card__more" href="{{ article_url }}">{{ 'Читать'|t }} →</a>
+                  </div>
+                </div>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
       </section>
     {% endif %}
 
     {% if has_events %}
-      <section class="ast-node__section ast-stack" aria-labelledby="author-events-title">
-        <h2 id="author-events-title">{{ 'Встречи и события'|t }}</h2>
-        <div class="ast-author-events__grid">
+      <section class="ast-node__section ast-author__section" aria-labelledby="author-events-title">
+        <div class="ast-author__section-head">
+          <div>
+            <p class="ast-eyebrow ast-eyebrow--dot">{{ 'Афиша'|t }}</p>
+            <h2 id="author-events-title">{{ 'Встречи и события'|t }}</h2>
+          </div>
+          <p class="ast-author__section-note">{{ 'Ближайшие встречи с читателями.'|t }}</p>
+        </div>
+        <div class="ast-author__events">
           {{ content.field_events }}
         </div>
       </section>

@@ -1,0 +1,516 @@
+/* ==========================================================================
+   Астровитянка - вход и восстановление пароля (/user/login, /user/password)
+   ==========================================================================
+   Страницы входа собирает page.html.twig (ветка is_auth_page): тёмная
+   вводная карточка .ast-auth__aside и светлая панель .ast-auth__panel с
+   вкладками и формой Drupal. Подписи и классы кнопок добавляет form_alter
+   в AstroHooks; здесь - только оформление в системе .ast-*.
+
+   Классы:
+   - .ast-auth - сетка из двух колонок (до 1023px - одна);
+   - .ast-auth__aside - тёмная карточка с заголовком, лидом и списком;
+   - .ast-auth__panel - светлая панель с вкладками, формой и подсказкой;
+   - .ast-auth__tabs / .ast-auth__tab - ссылки-вкладки «Войти» /
+     «Восстановить пароль» (это навигация, а не ARIA-табы);
+   - .ast-auth__form - форма Drupal: .form-item, label, input, .form-actions,
+     .ast-auth__submit, ошибки .form-item--error-message и .messages--error.
+   ========================================================================== */
+
+.ast-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-5);
+  align-items: stretch;
+  margin-bottom: var(--ast-space-10);
+}
+
+@media (min-width: 1024px) {
+  .ast-auth {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(20px, 2.6vw, 32px);
+  }
+}
+
+/* ---- Левая тёмная карточка ---------------------------------------------- */
+.ast-auth__aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ast-space-8);
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--ast-line-dark-soft);
+  border-radius: var(--ast-radius-cinematic);
+  background-color: var(--ast-space);
+  background-image:
+    radial-gradient(120% 90% at 88% 6%, rgba(47, 107, 255, 0.38), transparent 62%),
+    radial-gradient(90% 70% at 6% 100%, rgba(106, 154, 255, 0.16), transparent 65%),
+    var(--ast-gradient-dark);
+  color: var(--ast-fg);
+  isolation: isolate;
+}
+
+.ast-auth__aside::after {
+  content: '';
+  position: absolute;
+  right: -80px;
+  bottom: -110px;
+  z-index: 0;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(150, 190, 255, 0.16);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 42px rgba(150, 190, 255, 0.05),
+    0 0 0 96px rgba(150, 190, 255, 0.03);
+  pointer-events: none;
+}
+
+.ast-auth__aside-main,
+.ast-auth__aside-foot {
+  position: relative;
+  z-index: 1;
+}
+
+.ast-auth__aside-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ast-space-4);
+}
+
+.ast-auth__title {
+  margin: 0;
+  color: var(--ast-text-bright);
+  font-family: var(--ast-font-display);
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.12;
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+.ast-auth__lead {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-lg);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.ast-auth__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: var(--ast-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-auth__list li {
+  position: relative;
+  padding-inline-start: 18px;
+}
+
+.ast-auth__list li::before {
+  content: '';
+  position: absolute;
+  top: 0.58em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--ast-gold);
+  box-shadow: 0 0 10px rgba(245, 196, 81, 0.55);
+}
+
+.ast-auth__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ast-tap-min);
+  color: var(--ast-link-dark);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+}
+
+.ast-auth__back:hover {
+  color: var(--ast-text-bright);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+.ast-auth__back svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- Правая панель с формой --------------------------------------------- */
+.ast-auth__panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 3.6vw, 40px);
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-xl);
+  background-color: var(--ast-bg-raised);
+  box-shadow: var(--ast-shadow-raise);
+}
+
+/* Вкладки: сегментированный переключатель из двух ссылок. */
+.ast-auth__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-bottom: var(--ast-space-8);
+  padding: 4px;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-subtle);
+}
+
+.ast-auth__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--ast-radius-pill);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--ast-dur) ease,
+    color var(--ast-dur) ease,
+    box-shadow var(--ast-dur) ease;
+}
+
+.ast-auth__tab:hover {
+  color: var(--ast-fg);
+  text-decoration: none;
+}
+
+.ast-auth__tab.is-active {
+  background-color: var(--ast-white);
+  color: var(--ast-blue-text);
+  box-shadow: 0 2px 8px rgba(6, 20, 47, 0.1);
+}
+
+.ast-auth__tab:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 2px;
+}
+
+.ast-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+}
+
+/* Форма: поля крупнее системных, с понятными состояниями. */
+.ast-auth__form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+  margin: 0;
+}
+
+.ast-auth__form .form-item,
+.ast-auth__form .js-form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.ast-auth__form label,
+.ast-auth__form .form-item__label {
+  margin: 0;
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+}
+
+.ast-auth__form .form-required::after {
+  content: '*';
+  display: inline;
+  width: auto;
+  height: auto;
+  margin-inline-start: 4px;
+  background: none;
+  color: var(--ast-danger);
+  font-weight: var(--ast-fw-semibold);
+  vertical-align: baseline;
+}
+
+.ast-auth__form input[type='text'],
+.ast-auth__form input[type='password'],
+.ast-auth__form input[type='email'] {
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ast-control-border);
+  border-radius: var(--ast-radius-control);
+  background-color: var(--ast-white);
+  color: var(--ast-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-base);
+  line-height: 1.4;
+  box-shadow: none;
+  transition:
+    border-color var(--ast-dur) ease,
+    box-shadow var(--ast-dur) ease;
+}
+
+.ast-auth__form input[type='text']:hover,
+.ast-auth__form input[type='password']:hover,
+.ast-auth__form input[type='email']:hover {
+  border-color: var(--ast-fg-muted);
+}
+
+.ast-auth__form input[type='text']:focus,
+.ast-auth__form input[type='password']:focus,
+.ast-auth__form input[type='email']:focus {
+  outline: none;
+  border-color: var(--ast-blue-text);
+  box-shadow: 0 0 0 3px rgba(42, 98, 240, 0.18);
+}
+
+.ast-auth__form .form-item--error input[type='text'],
+.ast-auth__form .form-item--error input[type='password'],
+.ast-auth__form .form-item--error input[type='email'],
+.ast-auth__form input[aria-invalid='true'] {
+  border-color: var(--ast-danger);
+  background-color: var(--ast-danger-soft);
+}
+
+.ast-auth__form .form-item--error input:focus,
+.ast-auth__form input[aria-invalid='true']:focus {
+  border-color: var(--ast-danger);
+  box-shadow: 0 0 0 3px rgba(198, 61, 42, 0.18);
+}
+
+.ast-auth__form .form-item--error-message,
+.ast-auth__form .form-item > .description,
+.ast-auth__form .description {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.45;
+}
+
+.ast-auth__form .form-item--error-message,
+.ast-auth__form .form-item--error .description {
+  color: var(--ast-danger);
+}
+
+/* Пояснение к форме восстановления пароля (абзац из form_alter). */
+.ast-auth__form form > p {
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.55;
+}
+
+.ast-auth__form .form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-3);
+  margin: var(--ast-space-2) 0 0;
+}
+
+.ast-auth__form .ast-auth__submit,
+.ast-auth__form .form-actions .button {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: var(--ast-space-4) var(--ast-space-6);
+  border: 1px solid var(--ast-btn-primary-bg);
+  border-radius: var(--ast-radius-control);
+  background-color: var(--ast-btn-primary-bg);
+  color: var(--ast-btn-primary-fg);
+  font-family: var(--ast-font-text);
+  font-size: var(--ast-fs-base);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-shadow: none;
+  box-shadow: none;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color var(--ast-dur) ease,
+    border-color var(--ast-dur) ease,
+    transform var(--ast-dur-fast) ease;
+}
+
+.ast-auth__form .ast-auth__submit:hover,
+.ast-auth__form .form-actions .button:hover {
+  border-color: var(--ast-btn-primary-bg-hover);
+  background-color: var(--ast-btn-primary-bg-hover);
+  color: var(--ast-btn-primary-fg);
+}
+
+.ast-auth__form .ast-auth__submit:active,
+.ast-auth__form .form-actions .button:active {
+  border-color: var(--ast-btn-primary-bg-active);
+  background-color: var(--ast-btn-primary-bg-active);
+  color: var(--ast-btn-primary-fg);
+  transform: translateY(1px);
+}
+
+.ast-auth__form .ast-auth__submit:focus-visible,
+.ast-auth__form .form-actions .button:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 3px;
+}
+
+/* Сообщения об ошибках и статусах внутри страницы входа. */
+.ast-auth .messages,
+.ast-auth__panel .messages,
+.ast-page__messages .messages {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ast-border);
+  border-left: 4px solid var(--ast-blue-text);
+  border-radius: var(--ast-radius-sm);
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+  box-shadow: none;
+}
+
+.ast-auth .messages--error,
+.ast-auth__panel .messages--error,
+.ast-page__messages .messages--error {
+  border-color: var(--ast-danger);
+  border-left-color: var(--ast-danger);
+  background-color: var(--ast-danger-soft);
+  color: var(--ast-danger);
+  background-image: none;
+}
+
+.ast-auth .messages--status,
+.ast-auth__panel .messages--status,
+.ast-page__messages .messages--status {
+  border-color: var(--ast-success);
+  border-left-color: var(--ast-success);
+  color: var(--ast-fg);
+  background-image: none;
+}
+
+.ast-auth .messages--warning,
+.ast-auth__panel .messages--warning,
+.ast-page__messages .messages--warning {
+  border-color: var(--ast-gold-text);
+  border-left-color: var(--ast-gold-text);
+  background-image: none;
+}
+
+.ast-auth .messages__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ast-auth .messages__item + .messages__item {
+  margin-top: 6px;
+}
+
+.ast-auth__hint {
+  margin: var(--ast-space-6) 0 0;
+  padding-top: var(--ast-space-4);
+  border-top: 1px solid var(--ast-border);
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-auth__hint a {
+  color: var(--ast-link);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-auth__hint a:hover {
+  color: var(--ast-link-hover);
+}
+
+/* ---- Мобильный вид ------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .ast-auth__aside {
+    gap: var(--ast-space-5);
+  }
+
+  .ast-auth__aside::after {
+    right: -110px;
+    bottom: -150px;
+  }
+
+  .ast-auth__lead {
+    max-width: 48ch;
+  }
+}
+
+@media (max-width: 599px) {
+  .ast-auth {
+    gap: var(--ast-space-4);
+    margin-bottom: var(--ast-space-8);
+  }
+
+  .ast-auth__aside {
+    padding: var(--ast-space-6);
+    border-radius: var(--ast-radius-xl);
+  }
+
+  .ast-auth__title {
+    font-size: clamp(1.75rem, 8vw, 2.125rem);
+  }
+
+  .ast-auth__lead {
+    font-size: var(--ast-fs-base);
+  }
+
+  .ast-auth__list {
+    font-size: var(--ast-fs-sm);
+  }
+
+  .ast-auth__panel {
+    padding: var(--ast-space-5);
+  }
+
+  .ast-auth__tabs {
+    align-self: flex-start;
+    margin-bottom: var(--ast-space-6);
+  }
+
+  .ast-auth__tab {
+    flex: 0 0 auto;
+    padding-inline: 14px;
+    font-size: var(--ast-fs-sm);
+    white-space: nowrap;
+  }
+
+  .ast-auth__form input[type='text'],
+  .ast-auth__form input[type='password'],
+  .ast-auth__form input[type='email'] {
+    min-height: 52px;
+    font-size: var(--ast-fs-base);
+  }
+}

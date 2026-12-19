@@ -108,14 +108,54 @@
 /* ---- Карта --------------------------------------------------------------- */
 .ast-map {
   position: relative;
-  height: clamp(360px, 44vw, 540px);
+  height: clamp(380px, 44vw, 560px);
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid var(--ast-line-dark-soft);
+  border: 1px solid var(--ast-line-dark);
   border-radius: var(--ast-radius-cinematic);
   background-color: var(--ast-space);
-  background-image: var(--ast-gradient-dark);
+  background-image:
+    radial-gradient(78% 92% at 50% 46%, rgba(47, 107, 255, 0.26) 0%, transparent 68%),
+    radial-gradient(58% 68% at 84% 8%, rgba(106, 154, 255, 0.16) 0%, transparent 70%),
+    var(--ast-gradient-dark);
   color: var(--ast-fg);
+  box-shadow:
+    0 26px 70px rgba(6, 20, 47, 0.18),
+    0 0 0 1px rgba(106, 154, 255, 0.08);
+}
+
+/* Свечение карты: три мягких пятна поверх звёзд и подложки. Только токены
+   системы: синий, ледяной и чуть золота; без растровых картинок. */
+.ast-map__glow {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ast-map__glow--blue {
+  top: 42%;
+  left: 46%;
+  width: 64%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(47, 107, 255, 0.34) 0%, rgba(47, 107, 255, 0.12) 48%, transparent 74%);
+  transform: translate(-50%, -50%);
+}
+
+.ast-map__glow--ice {
+  top: 4%;
+  right: 2%;
+  width: 38%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(150, 190, 255, 0.2) 0%, transparent 72%);
+}
+
+.ast-map__glow--gold {
+  bottom: 2%;
+  left: 2%;
+  width: 26%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(245, 196, 81, 0.13) 0%, transparent 72%);
 }
 
 .ast-map__head {
@@ -139,6 +179,7 @@
 .ast-map__title {
   margin: 0;
   color: var(--ast-text-bright);
+  text-shadow: 0 0 22px rgba(106, 154, 255, 0.4);
   font-family: var(--ast-font-display);
   font-size: clamp(1rem, 1.6vw, 1.25rem);
   font-weight: var(--ast-fw-medium);
@@ -171,7 +212,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  border: 1px solid rgba(150, 190, 255, 0.18);
+  border: 1px solid rgba(150, 190, 255, 0.28);
   border-radius: 50%;
   transform: translate(-50%, -50%) rotate(-14deg);
   pointer-events: none;
@@ -185,13 +226,14 @@
 .ast-map__orbit--2 {
   width: 46%;
   height: 28%;
-  border-color: rgba(150, 190, 255, 0.26);
+  border-color: rgba(150, 190, 255, 0.4);
+  box-shadow: 0 0 30px rgba(106, 154, 255, 0.16);
 }
 
 .ast-map__orbit--3 {
   width: 96%;
   height: 66%;
-  border-color: rgba(150, 190, 255, 0.09);
+  border-color: rgba(150, 190, 255, 0.14);
 }
 
 .ast-map__core {
@@ -204,8 +246,9 @@
   border-radius: 50%;
   background-color: var(--ast-ice);
   box-shadow:
-    0 0 24px var(--ast-blue-wash),
-    0 0 80px var(--ast-blue);
+    0 0 10px 2px var(--ast-ice),
+    0 0 36px 6px rgba(47, 107, 255, 0.7),
+    0 0 120px 24px rgba(47, 107, 255, 0.32);
   pointer-events: none;
 }
 
@@ -232,20 +275,52 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(219, 233, 255, 0.55);
+  border: 1px solid var(--pin-border, rgba(219, 233, 255, 0.55));
   border-radius: var(--ast-radius-round);
-  background-color: rgba(47, 107, 255, 0.24);
-  color: var(--ast-text-bright);
+  background-color: var(--pin-bg, rgba(47, 107, 255, 0.24));
+  color: var(--pin-border, var(--ast-text-bright));
   font-family: var(--ast-font-display);
   font-size: var(--ast-fs-2xs);
-  font-weight: var(--ast-fw-medium);
+  font-weight: var(--ast-fw-semibold);
   line-height: 1;
   letter-spacing: 0;
-  box-shadow: 0 0 20px rgba(47, 107, 255, 0.5);
+  box-shadow:
+    0 0 0 4px rgba(5, 15, 35, 0.32),
+    0 0 22px var(--pin-glow, rgba(47, 107, 255, 0.5));
   transition:
     transform var(--ast-dur) var(--ast-ease),
     background-color var(--ast-dur) ease,
     box-shadow var(--ast-dur) ease;
+}
+
+/* Цвет пина и легенды по типу точки: локация - ледяной, герой - золото,
+   наука - синий, технология - мятный. Всё из токенов системы. */
+.ast-map-point[data-type='location'],
+.ast-map__legend-item[data-type='location'] {
+  --pin-border: var(--ast-ice);
+  --pin-bg: rgba(219, 233, 255, 0.14);
+  --pin-glow: rgba(219, 233, 255, 0.55);
+}
+
+.ast-map-point[data-type='hero'],
+.ast-map__legend-item[data-type='hero'] {
+  --pin-border: var(--ast-gold);
+  --pin-bg: rgba(245, 196, 81, 0.16);
+  --pin-glow: rgba(245, 196, 81, 0.6);
+}
+
+.ast-map-point[data-type='science'],
+.ast-map__legend-item[data-type='science'] {
+  --pin-border: var(--ast-link-dark);
+  --pin-bg: rgba(47, 107, 255, 0.26);
+  --pin-glow: rgba(106, 154, 255, 0.7);
+}
+
+.ast-map-point[data-type='technology'],
+.ast-map__legend-item[data-type='technology'] {
+  --pin-border: var(--ast-mint);
+  --pin-bg: rgba(23, 124, 106, 0.3);
+  --pin-glow: rgba(157, 227, 208, 0.55);
 }
 
 .ast-map-point:hover,
@@ -266,6 +341,51 @@
 .ast-map-point:focus-visible {
   outline: 2px solid var(--ast-focus-dark);
   outline-offset: 4px;
+}
+
+/* Подпись у точки: на широком десктопе (>=1200) видна всегда. На планшете
+   и телефоне её заменяют номер пина, тултип и список под картой. На
+   hover/focus подпись уступает место тултипу, чтобы не дублировать имя. */
+.ast-map-point__label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 6px);
+  z-index: 5;
+  display: none;
+  max-width: 190px;
+  padding: 5px 10px;
+  overflow: hidden;
+  border: 1px solid var(--ast-line-dark-soft);
+  border-radius: var(--ast-radius-pill);
+  background-color: rgba(5, 15, 35, 0.74);
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-xs);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    opacity var(--ast-dur) ease,
+    visibility var(--ast-dur) ease;
+}
+
+.ast-map-point--right .ast-map-point__label {
+  right: calc(100% - 6px);
+  left: auto;
+}
+
+@media (min-width: 1200px) {
+  .ast-map-point__label {
+    display: block;
+  }
+
+  .ast-map-point:hover .ast-map-point__label,
+  .ast-map-point:focus-visible .ast-map-point__label {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* Подсказка точки: только hover/focus (на тач она не нужна: тап ведёт на
@@ -354,6 +474,51 @@
   white-space: nowrap;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+/* Легенда типов: в правом нижнем углу карты, на планшете и десктопе.
+   На телефоне её роль играют фильтры над картой и теги в списке. */
+.ast-map__legend {
+  position: absolute;
+  right: clamp(16px, 2.6vw, 28px);
+  bottom: 12px;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--ast-line-dark-soft);
+  border-radius: var(--ast-radius-sm);
+  background-color: rgba(5, 15, 35, 0.68);
+  color: var(--ast-text-soft);
+  font-size: var(--ast-fs-2xs);
+  line-height: 1.3;
+  list-style: none;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+@media (min-width: 768px) {
+  .ast-map__legend {
+    display: flex;
+  }
+}
+
+.ast-map__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.ast-map__legend-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--pin-border, var(--ast-ice));
+  box-shadow: 0 0 10px var(--pin-glow, rgba(219, 233, 255, 0.6));
 }
 
 /* Точки есть, но при выбранном фильтре ни одна не нанесена на карту. */
@@ -476,8 +641,16 @@
 }
 
 /* ---- Страница точки карты ------------------------------------------------ */
-/* Тёмная шапка точки: общий паттерн с событием, поэтому только отступы и
-   заголовок; цвет и радиус даёт .ast-card--contest. */
+/* Тёмная шапка точки: общий паттерн с событием, поэтому только отступы,
+   заголовок и мягкая тень; цвет и радиус даёт .ast-card--contest. */
+.ast-node--universe-point.ast-stack {
+  gap: clamp(28px, 3.4vw, 40px);
+}
+
+.ast-point-hero {
+  box-shadow: var(--ast-shadow-raise);
+}
+
 .ast-point-hero .ast-card__body {
   gap: var(--ast-space-4);
   padding: clamp(24px, 4vw, 44px);
@@ -492,7 +665,98 @@
   font-size: clamp(2rem, 4.6vw, 3.25rem);
 }
 
+/* Описание: на десктопе строка шире прежних 68ch (~640px), но остаётся
+   читаемой; на мобильном - как раньше, во всю ширину. */
+.ast-node--universe-point .ast-node__section .ast-prose {
+  max-width: 820px;
+}
+
+.ast-node--universe-point .ast-point-intro__text {
+  font-size: clamp(1.0625rem, 1.15vw, 1.1875rem);
+  line-height: 1.68;
+}
+
+/* Крупный медиаблок: картинка на всю ширину контейнера, кинематографичный
+   кроп на десктопе и планшете; на телефоне - натуральные пропорции, как
+   было раньше. */
+.ast-point-media {
+  margin: 0;
+  min-width: 0;
+}
+
+.ast-point-media .field,
+.ast-point-media .field__item {
+  margin: 0;
+}
+
+.ast-point-media img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ast-radius-xl);
+  box-shadow: var(--ast-shadow-raise);
+}
+
+@media (min-width: 768px) {
+  .ast-point-media img {
+    height: clamp(320px, 36vw, 520px);
+    object-fit: cover;
+    object-position: center 32%;
+  }
+}
+
+/* Связанные материалы: ссылки-чипы вместо сырого списка. */
+.ast-point-related .field__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ast-point-related .field__item {
+  margin: 0;
+}
+
+.ast-point-related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ast-tap-min);
+  padding: 10px 16px;
+  border: 1px solid var(--ast-border);
+  border-radius: var(--ast-radius-pill);
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-link);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.ast-point-related a:hover {
+  border-color: var(--ast-control-border);
+  color: var(--ast-link-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
 /* Кнопка «Назад к карте» в конце статьи (обёртка .ast-cluster). */
 .ast-universe-back {
   margin-top: var(--ast-space-6);
+}
+
+@media (max-width: 767px) {
+  .ast-node--universe-point.ast-stack {
+    gap: var(--ast-space-7);
+  }
+
+  .ast-node--universe-point .ast-point-intro__text {
+    font-size: var(--ast-fs-base);
+    line-height: 1.65;
+  }
+
+  .ast-point-media img {
+    border-radius: var(--ast-radius-lg);
+    box-shadow: none;
+  }
 }

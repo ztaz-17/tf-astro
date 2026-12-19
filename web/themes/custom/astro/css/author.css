@@ -1,0 +1,329 @@
+/* ==========================================================================
+   Астровитянка - страница автора (/author/{alias})
+   ==========================================================================
+   Слой темы поверх author.css модуля astro_public. Шаблон страницы -
+   node--author.html.twig: тёмная шапка .ast-author__hero, биография,
+   цитаты, книги/новости карточками и события сеткой.
+
+   Классы:
+   - .ast-node--author-full - полная страница автора (не teaser);
+   - .ast-author__hero / __hero-grid / __hero-copy / __title / __photo;
+   - .ast-author__section / __section-head / __section-note;
+   - .ast-author__bio - биография крупным текстом;
+   - .ast-author__quotes / __quotes-title - карточка цитат;
+   - .ast-author__cards / __card / __card--book / __card--news;
+   - .ast-author__card-top / __date;
+   - .ast-author__events - сетка событий (field_events, teaser-карточки).
+   ========================================================================== */
+
+.ast-node--author-full.ast-stack {
+  gap: clamp(32px, 4vw, 48px);
+}
+
+/* ---- Тёмная шапка -------------------------------------------------------- */
+.ast-author__hero {
+  box-shadow: var(--ast-shadow-raise);
+}
+
+.ast-author__hero .ast-card__body {
+  gap: var(--ast-space-4);
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.ast-author__hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+}
+
+.ast-author__hero-grid--photo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .ast-author__hero-grid--photo {
+    grid-template-columns: minmax(0, 1fr) clamp(180px, 24vw, 260px);
+  }
+}
+
+.ast-author__hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ast-space-4);
+  min-width: 0;
+}
+
+.ast-author__title {
+  margin: 0;
+  color: var(--ast-text-bright);
+  font-family: var(--ast-font-display);
+  font-size: clamp(2.4rem, 5.6vw, 4rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.04;
+  letter-spacing: var(--ast-ls-title);
+  text-wrap: balance;
+}
+
+.ast-author__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ast-author__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ast-tap-min);
+  padding: 8px 16px;
+  border: 1px solid var(--ast-line-dark);
+  border-radius: var(--ast-radius-pill);
+  color: var(--ast-link-dark);
+  font-size: var(--ast-fs-md);
+  font-weight: var(--ast-fw-semibold);
+  text-decoration: none;
+}
+
+.ast-author__links a:hover {
+  border-color: var(--ast-line-dark-strong);
+  color: var(--ast-text-bright);
+}
+
+.ast-author__photo {
+  min-width: 0;
+}
+
+.ast-author__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ast-line-dark);
+  border-radius: var(--ast-radius-xl);
+  object-fit: cover;
+}
+
+/* ---- Секции ------------------------------------------------------------- */
+.ast-author__section {
+  min-width: 0;
+}
+
+.ast-author__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ast-space-3) var(--ast-space-6);
+  margin-bottom: var(--ast-space-6);
+}
+
+.ast-author__section-head h2 {
+  margin: 6px 0 0;
+}
+
+.ast-author__section-note {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-md);
+  line-height: 1.5;
+}
+
+.ast-node--author-full .ast-author__section > .ast-stack {
+  gap: var(--ast-space-4);
+}
+
+/* Биография: крупнее основного текста, комфортная строка. */
+.ast-author__bio {
+  max-width: 72ch;
+  color: var(--ast-fg);
+  font-size: clamp(1.0625rem, 1.15vw, 1.1875rem);
+  line-height: 1.7;
+}
+
+.ast-author__bio p {
+  margin-block: 0 1.05em;
+}
+
+/* Цитаты и интервью: светлая карточка с золотым акцентом. */
+.ast-author__quotes {
+  border-left: 3px solid var(--ast-gold);
+}
+
+.ast-author__quotes .ast-card__body {
+  gap: var(--ast-space-3);
+  padding: clamp(24px, 3.4vw, 36px);
+}
+
+.ast-author__quotes-title {
+  margin: 0;
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.15;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-author__quotes .ast-prose {
+  max-width: 70ch;
+  font-size: var(--ast-fs-lg);
+  line-height: 1.65;
+}
+
+/* ---- Карточки книг и новостей ------------------------------------------- */
+.ast-author__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--ast-grid-gap);
+  align-items: stretch;
+}
+
+.ast-author__card {
+  height: 100%;
+  min-width: 0;
+}
+
+.ast-author__card .ast-card__body {
+  gap: var(--ast-space-3);
+  padding: clamp(22px, 2.8vw, 30px);
+}
+
+.ast-author__card--book {
+  border-top: 3px solid var(--ast-blue-text);
+}
+
+.ast-author__card--news {
+  border-top: 3px solid var(--ast-gold);
+}
+
+.ast-author__card .ast-card__title {
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-author__card .ast-card__text {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  line-height: 1.62;
+}
+
+.ast-author__card .ast-prose {
+  max-width: 68ch;
+}
+
+.ast-author__card .ast-prose p {
+  margin-block: 0 0.7em;
+}
+
+.ast-author__card .ast-card__footer {
+  margin-top: auto;
+  padding-top: var(--ast-space-2);
+}
+
+.ast-author__card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.ast-author__date {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Встречи и события --------------------------------------------------- */
+.ast-author__events {
+  min-width: 0;
+}
+
+/* Поле field_events отдаёт все teaser-карточки одним .field__items. */
+.ast-author__events .field__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--ast-grid-gap);
+  align-items: stretch;
+}
+
+.ast-author__events .field__item {
+  display: flex;
+  min-width: 0;
+}
+
+.ast-author__events .field__item > .ast-event-teaser,
+.ast-author__events .field__item > article {
+  width: 100%;
+  height: 100%;
+}
+
+.ast-author__events .ast-card__body {
+  gap: var(--ast-space-3);
+  padding: clamp(22px, 2.8vw, 30px);
+}
+
+.ast-author__events .ast-card__title {
+  font-family: var(--ast-font-display);
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: var(--ast-fw-medium);
+  line-height: 1.2;
+  letter-spacing: var(--ast-ls-title);
+}
+
+.ast-author__events .ast-card__text {
+  color: var(--ast-fg);
+  font-size: var(--ast-fs-base);
+  line-height: 1.62;
+}
+
+.ast-author__events .ast-card__more {
+  margin-top: auto;
+  padding-top: var(--ast-space-2);
+}
+
+/* ---- Мобильный вид ------------------------------------------------------- */
+@media (max-width: 767px) {
+  .ast-node--author-full.ast-stack {
+    gap: var(--ast-space-8);
+  }
+
+  .ast-author__hero .ast-card__body {
+    padding: var(--ast-space-6);
+  }
+
+  .ast-author__title {
+    font-size: clamp(2rem, 9.4vw, 2.75rem);
+  }
+
+  .ast-author__section-head {
+    margin-bottom: var(--ast-space-5);
+  }
+
+  .ast-author__section-note {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .ast-author__bio {
+    font-size: var(--ast-fs-base);
+    line-height: 1.68;
+  }
+
+  .ast-author__quotes .ast-prose {
+    font-size: var(--ast-fs-base);
+  }
+
+  .ast-author__card .ast-card__title,
+  .ast-author__events .ast-card__title {
+    font-size: 1.25rem;
+  }
+
+  .ast-author__photo {
+    max-width: 240px;
+  }
+}

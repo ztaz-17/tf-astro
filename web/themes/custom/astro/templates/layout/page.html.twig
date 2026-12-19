@@ -59,6 +59,14 @@
 {% set is_error = astro_error|default(false) %}
 {% set is_front_page = ((is_front|default(false)) or astro_is_home) and not is_error %}
 {% set is_node_page = node is defined and node and not is_error %}
+{# Страницы входа и восстановления пароля: рисуем свой заголовок, крошки и
+   вкладки, а системные блоки page-title и local-tasks не выводим. Сравниваем
+   по суффиксу пути, чтобы не зависеть от языкового префикса и base path. #}
+{% set current_path = path('<current>') %}
+{% set is_login_page = current_path ends with '/user/login' %}
+{% set is_password_page = current_path ends with '/user/password' %}
+{% set is_auth_page = is_login_page or is_password_page %}
+{% set auth_title = is_login_page ? ('Вход'|t) : ('Восстановление пароля'|t) %}
 {% set astro_breadcrumbs = astro_breadcrumbs|default([]) %}
 {% set astro_nav = astro_nav|default([]) %}
 {% set astro_urls = astro_urls|default({}) %}
@@ -72,7 +80,6 @@
      revert/delete ревизий, переводы): там node-шаблон не выводится, и
      заголовок страницы должен дать page_title. Сравниваем по суффиксу
      пути, чтобы не зависеть от языкового префикса. #}
-  {% set current_path = path('<current>') %}
   {% set node_base = '/node/' ~ node.id %}
   {% set is_node_form = current_path ends with (node_base ~ '/edit')
     or current_path ends with (node_base ~ '/delete')
@@ -236,6 +243,62 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
               {% endif %}
+            </div>
+          </div>
+        </div>
+      {% elseif is_auth_page %}
+        {# Вход и восстановление пароля: тёмная вводная карточка + светлая
+           панель с вкладками и формой. Системные page-title и local-tasks
+           заменены своими (см. auth_title и вкладки ниже), форма приходит из
+           content-региона как есть; подписи и кнопки готовит form_alter. #}
+        <div class="ast-container">
+          <div class="ast-page__messages">{{ page.highlighted }}</div>
+          {% set auth_trail = [
+            {'text': 'Главная'|t, 'url': path('<front>')},
+            {'text': auth_title, 'url': null},
+          ] %}
+          {% include 'breadcrumb.html.twig' with {'breadcrumb': auth_trail} %}
+          {% set auth_content = content_region|without('astro_page_title', 'astro_local_tasks') %}
+          <div class="ast-auth">
+            <aside class="ast-auth__aside ast-starfield">
+              <div class="ast-auth__aside-main">
+                <p class="ast-eyebrow ast-eyebrow--gold ast-eyebrow--dot">{{ 'Личный кабинет'|t }}</p>
+                <h1 class="ast-auth__title">{{ auth_title }}</h1>
+                <p class="ast-auth__lead">{{ is_login_page ? 'Заявки на конкурсы, работы, голоса и уведомления - всё в одном месте.' : 'Пришлём ссылку для сброса пароля на почту, указанную в профиле.' }}</p>
+                <ul class="ast-auth__list">
+                  {% if is_login_page %}
+                    <li>Заявки на конкурсы и работы</li>
+                    <li>Голосования, итоги и звания</li>
+                    <li>Уведомления и подписки</li>
+                  {% else %}
+                    <li>Ссылка приходит на почту из профиля</li>
+                    <li>Письмо можно запросить ещё раз</li>
+                    <li>Пароль меняется в профиле</li>
+                  {% endif %}
+                </ul>
+              </div>
+              <div class="ast-auth__aside-foot">
+                <a class="ast-auth__back" href="{{ path('<front>') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+                  <span>{{ 'На главную'|t }}</span>
+                </a>
+              </div>
+            </aside>
+            <div class="ast-auth__panel">
+              <nav class="ast-auth__tabs" aria-label="{{ 'Вход и восстановление пароля'|t }}">
+                <a class="ast-auth__tab{{ is_login_page ? ' is-active' }}" href="{{ path('user.login') }}"{% if is_login_page %} aria-current="page"{% endif %}>{{ 'Войти'|t }}</a>
+                <a class="ast-auth__tab{{ is_password_page ? ' is-active' }}" href="{{ path('user.pass') }}"{% if is_password_page %} aria-current="page"{% endif %}>{{ 'Восстановить пароль'|t }}</a>
+              </nav>
+              <div class="ast-auth__form">
+                {{ auth_content }}
+              </div>
+              <p class="ast-auth__hint">
+                {% if is_login_page %}
+                  {{ 'Забыли пароль?'|t }} <a href="{{ path('user.pass') }}">{{ 'Восстановить доступ'|t }}</a>
+                {% else %}
+                  {{ 'Вспомнили пароль?'|t }} <a href="{{ path('user.login') }}">{{ 'Вернуться ко входу'|t }}</a>
+                {% endif %}
+              </p>
             </div>
           </div>
         </div>

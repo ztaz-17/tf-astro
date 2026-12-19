@@ -5,6 +5,7 @@ namespace Drupal\astro\Hook;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
@@ -257,6 +258,10 @@ class AstroHooks {
    */
   #[Hook('preprocess_html')]
   public function preprocessHtml(array &$variables): void {
+    if (isset($variables['page']) && is_array($variables['page'])) {
+      $this->rewriteCanonicalInRenderArray($variables['page']);
+    }
+
     $site_name = $this->siteName();
     $status = $this->detectErrorStatus();
     $route_name = '';
@@ -1349,6 +1354,42 @@ class AstroHooks {
     }
     catch (\Throwable) {
       return NULL;
+    }
+  }
+
+  /**
+   * Подписи и кнопки форм входа и восстановления пароля.
+   *
+   * Разметку и оформление страниц входа даёт page.html.twig (ветка is_auth_page)
+   * и css/auth.css; здесь только русские подписи, подсказка и классы кнопок,
+   * чтобы форма выглядела как .ast-btn, а не как системная кнопка Drupal.
+   * Публичные ссылки, заголовки и хлебные крошки не затрагиваются.
+   */
+  #[Hook('form_alter')]
+  public function formAlter(array &$form, FormStateInterface $form_state, string $form_id): void {
+    if ($form_id === 'user_login_form') {
+      if (isset($form['name'])) {
+        $form['name']['#title'] = 'Логин или email';
+      }
+      if (isset($form['pass'])) {
+        $form['pass']['#title'] = 'Пароль';
+      }
+      if (isset($form['actions']['submit'])) {
+        $form['actions']['submit']['#value'] = 'Войти';
+        $form['actions']['submit']['#attributes']['class'][] = 'ast-btn ast-btn--primary ast-btn--lg ast-auth__submit';
+      }
+    }
+    elseif ($form_id === 'user_pass') {
+      if (isset($form['name'])) {
+        $form['name']['#title'] = 'Логин или email';
+      }
+      if (isset($form['mail'])) {
+        $form['mail']['#markup'] = 'Укажите логин или email, с которым регистрировались.';
+      }
+      if (isset($form['actions']['submit'])) {
+        $form['actions']['submit']['#value'] = 'Восстановить пароль';
+        $form['actions']['submit']['#attributes']['class'][] = 'ast-btn ast-btn--primary ast-btn--lg ast-auth__submit';
+      }
     }
   }
 

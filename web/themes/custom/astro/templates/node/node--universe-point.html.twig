@@ -64,18 +64,18 @@
     </div>
 
     {% if has_description %}
-      <section class="ast-node__section ast-stack">
+      <section class="ast-node__section ast-stack ast-point-intro">
         <h2>{{ 'Описание'|t }}</h2>
-        <div class="ast-prose">{{ content.field_description }}</div>
+        <div class="ast-prose ast-point-intro__text">{{ content.field_description }}</div>
       </section>
     {% endif %}
 
     {% if has_image %}
-      <div class="ast-prose ast-node__media">{{ content.field_image }}</div>
+      <figure class="ast-point-media">{{ content.field_image }}</figure>
     {% endif %}
 
     {% if has_related %}
-      <section class="ast-node__section ast-stack">
+      <section class="ast-node__section ast-stack ast-point-related">
         <h2>{{ 'Связанные материалы'|t }}</h2>
         {{ content.field_related }}
       </section>

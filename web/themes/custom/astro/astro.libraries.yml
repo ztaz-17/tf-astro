@@ -10,6 +10,8 @@ layout:
     theme:
       css/layout.css: {}
       css/views.css: {}
+      css/auth.css: {}
+      css/author.css: {}
 frontpage:
   version: VERSION
   css:

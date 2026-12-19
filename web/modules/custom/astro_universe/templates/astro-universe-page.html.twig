@@ -69,6 +69,12 @@
     {% if has_mapped_points %}
       <div class="ast-universe-mapwrap"{% if visible_count == 0 %} hidden{% endif %}>
         <section class="ast-map ast-theme-dark ast-starfield" aria-labelledby="ast-map-title">
+          {# Свечение карты: мягкие туманности поверх звёздного фона, без
+             растровых картинок. Цвета - только токены системы (синий,
+             ледяной, золото). #}
+          <span class="ast-map__glow ast-map__glow--blue" aria-hidden="true"></span>
+          <span class="ast-map__glow ast-map__glow--ice" aria-hidden="true"></span>
+          <span class="ast-map__glow ast-map__glow--gold" aria-hidden="true"></span>
           <div class="ast-map__head">
             <p class="ast-map__sector">{{ 'Сектор 7'|t }}</p>
             <h2 class="ast-map__title" id="ast-map-title">{{ 'Карта мира «Астровитянки»'|t }}</h2>
@@ -101,6 +107,10 @@
                    aria-label="{{ 'Точка'|t }} {{ '%02d'|format(loop.index) }}: {{ point.map_label }}{% if point.type_name %}. {{ point.type_name }}{% endif %}"
                    {% if point_hidden %}hidden{% endif %}>
                   <span class="ast-map-point__pin" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                  {# Подпись у точки: на широком десктопе видна всегда, на
+                     планшете и телефоне её заменяют номер пина, тултип и
+                     список под картой. На hover/focus уступает место тултипу. #}
+                  <span class="ast-map-point__label" aria-hidden="true">{{ point.map_label }}</span>
                   <span class="ast-map-point__tip" aria-hidden="true">
                     {% if point.type_name %}
                       <span class="ast-map-point__type">{{ point.type_name }}</span>
@@ -112,6 +122,20 @@
             {% endfor %}
           </div>
 
+          {% if types|length > 1 %}
+            {# Легенда по типам точек: цвет кольца и свечения пина совпадает
+               с цветом точки в легенде. Типы без координат не показываем. #}
+            <ul class="ast-map__legend" aria-label="{{ 'Типы точек на карте'|t }}">
+              {% for type in types %}
+                {% if type.key != 'all' and type.mapped_count > 0 %}
+                  <li class="ast-map__legend-item" data-type="{{ type.key }}">
+                    <span class="ast-map__legend-dot" aria-hidden="true"></span>
+                    <span class="ast-map__legend-label">{{ type.label }}</span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
           <p class="ast-map__hint">{{ 'Нажми на точку, чтобы открыть статью'|t }}</p>
           <p class="ast-map__empty" data-universe-map-empty{% if mapped_visible_count > 0 %} hidden{% endif %}>{{ 'В этом разделе пока нет точек на карте'|t }}</p>
         </section>
