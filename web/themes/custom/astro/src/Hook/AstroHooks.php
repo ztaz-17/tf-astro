@@ -160,6 +160,12 @@ class AstroHooks {
    */
   #[Hook('preprocess_page')]
   public function preprocessPage(array &$variables): void {
+    // Канонические ссылки собираются в render-массиве контента, поэтому
+    // чиним их здесь, а не в page_attachments_alter().
+    if (isset($variables['page']) && is_array($variables['page'])) {
+      $this->rewriteCanonicalInRenderArray($variables['page']);
+    }
+
     $route_name = '';
     try {
       $route_name = (string) (\Drupal::routeMatch()->getRouteName() ?? '');
@@ -328,6 +334,31 @@ class AstroHooks {
         $attachments['#attached']['html_head_link'][$key][0]['href'] = $this->readableUrl((string) $attributes['href']);
       }
     }
+  }
+
+  /**
+   * Рекурсивно заменяет punycode-домен в canonical/shortlink контента.
+   */
+  private function rewriteCanonicalInRenderArray(array &$element): void {
+    if (!empty($element['#attached']['html_head_link']) && is_array($element['#attached']['html_head_link'])) {
+      foreach ($element['#attached']['html_head_link'] as $key => $link) {
+        $attributes = $link[0] ?? NULL;
+        if (!is_array($attributes) || empty($attributes['href'])) {
+          continue;
+        }
+        $rel = (string) ($attributes['rel'] ?? '');
+        if ($rel === 'canonical' || $rel === 'shortlink') {
+          $element['#attached']['html_head_link'][$key][0]['href'] = $this->readableUrl((string) $attributes['href']);
+        }
+      }
+    }
+    foreach ($element as $key => &$child) {
+      if ($key === '#attached' || !is_array($child)) {
+        continue;
+      }
+      $this->rewriteCanonicalInRenderArray($child);
+    }
+    unset($child);
   }
 
   /**
