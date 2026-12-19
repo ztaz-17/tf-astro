@@ -167,32 +167,36 @@
   width: 100%;
 }
 
+/* Как на заглушке: прозрачные вертикальные обложки крупнее, без белой
+   подложки и канта; объём даёт только мягкая тень от выреза книги. */
 .ast-front-hero__book {
   position: relative;
   flex: none;
-  width: min(52%, 250px);
+  width: min(58%, 330px);
   margin: 0;
-  padding: var(--ast-space-3);
-  border-radius: var(--ast-radius-lg);
-  background-color: var(--ast-white);
-  box-shadow: var(--ast-shadow-book);
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 26px 40px rgba(2, 8, 20, 0.72)) drop-shadow(0 0 36px rgba(106, 154, 255, 0.22));
 }
 
 .ast-front-hero__book--1 {
-  transform: rotate(-6deg) translateX(clamp(4px, 1.4vw, 20px));
+  transform: rotate(-6deg) translateY(4px);
 }
 
 .ast-front-hero__book--2 {
   z-index: 3;
-  margin-inline-start: clamp(-16px, -0.6vw, -6px);
-  transform: rotate(4deg) translateY(clamp(14px, 2.4vw, 36px));
+  width: min(52%, 290px);
+  margin-inline-start: clamp(-70px, -5vw, -26px);
+  transform: rotate(5deg) translateY(clamp(14px, 2.4vw, 36px));
 }
 
 .ast-front-hero__book img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--ast-radius-sm);
+  border-radius: 0;
 }
 
 @media (max-width: 479px) {
