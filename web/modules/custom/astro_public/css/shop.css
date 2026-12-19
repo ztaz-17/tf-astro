@@ -64,8 +64,10 @@
 }
 
 @media (min-width: 900px) {
+  /* Арт-колонка шире прежней (0.85fr): вертикальным книгам и карусели нужно
+     место, а текст комплекта и так ограничен 52ch. */
   .ast-shop-package__inner {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   }
 }
 
@@ -74,11 +76,56 @@
 }
 
 .ast-shop-package__art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 1.5vw, 16px);
-  min-height: 200px;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Карусель комплекта: вертикальные книги вместо двух разворотов.
+   «Обе книги» - две 3D-обложки рядом; отдельные слайды - лицевая и задняя
+   обложка каждой книги. Размеры подобраны так, чтобы на 360 две книги в
+   первом слайде помещались без переполнения. */
+.ast-carousel--package .ast-carousel__slide {
+  gap: var(--ast-space-3);
+}
+
+.ast-carousel--package .ast-carousel__pair img {
+  height: clamp(150px, 28vw, 270px);
+  width: auto;
+  max-width: 100%;
+}
+
+.ast-carousel--package .ast-cover-img--front {
+  height: clamp(200px, 30vw, 320px);
+  width: auto;
+  max-width: 100%;
+}
+
+.ast-carousel--package .ast-cover-img--back {
+  height: clamp(220px, 32vw, 350px);
+  width: auto;
+  max-width: 100%;
+}
+
+.ast-carousel--package .ast-carousel__caption {
+  max-width: 46ch;
+}
+
+/* Запасной вариант без ассетов: разворот режется CSS-ом. Высоты те же, что
+   у готовых картинок, чтобы слайды не прыгали. */
+.ast-carousel--package .ast-carousel__pair .ast-cover-crop {
+  height: clamp(150px, 28vw, 270px);
+  width: auto;
+}
+
+.ast-carousel--package .ast-carousel__slide--single .ast-cover-crop--front {
+  height: clamp(200px, 30vw, 320px);
+  width: auto;
+}
+
+.ast-carousel--package .ast-carousel__slide--single .ast-cover-crop--back {
+  height: clamp(220px, 32vw, 350px);
+  width: auto;
 }
 
 .ast-shop-package__cover {
@@ -222,13 +269,15 @@
   }
 }
 
+/* Обложка карточки: вертикальная 3D-книга на фоне страницы (без белой
+   подложки). Запасной .ast-cover-crop обрезает разворот на лицевую половину. */
 .ast-shop-card__cover {
-  width: min(190px, 62vw);
+  width: min(160px, 50vw);
   margin: 0;
-  padding: var(--ast-space-3);
-  border: 1px solid var(--ast-border);
-  border-radius: var(--ast-radius-lg);
-  background-color: var(--ast-bg-alt);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 @media (min-width: 560px) {
@@ -237,10 +286,13 @@
   }
 }
 
-.ast-shop-card__cover img {
+.ast-shop-card__cover .ast-cover-img {
   width: 100%;
   height: auto;
-  border-radius: var(--ast-radius-sm);
+}
+
+.ast-shop-card__cover .ast-cover-crop {
+  width: 100%;
 }
 
 .ast-shop-card__body {

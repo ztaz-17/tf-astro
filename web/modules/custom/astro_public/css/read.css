@@ -84,13 +84,15 @@
   }
 }
 
+/* Лицевая обложка: вертикальная 3D-книга на фоне карточки, без белой
+   подложки. Запасной .ast-cover-crop режет разворот на лицевую половину. */
 .ast-read-excerpt__cover {
-  width: min(160px, 46vw);
+  width: min(150px, 46vw);
   margin: 0;
-  padding: var(--ast-space-3);
-  border: 1px solid var(--ast-border);
-  border-radius: var(--ast-radius-lg);
-  background-color: var(--ast-white);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 @media (min-width: 768px) {
@@ -99,10 +101,13 @@
   }
 }
 
-.ast-read-excerpt__cover img {
+.ast-read-excerpt__cover .ast-cover-img {
   width: 100%;
   height: auto;
-  border-radius: var(--ast-radius-sm);
+}
+
+.ast-read-excerpt__cover .ast-cover-crop {
+  width: 100%;
 }
 
 .ast-read-excerpt__body {

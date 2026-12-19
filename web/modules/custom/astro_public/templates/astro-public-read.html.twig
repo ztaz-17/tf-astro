@@ -45,9 +45,26 @@
     {% if books is not empty %}
       <div class="ast-read-excerpts">
         {% for item in books %}
-          <article class="ast-read-excerpt{{ item.cover ? '' : ' ast-read-excerpt--text-only' }}">
-            {% if item.cover %}
-              <figure class="ast-read-excerpt__cover">{{ item.cover }}</figure>
+          {# Лицевая обложка: вертикальная 3D-книга из bookCovers(); запасной
+             вариант - field_cover, обрезанный CSS-ом на лицевую половину. #}
+          {% set front = item.covers.front|default(null) %}
+          {% set card_cover = front ?: item.cover %}
+          <article class="ast-read-excerpt{{ card_cover ? '' : ' ast-read-excerpt--text-only' }}">
+            {% if card_cover %}
+              <figure class="ast-read-excerpt__cover">
+                {% if card_cover.url is defined and card_cover.url %}
+                  <img class="ast-cover-img ast-cover-img--front"
+                       src="{{ card_cover.url }}"
+                       alt="{{ card_cover.alt }}"
+                       loading="lazy"
+                       decoding="async"
+                       draggable="false">
+                {% elseif card_cover.render is defined and card_cover.render %}
+                  <span class="ast-cover-crop ast-cover-crop--front">{{ card_cover.render }}</span>
+                {% else %}
+                  <span class="ast-cover-crop ast-cover-crop--front">{{ card_cover }}</span>
+                {% endif %}
+              </figure>
             {% endif %}
             <div class="ast-read-excerpt__body">
               <div class="ast-cluster">

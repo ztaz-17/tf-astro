@@ -1,0 +1,95 @@
+{#
+/**
+ * @file
+ * Карусель обложек книги (страница книги и блок «Комплект» в магазине).
+ *
+ * Параметры:
+ * - slides: список слайдов. Слайд:
+ *   - kind: 'single' (одна картинка) или 'set' (несколько картинок рядом);
+ *   - image / items: ['url' => ..., 'alt' => ...] для ассета либо
+ *     ['render' => render-массив, 'side' => 'front'|'back', 'alt' => ...]
+ *     для field_cover (тогда разворот режется CSS-ом через .ast-cover-crop);
+ *   - caption: подпись слайда; title: короткое название книги (необязательно).
+ * - label: доступное имя региона карусели.
+ * - variant: 'package' для тёмной карточки комплекта (меняет цвета контроля).
+ * - heading_level? не нужен: подписи - абзацы.
+ *
+ * Без JS управление скрыто [hidden], слайды стоят столбцом (видны и лицевая,
+ * и задняя). js/carousel.js включает ленту, стрелки, точки, свайп и клавиатуру.
+ */
+#}
+{% macro coverItem(item, fallbackSide) %}
+  {% if item.url is defined and item.url %}
+    <img class="ast-cover-img ast-cover-img--{{ item.side|default(fallbackSide) }}"
+         src="{{ item.url }}"
+         alt="{{ item.alt }}"
+         loading="lazy"
+         decoding="async"
+         draggable="false">
+  {% elseif item.render is defined and item.render %}
+    <span class="ast-cover-crop ast-cover-crop--{{ item.side|default(fallbackSide) }}">{{ item.render }}</span>
+  {% endif %}
+{% endmacro %}
+
+{% set slides = slides|default([]) %}
+{% set variant = variant|default('default') %}
+{% if slides is not empty %}
+  <div class="ast-carousel ast-carousel--{{ variant }}"
+       data-ast-carousel
+       role="region"
+       aria-roledescription="{{ 'карусель'|t }}"
+       aria-label="{{ label }}">
+    <div class="ast-carousel__viewport" data-carousel-viewport>
+      <div class="ast-carousel__track" data-carousel-track>
+        {% for slide in slides %}
+          <div class="ast-carousel__slide ast-carousel__slide--{{ slide.kind|default('single') }}{% if loop.first %} is-active{% endif %}"
+               data-carousel-slide
+               role="group"
+               aria-roledescription="{{ 'слайд'|t }}"
+               aria-label="{{ loop.index }} {{ 'из'|t }} {{ slides|length }}: {{ slide.caption }}"
+               {% if not loop.first %}aria-hidden="true" inert{% endif %}>
+            <div class="ast-carousel__media">
+              {% if slide.kind == 'set' %}
+                <div class="ast-carousel__pair">
+                  {% for item in slide.items %}
+                    {{ _self.coverItem(item, 'front') }}
+                  {% endfor %}
+                </div>
+              {% elseif slide.image %}
+                {{ _self.coverItem(slide.image, slide.side|default('front')) }}
+              {% endif %}
+            </div>
+            <p class="ast-carousel__caption">
+              <span class="ast-carousel__caption-main">{{ slide.caption }}</span>
+              {% if slide.title %}
+                <span class="ast-carousel__caption-title">«{{ slide.title }}»</span>
+              {% endif %}
+            </p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if slides|length > 1 %}
+      <div class="ast-carousel__controls" data-carousel-controls hidden>
+        <button type="button" class="ast-carousel__arrow" data-carousel-prev aria-label="{{ 'Предыдущий слайд'|t }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="ast-carousel__dots" role="group" aria-label="{{ 'Слайды'|t }}">
+          {% for slide in slides %}
+            <button type="button"
+                    class="ast-carousel__dot{% if loop.first %} is-active{% endif %}"
+                    data-carousel-dot="{{ loop.index0 }}"
+                    aria-label="{{ 'Слайд @n: @caption'|t({'@n': loop.index, '@caption': slide.caption}) }}"
+                    {% if loop.first %}aria-current="true"{% endif %}></button>
+          {% endfor %}
+        </div>
+        <button type="button" class="ast-carousel__arrow" data-carousel-next aria-label="{{ 'Следующий слайд'|t }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    {% endif %}
+
+    <p class="visually-hidden" data-carousel-status aria-live="polite" aria-atomic="true"></p>
+  </div>
+{% endif %}

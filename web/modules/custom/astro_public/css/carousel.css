@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Astro Public: карусель обложек
+   ==========================================================================
+   Общие классы для страницы книги (.ast-book-gallery) и комплекта в магазине
+   (.ast-carousel--package). Разметка - theme/components/cover-carousel.html.twig,
+   поведение - js/carousel.js.
+
+   Без JS: слайды стоят столбцом, управление скрыто [hidden]. С классом
+   .is-ready (его ставит скрипт) - лента в строку и сдвиг через transform.
+   ========================================================================== */
+
+.ast-carousel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+  min-width: 0;
+}
+
+.ast-carousel__viewport {
+  overflow: hidden;
+  padding-block: 8px 14px;
+  border-radius: var(--ast-radius-xl);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ast-carousel__track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-5);
+  min-width: 0;
+}
+
+.ast-carousel.is-ready .ast-carousel__track {
+  flex-direction: row;
+  gap: 0;
+  transition: transform var(--ast-dur-slow) var(--ast-ease);
+  will-change: transform;
+}
+
+.ast-carousel.is-ready .ast-carousel__slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+}
+
+.ast-carousel__slide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ast-space-3);
+  min-width: 0;
+}
+
+.ast-carousel__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ast-carousel__pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 26px);
+  max-width: 100%;
+}
+
+.ast-carousel__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.ast-carousel__caption-main {
+  color: var(--ast-fg);
+  font-weight: var(--ast-fw-semibold);
+}
+
+.ast-carousel__caption-title {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+}
+
+.ast-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ast-space-3);
+}
+
+.ast-carousel__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--ast-tap-min);
+  height: var(--ast-tap-min);
+  padding: 0;
+  border: 1px solid var(--ast-border);
+  border-radius: 50%;
+  background-color: var(--ast-bg-raised);
+  color: var(--ast-fg);
+  cursor: pointer;
+  transition:
+    border-color var(--ast-dur) ease,
+    color var(--ast-dur) ease,
+    background-color var(--ast-dur) ease;
+}
+
+.ast-carousel__arrow:hover {
+  border-color: var(--ast-control-border);
+  color: var(--ast-link);
+}
+
+.ast-carousel__arrow:active {
+  transform: translateY(1px);
+}
+
+.ast-carousel__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ast-carousel__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Точки - кнопки 24px по тач-зоне, сам индикатор 10px. */
+.ast-carousel__dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ast-carousel__dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--ast-control-border);
+  opacity: 0.45;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity var(--ast-dur) ease,
+    background-color var(--ast-dur) ease,
+    transform var(--ast-dur) ease;
+}
+
+.ast-carousel__dot:hover::before {
+  opacity: 0.8;
+}
+
+.ast-carousel__dot.is-active::before {
+  background-color: var(--ast-blue-text);
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.ast-carousel__arrow:focus-visible,
+.ast-carousel__dot:focus-visible {
+  outline: 2px solid var(--ast-focus-color);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* Тёмная карточка комплекта: светлые стрелки, золотая активная точка. */
+.ast-carousel--package .ast-carousel__viewport {
+  border-radius: var(--ast-radius-lg);
+}
+
+.ast-carousel--package .ast-carousel__arrow {
+  border-color: var(--ast-line-dark);
+  background-color: rgba(5, 15, 35, 0.5);
+  color: var(--ast-text-bright);
+}
+
+.ast-carousel--package .ast-carousel__arrow:hover {
+  border-color: var(--ast-blue-text);
+  background-color: var(--ast-blue-text);
+  color: var(--ast-text-bright);
+}
+
+.ast-carousel--package .ast-carousel__arrow:focus-visible,
+.ast-carousel--package .ast-carousel__dot:focus-visible {
+  outline-color: var(--ast-focus-dark);
+}
+
+.ast-carousel--package .ast-carousel__dot::before {
+  background-color: rgba(219, 233, 255, 0.4);
+}
+
+.ast-carousel--package .ast-carousel__dot.is-active::before {
+  background-color: var(--ast-gold);
+}
+
+.ast-carousel--package .ast-carousel__caption {
+  color: var(--ast-text-dim);
+}
+
+.ast-carousel--package .ast-carousel__caption-main {
+  color: var(--ast-text-bright);
+}
+
+.ast-carousel--package .ast-carousel__caption-title {
+  color: var(--ast-text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ast-carousel.is-ready .ast-carousel__track {
+    transition: none;
+  }
+}

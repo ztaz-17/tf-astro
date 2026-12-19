@@ -31,9 +31,21 @@
   </header>
 
   {% if package.enabled %}
+    {% set has_package_art = package.slides is not empty or package.covers is not empty %}
     <section class="ast-card ast-card--contest ast-shop-package" id="komplekt" aria-labelledby="shop-package-title">
-      <div class="ast-shop-package__inner{{ package.covers is empty ? ' ast-shop-package__inner--single' }}">
-        {% if package.covers is not empty %}
+      <div class="ast-shop-package__inner{{ has_package_art ? '' : ' ast-shop-package__inner--single' }}">
+        {% if package.slides is not empty %}
+          {# Карусель комплекта: обе книги (вертикальные 3D-обложки), затем
+             лицевая и задняя обложка каждой книги. Собирает PublicContentBuilder;
+             разворот целиком не показываем. #}
+          <div class="ast-shop-package__art">
+            {% include '@astro/templates/components/cover-carousel.html.twig' with {
+              'slides': package.slides,
+              'label': 'Обложки комплекта «Астровитянка»',
+              'variant': 'package',
+            } only %}
+          </div>
+        {% elseif package.covers is not empty %}
           <div class="ast-shop-package__art" aria-hidden="true">
             {% for cover in package.covers %}
               <figure class="ast-shop-package__cover ast-shop-package__cover--{{ loop.index }}">{{ cover }}</figure>
@@ -102,10 +114,26 @@
     {% if books is not empty %}
       <div class="ast-shop-grid">
         {% for item in books %}
-          <article class="ast-card ast-shop-card{{ item.cover ? '' : ' ast-shop-card--no-cover' }}">
+          {# Лицевая обложка карточки: вертикальная 3D-книга (не разворот). #}
+          {% set front = item.covers.front|default(null) %}
+          {% set card_cover = front ?: item.cover %}
+          <article class="ast-card ast-shop-card{{ card_cover ? '' : ' ast-shop-card--no-cover' }}">
             <div class="ast-shop-card__inner">
-              {% if item.cover %}
-                <figure class="ast-shop-card__cover">{{ item.cover }}</figure>
+              {% if card_cover %}
+                <figure class="ast-shop-card__cover">
+                  {% if card_cover.url is defined and card_cover.url %}
+                    <img class="ast-cover-img ast-cover-img--front"
+                         src="{{ card_cover.url }}"
+                         alt="{{ card_cover.alt }}"
+                         loading="lazy"
+                         decoding="async"
+                         draggable="false">
+                  {% elseif card_cover.render is defined and card_cover.render %}
+                    <span class="ast-cover-crop ast-cover-crop--front">{{ card_cover.render }}</span>
+                  {% else %}
+                    <span class="ast-cover-crop ast-cover-crop--front">{{ card_cover }}</span>
+                  {% endif %}
+                </figure>
               {% endif %}
               <div class="ast-shop-card__body">
                 <p class="ast-eyebrow">{{ item.eyebrow }}</p>

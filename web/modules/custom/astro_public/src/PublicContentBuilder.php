@@ -181,6 +181,7 @@ final class PublicContentBuilder {
       'short_title' => $this->shortTitle($book),
       'url' => $book->toUrl()->toString(),
       'cover' => $this->coverRender($book),
+      'covers' => $this->bookCovers($book),
       'summary' => $this->plainText($book, 'field_annotation', 190),
       'age_rating' => $this->fieldValue($book, 'field_age_rating'),
       'shop' => $this->bookShop($book, $utmContent),
@@ -212,6 +213,7 @@ final class PublicContentBuilder {
       'short_title' => $this->shortTitle($book),
       'url' => $book->toUrl()->toString(),
       'cover' => $this->coverRender($book),
+      'covers' => $this->bookCovers($book),
       'excerpt' => $excerpt,
       'annotation' => $annotation,
       'summary' => $summary,
@@ -327,6 +329,50 @@ final class PublicContentBuilder {
       }
     }
 
+    // Слайды карусели комплекта: обе книги (вертикальные 3D-обложки), затем
+    // лицевая и задняя обложка каждой книги по отдельности. Лицевая - из
+    // ассетов astro_public/assets/books (как на заглушке), задняя - вырезана
+    // из разворота (assets/covers) и содержит цитаты и описание.
+    $slides = [];
+    $pair = array_slice($books, 0, 2);
+    $setItems = [];
+    foreach ($pair as $book) {
+      $front = $this->bookCovers($book)['front'] ?? NULL;
+      if ($front !== NULL) {
+        $setItems[] = $front;
+      }
+    }
+    if (count($setItems) === 2) {
+      $slides[] = [
+        'kind' => 'set',
+        'items' => $setItems,
+        'caption' => (string) $this->t('Комплект: две книги'),
+      ];
+    }
+    foreach ($pair as $index => $book) {
+      $coversForBook = $this->bookCovers($book);
+      $number = $index + 1;
+      $shortTitle = $this->shortTitle($book);
+      if (!empty($coversForBook['front'])) {
+        $slides[] = [
+          'kind' => 'single',
+          'side' => 'front',
+          'title' => $shortTitle,
+          'image' => $coversForBook['front'],
+          'caption' => (string) $this->t('Книга @num. Лицевая обложка', ['@num' => $number]),
+        ];
+      }
+      if (!empty($coversForBook['back'])) {
+        $slides[] = [
+          'kind' => 'single',
+          'side' => 'back',
+          'title' => $shortTitle,
+          'image' => $coversForBook['back'],
+          'caption' => (string) $this->t('Книга @num. Задняя обложка: цитаты и отзывы', ['@num' => $number]),
+        ];
+      }
+    }
+
     $legal = $this->legalLinks();
     $titleFallback = $this->label('package_title_fallback', (string) $this->t('Комплект из двух книг'));
 
@@ -344,6 +390,7 @@ final class PublicContentBuilder {
       'note' => $this->emptyLinkNote(),
       'contacts' => $contacts,
       'covers' => $covers,
+      'slides' => $slides,
       'package_note' => trim((string) ($page['package_note'] ?? '')),
       'legal' => $legal,
     ];
@@ -506,6 +553,7 @@ final class PublicContentBuilder {
       'position' => $position,
       'eyebrow' => $position > 0 ? (string) $this->t('Книга @number', ['@number' => $position]) : (string) $this->t('Книга'),
       'short_title' => $this->shortTitle($book),
+      'covers' => $this->bookCovers($book),
       'shop' => $shop,
       'universe' => $universe,
       'related' => $related,
@@ -889,6 +937,101 @@ final class PublicContentBuilder {
       ]);
       return NULL;
     }
+  }
+
+  /**
+   * Обложки книги для страниц книги, магазина и раздела «Читать».
+   *
+   * Для двух книг цикла используем подготовленные ассеты:
+   * - лицевая - вертикальная 3D-обложка (assets/books/bookN.webp, как на
+   *   заглушке), с прозрачным фоном;
+   * - задняя - левая половина разворота (assets/covers/bookN-back.webp)
+   *   с цитатами и описанием.
+   * Разворот целиком (2469x1672) нигде не выводится. Если книга не опознана
+   * или ассетов нет, отдаём render-массив field_cover: шаблоны обрежут его
+   * CSS-ом на лицевую/заднюю половину.
+   *
+   * @return array{front: array<string, mixed>|null, back: array<string, mixed>|null}
+   *   Слайды обложек: ['url' => ..., 'alt' => ...] для ассета или
+   *   ['render' => ..., 'side' => 'front'|'back', 'alt' => ...] для поля.
+   */
+  public function bookCovers(NodeInterface $book): array {
+    $key = $this->coverKey($book);
+    if ($key !== NULL) {
+      $front = $this->coverAsset($key, 'front', $book);
+      $back = $this->coverAsset($key, 'back', $book);
+      if ($front !== NULL && $back !== NULL) {
+        return ['front' => $front, 'back' => $back];
+      }
+    }
+
+    $render = $this->coverRender($book);
+    if ($render === NULL) {
+      return ['front' => NULL, 'back' => NULL];
+    }
+
+    $label = (string) $book->label();
+    return [
+      'front' => [
+        'render' => $render,
+        'side' => 'front',
+        'alt' => $label . ' - лицевая обложка',
+      ],
+      'back' => [
+        'render' => $render,
+        'side' => 'back',
+        'alt' => $label . ' - задняя обложка с цитатами и описанием',
+      ],
+    ];
+  }
+
+  /**
+   * Ключ книги для ассетов обложек: book1 / book2 (или NULL).
+   *
+   * Определяем по названию («Маугли» - первая, «катастрофы» - вторая), а для
+   * страховки - по nid 2 и 3. Третья книга и переименование не ломают
+   * страницу: сработает запасной вариант с обрезкой field_cover.
+   */
+  private function coverKey(NodeInterface $book): ?string {
+    $title = mb_strtolower((string) $book->label());
+    if (str_contains($title, 'маугли')) {
+      return 'book1';
+    }
+    if (str_contains($title, 'катастроф')) {
+      return 'book2';
+    }
+
+    return match ((int) $book->id()) {
+      2 => 'book1',
+      3 => 'book2',
+      default => NULL,
+    };
+  }
+
+  /**
+   * URL подготовленного ассета обложки (лицевая или задняя) либо NULL.
+   *
+   * @return array{url: string, alt: string}|null
+   */
+  private function coverAsset(string $key, string $side, NodeInterface $book): ?array {
+    $relative = $side === 'front'
+      ? 'assets/books/' . $key . '.webp'
+      : 'assets/covers/' . $key . '-back.webp';
+
+    $modulePath = \Drupal::service('extension.list.module')->getPath('astro_public');
+    if (!is_file(DRUPAL_ROOT . '/' . $modulePath . '/' . $relative)) {
+      return NULL;
+    }
+
+    $basePath = rtrim(\Drupal::request()->getBasePath(), '/');
+    $label = (string) $book->label();
+
+    return [
+      'url' => $basePath . '/' . $modulePath . '/' . $relative,
+      'alt' => $side === 'front'
+        ? $label . ' - лицевая обложка'
+        : $label . ' - задняя обложка с цитатами и описанием',
+    ];
   }
 
   /**

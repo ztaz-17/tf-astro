@@ -15,6 +15,59 @@
   }
 }
 
+/* Галерея обложек: лицевая 3D-книга и задняя (цитаты) в карусели.
+   Колонка асида - до 340px, поэтому книга занимает её целиком: лицевая
+   ~340x420, задняя ~317x430. На 360 - почти во всю ширину, 347x430. */
+.ast-book-gallery {
+  min-width: 0;
+}
+
+.ast-book-gallery .ast-carousel {
+  gap: var(--ast-space-3);
+}
+
+.ast-book-gallery .ast-carousel__viewport {
+  padding-block: 6px 18px;
+}
+
+.ast-book-gallery .ast-carousel__slide {
+  gap: var(--ast-space-2);
+}
+
+.ast-book-gallery .ast-cover-img {
+  max-width: 100%;
+  max-height: 430px;
+  width: auto;
+  height: auto;
+}
+
+.ast-book-gallery .ast-cover-crop--front {
+  width: min(100%, 317px);
+}
+
+.ast-book-gallery .ast-cover-crop--back {
+  width: min(100%, 298px);
+}
+
+.ast-book-gallery .ast-carousel__caption {
+  font-size: var(--ast-fs-sm);
+}
+
+.ast-book-gallery .ast-carousel__caption-title {
+  color: var(--ast-fg-muted);
+  font-size: var(--ast-fs-xs);
+}
+
+.ast-book-gallery .ast-carousel__controls {
+  margin-top: var(--ast-space-1);
+}
+
+@media (max-width: 767px) {
+  .ast-book-gallery .ast-cover-img {
+    max-height: 420px;
+  }
+}
+
 .ast-node--book .ast-node__header {
   gap: var(--ast-space-4);
 }

@@ -102,7 +102,39 @@
 
       {% if has_cover or shop is not empty %}
         <aside class="ast-stack ast-book__aside">
-          {% if has_cover %}
+          {# Обложки: лицевая (вертикальная 3D-книга) и задняя (цитаты и
+             описание) в карусели; разворот целиком не показываем. Данные
+             готовит astro_public.content.bookCovers(); если ассетов нет -
+             запасной вариант с field_cover. #}
+          {% set book_covers = ab.covers|default({}) %}
+          {% if book_covers.front or book_covers.back %}
+            {% set gallery_slides = [] %}
+            {% if book_covers.front %}
+              {% set gallery_slides = gallery_slides|merge([{
+                'kind': 'single',
+                'side': 'front',
+                'image': book_covers.front,
+                'caption': 'Лицевая обложка'|t,
+                'title': ab.short_title|default(''),
+              }]) %}
+            {% endif %}
+            {% if book_covers.back %}
+              {% set gallery_slides = gallery_slides|merge([{
+                'kind': 'single',
+                'side': 'back',
+                'image': book_covers.back,
+                'caption': 'Задняя обложка: цитаты и отзывы'|t,
+                'title': ab.short_title|default(''),
+              }]) %}
+            {% endif %}
+            <div class="ast-book-gallery">
+              {% include '@astro/templates/components/cover-carousel.html.twig' with {
+                'slides': gallery_slides,
+                'label': 'Обложки книги «' ~ label ~ '»',
+                'variant': 'book',
+              } only %}
+            </div>
+          {% elseif has_cover %}
             <div class="ast-card ast-card--book">
               <div class="ast-card__cover">{{ content.field_cover }}</div>
             </div>
