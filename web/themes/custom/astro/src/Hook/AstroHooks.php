@@ -161,12 +161,6 @@ class AstroHooks {
    */
   #[Hook('preprocess_page')]
   public function preprocessPage(array &$variables): void {
-    // Канонические ссылки собираются в render-массиве контента, поэтому
-    // чиним их здесь, а не в page_attachments_alter().
-    if (isset($variables['page']) && is_array($variables['page'])) {
-      $this->rewriteCanonicalInRenderArray($variables['page']);
-    }
-
     $route_name = '';
     try {
       $route_name = (string) (\Drupal::routeMatch()->getRouteName() ?? '');
@@ -258,10 +252,6 @@ class AstroHooks {
    */
   #[Hook('preprocess_html')]
   public function preprocessHtml(array &$variables): void {
-    if (isset($variables['page']) && is_array($variables['page'])) {
-      $this->rewriteCanonicalInRenderArray($variables['page']);
-    }
-
     $site_name = $this->siteName();
     $status = $this->detectErrorStatus();
     $route_name = '';
@@ -315,55 +305,6 @@ class AstroHooks {
       $title = $this->cleanTitlePart((string) $head_title);
       $variables['head_title'] = ['title' => $title !== '' ? $title : $site_name];
     }
-  }
-
-  /**
-   * Implements hook_page_attachments_alter().
-   *
-   * Канонические ссылки сущностей Drupal строит от Host запроса, а браузер
-   * присылает punycode-домен. Для публичных ссылок показываем читабельный
-   * домен «астровитянка.рф».
-   */
-  #[Hook('page_attachments_alter')]
-  public function pageAttachmentsAlter(array &$attachments): void {
-    if (empty($attachments['#attached']['html_head_link']) || !is_array($attachments['#attached']['html_head_link'])) {
-      return;
-    }
-    foreach ($attachments['#attached']['html_head_link'] as $key => $link) {
-      $attributes = $link[0] ?? NULL;
-      if (!is_array($attributes) || empty($attributes['href'])) {
-        continue;
-      }
-      $rel = (string) ($attributes['rel'] ?? '');
-      if ($rel === 'canonical' || $rel === 'shortlink') {
-        $attachments['#attached']['html_head_link'][$key][0]['href'] = $this->readableUrl((string) $attributes['href']);
-      }
-    }
-  }
-
-  /**
-   * Рекурсивно заменяет punycode-домен в canonical/shortlink контента.
-   */
-  private function rewriteCanonicalInRenderArray(array &$element): void {
-    if (!empty($element['#attached']['html_head_link']) && is_array($element['#attached']['html_head_link'])) {
-      foreach ($element['#attached']['html_head_link'] as $key => $link) {
-        $attributes = $link[0] ?? NULL;
-        if (!is_array($attributes) || empty($attributes['href'])) {
-          continue;
-        }
-        $rel = (string) ($attributes['rel'] ?? '');
-        if ($rel === 'canonical' || $rel === 'shortlink') {
-          $element['#attached']['html_head_link'][$key][0]['href'] = $this->readableUrl((string) $attributes['href']);
-        }
-      }
-    }
-    foreach ($element as $key => &$child) {
-      if ($key === '#attached' || !is_array($child)) {
-        continue;
-      }
-      $this->rewriteCanonicalInRenderArray($child);
-    }
-    unset($child);
   }
 
   /**
