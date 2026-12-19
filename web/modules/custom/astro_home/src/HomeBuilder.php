@@ -264,7 +264,7 @@ final class HomeBuilder {
       }
     }
 
-    $images = $this->heroImages($config, $title, $metadata);
+    $images = $this->heroImages($config, $title);
 
     if ($title === '' && $eyebrow === '' && $subtitle === '' && $text === '' && $primary === NULL && $secondary === NULL && $meta === [] && $images === []) {
       return [];
@@ -299,28 +299,30 @@ final class HomeBuilder {
   }
 
   /**
-   * Обложки hero: загруженные, затем обложки книг, затем ассеты модуля.
+   * Обложки hero: вертикальные обложки из ассетов модуля
+   * (assets/books/book1.webp, book2.webp), как на заглушке.
+   *
+   * Развороты из field_cover книг на главной не используются. Загруженные
+   * в настройках картинки берём только как запасной вариант, если ассетов
+   * почему-то нет.
    *
    * @return array<int, array{src: string, alt: string, width: int|null, height: int|null}>
    *   До двух изображений.
    */
-  private function heroImages(array $config, string $title, CacheableMetadata $metadata): array {
+  private function heroImages(array $config, string $title): array {
+    $assets = $this->assetCoverImages();
+    if ($assets !== []) {
+      return array_slice($assets, 0, 2);
+    }
+
     $uploaded = [];
     $uploaded[1] = $this->uploadedImage((int) ($config['image_1'] ?? 0), $title);
     $uploaded[2] = $this->uploadedImage((int) ($config['image_2'] ?? 0), $title);
 
-    if ($uploaded[1] !== NULL && $uploaded[2] !== NULL) {
-      return [$uploaded[1], $uploaded[2]];
-    }
-
-    $fallback = array_merge($this->bookCoverImages($metadata), $this->assetCoverImages());
     $images = [];
     foreach ([1, 2] as $slot) {
       if ($uploaded[$slot] !== NULL) {
         $images[] = $uploaded[$slot];
-      }
-      elseif ($fallback !== []) {
-        $images[] = array_shift($fallback);
       }
     }
     return $images;
@@ -365,81 +367,6 @@ final class HomeBuilder {
       'width' => NULL,
       'height' => NULL,
     ];
-  }
-
-  /**
-   * Обложки двух первых опубликованных книг.
-   *
-   * @return array<int, array{src: string, alt: string, width: int|null, height: int|null}>
-   *   Изображения книг (не больше двух).
-   */
-  private function bookCoverImages(CacheableMetadata $metadata): array {
-    $metadata->addCacheContexts(['user.permissions', 'user.node_grants:view']);
-    try {
-      $storage = $this->entityTypeManager->getStorage('node');
-      $nids = $storage->getQuery()
-        ->accessCheck(TRUE)
-        ->condition('type', 'book')
-        ->condition('status', 1)
-        ->sort('created', 'ASC')
-        ->sort('nid', 'ASC')
-        ->range(0, 2)
-        ->execute();
-      if (!$nids) {
-        return [];
-      }
-      $nodes = $storage->loadMultiple($nids);
-    }
-    catch (\Throwable) {
-      return [];
-    }
-
-    $images = [];
-    foreach ($nids as $nid) {
-      $node = $nodes[$nid] ?? NULL;
-      if (!$node instanceof NodeInterface || $node->bundle() !== 'book' || !$node->isPublished()) {
-        continue;
-      }
-      if (!$node->hasField('field_cover') || $node->get('field_cover')->isEmpty()) {
-        continue;
-      }
-      $item = $node->get('field_cover')->first();
-      if ($item === NULL) {
-        continue;
-      }
-      $file = $item->entity ?? NULL;
-      if (!$file instanceof FileInterface) {
-        continue;
-      }
-      try {
-        if (!file_exists($file->getFileUri())) {
-          continue;
-        }
-        $src = $this->fileUrlGenerator->generateString($file->getFileUri());
-      }
-      catch (\Throwable) {
-        continue;
-      }
-      if ($src === '') {
-        continue;
-      }
-      $alt = $this->text($item->alt ?? '');
-      if ($alt === '') {
-        $alt = 'Обложка книги «' . $node->label() . '»';
-      }
-      $width = (int) ($item->width ?? 0);
-      $height = (int) ($item->height ?? 0);
-      $images[] = [
-        'src' => $src,
-        'alt' => $alt,
-        'width' => $width > 0 ? $width : NULL,
-        'height' => $height > 0 ? $height : NULL,
-      ];
-      if (count($images) === 2) {
-        break;
-      }
-    }
-    return $images;
   }
 
   /**

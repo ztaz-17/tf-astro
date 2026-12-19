@@ -1,12 +1,13 @@
 /* ==========================================================================
-   Astro Public: карусель обложек
+   Astro Public: карусель полных обложек-разворотов
    ==========================================================================
-   Общие классы для страницы книги (.ast-book-gallery) и комплекта в магазине
-   (.ast-carousel--package). Разметка - theme/components/cover-carousel.html.twig,
-   поведение - js/carousel.js.
+   Используется в блоке «Комплект» на /shop (вариант --package). Разметка -
+   theme/components/cover-carousel.html.twig, поведение - js/carousel.js.
 
-   Без JS: слайды стоят столбцом, управление скрыто [hidden]. С классом
-   .is-ready (его ставит скрипт) - лента в строку и сдвиг через transform.
+   Картинка выводится целиком и вписывается в ширину блока: width: 100%,
+   height: auto, без object-fit: cover и без обрезки. Без JS слайды стоят
+   столбцом, управление скрыто [hidden]; с классом .is-ready - лента в строку
+   и сдвиг через transform.
    ========================================================================== */
 
 .ast-carousel {
@@ -19,7 +20,7 @@
 
 .ast-carousel__viewport {
   overflow: hidden;
-  padding-block: 8px 14px;
+  padding-block: 6px 18px;
   border-radius: var(--ast-radius-xl);
   touch-action: pan-y;
   -webkit-user-select: none;
@@ -49,25 +50,31 @@
 .ast-carousel__slide {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--ast-space-3);
   min-width: 0;
 }
 
 .ast-carousel__media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   min-width: 0;
 }
 
-.ast-carousel__pair {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(10px, 2vw, 26px);
+.ast-carousel__media .field,
+.ast-carousel__media .field__item {
+  margin: 0;
+}
+
+/* Полная картинка: только ширина, высота по пропорциям. */
+.ast-carousel__media img {
+  display: block;
+  width: 100%;
+  height: auto;
   max-width: 100%;
+  border-radius: var(--ast-radius-lg);
+  box-shadow: var(--ast-shadow-book);
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .ast-carousel__caption {

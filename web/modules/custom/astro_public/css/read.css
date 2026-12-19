@@ -66,9 +66,12 @@
   gap: clamp(20px, 3vw, 28px);
 }
 
+/* Карточка книги в «Читать»: обложка-разворот целиком сверху, текст под ней.
+   Картинка вписана в ширину блока (width:100%, height:auto), без обрезки:
+   на 1440 это ~1110x752, на 390 - ~318x215. */
 .ast-read-excerpt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--ast-space-5);
   padding: clamp(20px, 3vw, 32px);
   border: 1px solid var(--ast-card-border);
@@ -76,18 +79,8 @@
   background-color: var(--ast-card-bg);
 }
 
-@media (min-width: 768px) {
-  .ast-read-excerpt {
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: clamp(24px, 3vw, 40px);
-    align-items: start;
-  }
-}
-
-/* Лицевая обложка: вертикальная 3D-книга на фоне карточки, без белой
-   подложки. Запасной .ast-cover-crop режет разворот на лицевую половину. */
 .ast-read-excerpt__cover {
-  width: min(150px, 46vw);
+  width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -95,19 +88,18 @@
   background: transparent;
 }
 
-@media (min-width: 768px) {
-  .ast-read-excerpt__cover {
-    width: 100%;
-  }
+.ast-read-excerpt__cover .field,
+.ast-read-excerpt__cover .field__item {
+  margin: 0;
 }
 
-.ast-read-excerpt__cover .ast-cover-img {
+.ast-read-excerpt__cover img {
+  display: block;
   width: 100%;
   height: auto;
-}
-
-.ast-read-excerpt__cover .ast-cover-crop {
-  width: 100%;
+  max-width: 100%;
+  border-radius: var(--ast-radius-lg);
+  box-shadow: var(--ast-shadow-book);
 }
 
 .ast-read-excerpt__body {

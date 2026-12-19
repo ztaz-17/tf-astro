@@ -1,9 +1,3 @@
-covers:
-  version: VERSION
-  css:
-    component:
-      css/covers.css: {}
-
 carousel:
   version: VERSION
   css:
@@ -13,15 +7,12 @@ carousel:
     js/carousel.js: {}
   dependencies:
     - core/drupal
-    - astro_public/covers
 
 read:
   version: VERSION
   css:
     component:
       css/read.css: {}
-  dependencies:
-    - astro_public/covers
 
 shop:
   version: VERSION
@@ -36,8 +27,6 @@ book:
   css:
     component:
       css/book.css: {}
-  dependencies:
-    - astro_public/carousel
 
 author:
   version: VERSION

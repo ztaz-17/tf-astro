@@ -7,64 +7,75 @@
    «Магазин».
    ========================================================================== */
 
-/* Боковая колонка с обложкой и покупкой «прилипает» на десктопе. */
+/* Раскладка страницы книги: текст и карточка магазина вверху, обложка-
+   разворот - полной шириной под ними. DOM: main, spread, aside. */
+.ast-book__layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-6);
+}
+
+.ast-book__main,
+.ast-book__spread {
+  min-width: 0;
+}
+
 @media (min-width: 1024px) {
+  .ast-book__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    grid-template-areas:
+      "main aside"
+      "spread spread";
+    align-items: start;
+    gap: var(--ast-space-7) clamp(24px, 3vw, 40px);
+  }
+
+  .ast-book__main {
+    grid-area: main;
+  }
+
+  .ast-book-spread {
+    grid-area: spread;
+  }
+
+  /* Карточка «Магазин» прилипает, пока читаешь описание и характеристики. */
   .ast-book__aside {
+    grid-area: aside;
     position: sticky;
     top: calc(var(--ast-header-h) + var(--ast-space-5));
   }
 }
 
-/* Галерея обложек: лицевая 3D-книга и задняя (цитаты) в карусели.
-   Колонка асида - до 340px, поэтому книга занимает её целиком: лицевая
-   ~340x420, задняя ~317x430. На 360 - почти во всю ширину, 347x430. */
-.ast-book-gallery {
-  min-width: 0;
+/* Обложка-разворот целиком: width 100%, height auto, без обрезки. На 1440
+   это 1176x796, на 768 - 704x477, на 390 - 358x242. */
+.ast-book-spread {
+  margin: 0;
 }
 
-.ast-book-gallery .ast-carousel {
-  gap: var(--ast-space-3);
+.ast-book-spread .field,
+.ast-book-spread .field__item {
+  margin: 0;
 }
 
-.ast-book-gallery .ast-carousel__viewport {
-  padding-block: 6px 18px;
-}
-
-.ast-book-gallery .ast-carousel__slide {
-  gap: var(--ast-space-2);
-}
-
-.ast-book-gallery .ast-cover-img {
-  max-width: 100%;
-  max-height: 430px;
-  width: auto;
+.ast-book-spread img {
+  display: block;
+  width: 100%;
   height: auto;
+  max-width: 100%;
+  border-radius: var(--ast-radius-xl);
+  box-shadow: var(--ast-shadow-book);
 }
 
-.ast-book-gallery .ast-cover-crop--front {
-  width: min(100%, 317px);
-}
-
-.ast-book-gallery .ast-cover-crop--back {
-  width: min(100%, 298px);
-}
-
-.ast-book-gallery .ast-carousel__caption {
-  font-size: var(--ast-fs-sm);
-}
-
-.ast-book-gallery .ast-carousel__caption-title {
+.ast-book-spread__caption {
+  margin: var(--ast-space-3) 0 0;
   color: var(--ast-fg-muted);
-  font-size: var(--ast-fs-xs);
-}
-
-.ast-book-gallery .ast-carousel__controls {
-  margin-top: var(--ast-space-1);
+  font-size: var(--ast-fs-sm);
+  line-height: 1.5;
+  text-align: center;
 }
 
 @media (max-width: 767px) {
-  .ast-book-gallery .ast-cover-img {
-    max-height: 420px;
+  .ast-book-spread img {
+    border-radius: var(--ast-radius-lg);
   }
 }
 

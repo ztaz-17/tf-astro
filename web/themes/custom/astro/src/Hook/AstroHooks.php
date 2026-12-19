@@ -27,6 +27,14 @@ class AstroHooks {
   private const READABLE_HOST = 'астровитянка.рф';
 
   /**
+   * Главная сайта для ссылок «Главная» / «На главную» / бренда.
+   *
+   * Это корень домена (заглушка /), а не /tf/: сайт живёт в подкаталоге,
+   * но главная-заглушка открывается по корню.
+   */
+  private const HOME_URL = '/';
+
+  /**
    * Слоганы уровней космического паспорта (ключ - название звания).
    *
    * Названия званий приходят из настроек astro_points.settings.levels.
@@ -228,7 +236,7 @@ class AstroHooks {
     $variables['astro_notifications_label'] = $this->notificationsLabel($logged_in, $unread_count);
 
     $variables['astro_urls'] = [
-      'front' => $this->routeUrl('<front>', [], '/'),
+      'front' => self::HOME_URL,
       'search' => $search_url,
       'shop' => $this->resolveInternal('/shop'),
       'login' => $this->routeUrl('user.login', [], '/user/login'),
@@ -365,7 +373,7 @@ class AstroHooks {
    */
   private function buildErrorContent(int $status): array {
     $logged_in = \Drupal::currentUser()->isAuthenticated();
-    $home = $this->routeUrl('<front>', [], '/');
+    $home = self::HOME_URL;
     $search = $this->searchUrl();
 
     $guest_actions = [
@@ -487,7 +495,7 @@ class AstroHooks {
         }
       }
 
-      $home = ['text' => 'Главная', 'url' => $this->routeUrl('<front>', [], '/')];
+      $home = ['text' => 'Главная', 'url' => self::HOME_URL];
 
       if ($route_name === 'entity.node.canonical') {
         $node = $route_match->getParameter('node');

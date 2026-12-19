@@ -54,105 +54,60 @@
   padding: clamp(24px, 4vw, 48px);
 }
 
+/* Комплект: карусель полных обложек-разворотов на всю ширину карточки,
+   под ней - описание и покупка двумя колонками. DOM: art, body(copy, aside). */
 .ast-shop-package__inner {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 48px);
-  align-items: center;
-}
-
-@media (min-width: 900px) {
-  /* Арт-колонка шире прежней (0.85fr): вертикальным книгам и карусели нужно
-     место, а текст комплекта и так ограничен 52ch. */
-  .ast-shop-package__inner {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  }
-}
-
-.ast-shop-package__inner--single {
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.5vw, 40px);
+  min-width: 0;
 }
 
 .ast-shop-package__art {
-  display: block;
   min-width: 0;
-  min-height: 0;
-}
-
-/* Карусель комплекта: вертикальные книги вместо двух разворотов.
-   «Обе книги» - две 3D-обложки рядом; отдельные слайды - лицевая и задняя
-   обложка каждой книги. Размеры подобраны так, чтобы на 360 две книги в
-   первом слайде помещались без переполнения. */
-.ast-carousel--package .ast-carousel__slide {
-  gap: var(--ast-space-3);
-}
-
-.ast-carousel--package .ast-carousel__pair img {
-  height: clamp(150px, 28vw, 270px);
-  width: auto;
-  max-width: 100%;
-}
-
-.ast-carousel--package .ast-cover-img--front {
-  height: clamp(200px, 30vw, 320px);
-  width: auto;
-  max-width: 100%;
-}
-
-.ast-carousel--package .ast-cover-img--back {
-  height: clamp(220px, 32vw, 350px);
-  width: auto;
-  max-width: 100%;
 }
 
 .ast-carousel--package .ast-carousel__caption {
-  max-width: 46ch;
-}
-
-/* Запасной вариант без ассетов: разворот режется CSS-ом. Высоты те же, что
-   у готовых картинок, чтобы слайды не прыгали. */
-.ast-carousel--package .ast-carousel__pair .ast-cover-crop {
-  height: clamp(150px, 28vw, 270px);
-  width: auto;
-}
-
-.ast-carousel--package .ast-carousel__slide--single .ast-cover-crop--front {
-  height: clamp(200px, 30vw, 320px);
-  width: auto;
-}
-
-.ast-carousel--package .ast-carousel__slide--single .ast-cover-crop--back {
-  height: clamp(220px, 32vw, 350px);
-  width: auto;
-}
-
-.ast-shop-package__cover {
-  width: min(46%, 200px);
-  margin: 0;
-  padding: var(--ast-space-2);
-  border-radius: var(--ast-radius-lg);
-  background-color: var(--ast-white);
-  box-shadow: var(--ast-shadow-book);
-}
-
-.ast-shop-package__cover--1 {
-  transform: rotate(-5deg) translateY(6px);
-}
-
-.ast-shop-package__cover--2 {
-  transform: rotate(4deg) translateY(-4px);
-}
-
-.ast-shop-package__cover img {
-  width: 100%;
-  height: auto;
-  border-radius: var(--ast-radius-xs);
+  max-width: 68ch;
+  margin-inline: auto;
 }
 
 .ast-shop-package__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ast-space-5);
   min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .ast-shop-package__body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+}
+
+.ast-shop-package__copy,
+.ast-shop-package__aside {
+  min-width: 0;
+}
+
+.ast-shop-package__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ast-space-4);
+}
+
+.ast-shop-package__copy .ast-shop-package__text {
+  margin-bottom: 0;
+}
+
+.ast-shop-package__aside .ast-shop-package__meta,
+.ast-shop-package__aside .ast-shop-package__actions,
+.ast-shop-package__aside .ast-shop-package__legal {
+  margin-block: 0;
 }
 
 .ast-shop-package h2 {
@@ -248,31 +203,16 @@
   height: 100%;
 }
 
+/* Карточка книги: обложка-разворот целиком сверху, текст под ней. */
 .ast-shop-card__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--ast-space-5);
   padding: clamp(20px, 2.6vw, 28px);
 }
 
-@media (min-width: 560px) {
-  .ast-shop-card__inner {
-    grid-template-columns: minmax(120px, 170px) minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(20px, 2.6vw, 28px);
-  }
-}
-
-@media (min-width: 1024px) {
-  .ast-shop-card__inner {
-    grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
-  }
-}
-
-/* Обложка карточки: вертикальная 3D-книга на фоне страницы (без белой
-   подложки). Запасной .ast-cover-crop обрезает разворот на лицевую половину. */
 .ast-shop-card__cover {
-  width: min(160px, 50vw);
+  width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -280,19 +220,18 @@
   background: transparent;
 }
 
-@media (min-width: 560px) {
-  .ast-shop-card__cover {
-    width: 100%;
-  }
+.ast-shop-card__cover .field,
+.ast-shop-card__cover .field__item {
+  margin: 0;
 }
 
-.ast-shop-card__cover .ast-cover-img {
+.ast-shop-card__cover img {
+  display: block;
   width: 100%;
   height: auto;
-}
-
-.ast-shop-card__cover .ast-cover-crop {
-  width: 100%;
+  max-width: 100%;
+  border-radius: var(--ast-radius-lg);
+  box-shadow: var(--ast-shadow-book);
 }
 
 .ast-shop-card__body {

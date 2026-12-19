@@ -109,7 +109,7 @@
         {% if branding %}
           <div class="ast-header__brand">{{ branding }}</div>
         {% else %}
-          <a class="ast-brand" href="{{ path('<front>') }}" rel="home">
+          <a class="ast-brand" href="/" rel="home">
             <span class="ast-brand__mark" aria-hidden="true"></span>
             <span>Астровитянка</span>
           </a>
@@ -254,7 +254,7 @@
         <div class="ast-container">
           <div class="ast-page__messages">{{ page.highlighted }}</div>
           {% set auth_trail = [
-            {'text': 'Главная'|t, 'url': path('<front>')},
+            {'text': 'Главная'|t, 'url': '/'},
             {'text': auth_title, 'url': null},
           ] %}
           {% include 'breadcrumb.html.twig' with {'breadcrumb': auth_trail} %}
@@ -278,7 +278,7 @@
                 </ul>
               </div>
               <div class="ast-auth__aside-foot">
-                <a class="ast-auth__back" href="{{ path('<front>') }}">
+                <a class="ast-auth__back" href="/">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
                   <span>{{ 'На главную'|t }}</span>
                 </a>
@@ -372,7 +372,7 @@
         {% endif %}
         <div class="ast-footer__grid">
           <div class="ast-footer__brand">
-            <a class="ast-brand" href="{{ path('<front>') }}" rel="home">
+            <a class="ast-brand" href="/" rel="home">
               <span class="ast-brand__mark" aria-hidden="true"></span>
               <span>Астровитянка</span>
             </a>

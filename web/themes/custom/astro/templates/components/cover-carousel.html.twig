@@ -1,36 +1,21 @@
 {#
 /**
  * @file
- * Карусель обложек книги (страница книги и блок «Комплект» в магазине).
+ * Карусель полных обложек-разворотов (блок «Комплект» в магазине).
  *
  * Параметры:
- * - slides: список слайдов. Слайд:
- *   - kind: 'single' (одна картинка) или 'set' (несколько картинок рядом);
- *   - image / items: ['url' => ..., 'alt' => ...] для ассета либо
- *     ['render' => render-массив, 'side' => 'front'|'back', 'alt' => ...]
- *     для field_cover (тогда разворот режется CSS-ом через .ast-cover-crop);
+ * - slides: список слайдов; у слайда:
+ *   - image: ['render' => render-массив обложки] или ['url' => ..., 'alt' => ...];
  *   - caption: подпись слайда; title: короткое название книги (необязательно).
  * - label: доступное имя региона карусели.
  * - variant: 'package' для тёмной карточки комплекта (меняет цвета контроля).
- * - heading_level? не нужен: подписи - абзацы.
  *
- * Без JS управление скрыто [hidden], слайды стоят столбцом (видны и лицевая,
- * и задняя). js/carousel.js включает ленту, стрелки, точки, свайп и клавиатуру.
+ * Изображение выводится целиком и вписывается в ширину блока: картинка не
+ * обрезается (никаких object-fit: cover и половин). Без JS управление скрыто
+ * [hidden], слайды стоят столбцом; js/carousel.js включает ленту, стрелки,
+ * точки, свайп и клавиатуру.
  */
 #}
-{% macro coverItem(item, fallbackSide) %}
-  {% if item.url is defined and item.url %}
-    <img class="ast-cover-img ast-cover-img--{{ item.side|default(fallbackSide) }}"
-         src="{{ item.url }}"
-         alt="{{ item.alt }}"
-         loading="lazy"
-         decoding="async"
-         draggable="false">
-  {% elseif item.render is defined and item.render %}
-    <span class="ast-cover-crop ast-cover-crop--{{ item.side|default(fallbackSide) }}">{{ item.render }}</span>
-  {% endif %}
-{% endmacro %}
-
 {% set slides = slides|default([]) %}
 {% set variant = variant|default('default') %}
 {% if slides is not empty %}
@@ -42,21 +27,21 @@
     <div class="ast-carousel__viewport" data-carousel-viewport>
       <div class="ast-carousel__track" data-carousel-track>
         {% for slide in slides %}
-          <div class="ast-carousel__slide ast-carousel__slide--{{ slide.kind|default('single') }}{% if loop.first %} is-active{% endif %}"
+          <div class="ast-carousel__slide{% if loop.first %} is-active{% endif %}"
                data-carousel-slide
                role="group"
                aria-roledescription="{{ 'слайд'|t }}"
                aria-label="{{ loop.index }} {{ 'из'|t }} {{ slides|length }}: {{ slide.caption }}"
                {% if not loop.first %}aria-hidden="true" inert{% endif %}>
             <div class="ast-carousel__media">
-              {% if slide.kind == 'set' %}
-                <div class="ast-carousel__pair">
-                  {% for item in slide.items %}
-                    {{ _self.coverItem(item, 'front') }}
-                  {% endfor %}
-                </div>
-              {% elseif slide.image %}
-                {{ _self.coverItem(slide.image, slide.side|default('front')) }}
+              {% if slide.image.url is defined and slide.image.url %}
+                <img src="{{ slide.image.url }}"
+                     alt="{{ slide.image.alt }}"
+                     loading="lazy"
+                     decoding="async"
+                     draggable="false">
+              {% elseif slide.image.render is defined and slide.image.render %}
+                {{ slide.image.render }}
               {% endif %}
             </div>
             <p class="ast-carousel__caption">

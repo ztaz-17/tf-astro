@@ -70,8 +70,8 @@
   </article>
 {% else %}
   <article{{ attributes.addClass(classes, 'ast-stack') }}>
-    <div class="ast-grid ast-grid--sidebar">
-      <div class="ast-stack">
+    <div class="ast-grid ast-grid--sidebar ast-book__layout">
+      <div class="ast-stack ast-book__main">
         <header class="ast-node__header ast-stack">
           {{ title_prefix }}
           <div class="ast-cluster">
@@ -100,46 +100,21 @@
         {% endif %}
       </div>
 
-      {% if has_cover or shop is not empty %}
+      {# Обложка-разворот целиком: задняя с цитатами и лицевая. Не режем и не
+         подменяем: картинка вписывается в ширину блока (width:100%, height:auto).
+         Данные - astro_public.content.bookPage()['cover'], запасной вариант -
+         content.field_cover. На десктопе блок занимает всю ширину под текстом
+         и карточкой магазина, на планшете и телефоне идёт после текста. #}
+      {% set spread = ab.cover|default(null) %}
+      {% if spread or has_cover %}
+        <figure class="ast-book-spread">
+          {{ spread ?: content.field_cover }}
+          <figcaption class="ast-book-spread__caption">{{ 'Обложка-разворот: слева задняя обложка с цитатами, справа лицевая'|t }}</figcaption>
+        </figure>
+      {% endif %}
+
+      {% if shop is not empty %}
         <aside class="ast-stack ast-book__aside">
-          {# Обложки: лицевая (вертикальная 3D-книга) и задняя (цитаты и
-             описание) в карусели; разворот целиком не показываем. Данные
-             готовит astro_public.content.bookCovers(); если ассетов нет -
-             запасной вариант с field_cover. #}
-          {% set book_covers = ab.covers|default({}) %}
-          {% if book_covers.front or book_covers.back %}
-            {% set gallery_slides = [] %}
-            {% if book_covers.front %}
-              {% set gallery_slides = gallery_slides|merge([{
-                'kind': 'single',
-                'side': 'front',
-                'image': book_covers.front,
-                'caption': 'Лицевая обложка'|t,
-                'title': ab.short_title|default(''),
-              }]) %}
-            {% endif %}
-            {% if book_covers.back %}
-              {% set gallery_slides = gallery_slides|merge([{
-                'kind': 'single',
-                'side': 'back',
-                'image': book_covers.back,
-                'caption': 'Задняя обложка: цитаты и отзывы'|t,
-                'title': ab.short_title|default(''),
-              }]) %}
-            {% endif %}
-            <div class="ast-book-gallery">
-              {% include '@astro/templates/components/cover-carousel.html.twig' with {
-                'slides': gallery_slides,
-                'label': 'Обложки книги «' ~ label ~ '»',
-                'variant': 'book',
-              } only %}
-            </div>
-          {% elseif has_cover %}
-            <div class="ast-card ast-card--book">
-              <div class="ast-card__cover">{{ content.field_cover }}</div>
-            </div>
-          {% endif %}
-          {% if shop is not empty %}
             <section class="ast-card ast-book-shop" aria-labelledby="book-shop-title">
               <div class="ast-card__body">
                 <p class="ast-eyebrow">{{ 'Магазин'|t }}</p>
@@ -186,7 +161,6 @@
                 {% endif %}
               </div>
             </section>
-          {% endif %}
         </aside>
       {% endif %}
     </div>
