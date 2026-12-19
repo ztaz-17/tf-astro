@@ -2,7 +2,7 @@
 
 Карта реализации ТЗ: все требования **F-01…F-79** и технические **T-01…T-19**, сгруппированные по этапам. Ссылки ведут в файлы и папки этого репозитория.
 
-Сайт: `https://астровитянка.рф/tf/`. Корень `/` - статическая заглушка со счётчиком до запуска, `/tf/` открыт всем без пароля. Исходники: `astro-site` (этот репозиторий).
+Сайт: `https://астровитянка.рф/tf/`. Корень `/` - статическая заглушка с полем пароля, `/tf/` закрыт паролем через `auth_request`. Исходники: `astro-site` (этот репозиторий).
 
 ## Как читать
 
@@ -175,7 +175,7 @@
 
 | ID | Требование | Статус | Где смотреть / план |
 |---|---|---|---|
-| T-01 | HTTPS, HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, CSRF/XSS, ORM, сессии и cookie | частично | [nginx](deploy/nginx-astrovityanka.conf), [gate](gate/): HTTPS, редирект, secure cookie, CSRF/ORM; HSTS и security-заголовки - этап 10 |
+| T-01 | HTTPS, HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, CSRF/XSS, ORM, сессии и cookie | частично | [nginx](deploy/nginx-astrovityanka.conf), [gate](gate/): HTTPS, редирект, парольная заглушка и secure cookie, CSRF/ORM; HSTS и security-заголовки - этап 10 |
 | T-02 | Хеширование паролей, ограничение попыток входа, защита от перебора, токены сброса, подтверждение email | частично | [user.settings.yml](config/sync/user.settings.yml): хеши, flood логина, сброс; аудит и политика - этап 10 |
 | T-03 | 2FA администраторов и модераторов, ограничение доступа к админке, журнал | план: этап 10 | - |
 | T-04 | Загрузка файлов: белый список, MIME, размер, содержимое, хранение вне webroot, имена, лимиты | частично | [config/sync](config/sync/): Drupal-валидация, форумные изображения - 5B; хранение и лимиты - этап 10 |
