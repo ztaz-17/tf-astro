@@ -16,6 +16,16 @@ use Drupal\user\UserInterface;
 class AstroHooks {
 
   /**
+   * Punycode-домен сайта, который Drupal получает в Host.
+   */
+  private const PUNYCODE_HOST = 'xn--80aafykrepike0n.xn--p1ai';
+
+  /**
+   * Читабельный домен для публичных ссылок.
+   */
+  private const READABLE_HOST = 'астровитянка.рф';
+
+  /**
    * Слоганы уровней космического паспорта (ключ - название звания).
    *
    * Названия званий приходят из настроек astro_points.settings.levels.
@@ -294,6 +304,40 @@ class AstroHooks {
       $title = $this->cleanTitlePart((string) $head_title);
       $variables['head_title'] = ['title' => $title !== '' ? $title : $site_name];
     }
+  }
+
+  /**
+   * Implements hook_page_attachments_alter().
+   *
+   * Канонические ссылки сущностей Drupal строит от Host запроса, а браузер
+   * присылает punycode-домен. Для публичных ссылок показываем читабельный
+   * домен «астровитянка.рф».
+   */
+  #[Hook('page_attachments_alter')]
+  public function pageAttachmentsAlter(array &$attachments): void {
+    if (empty($attachments['#attached']['html_head_link']) || !is_array($attachments['#attached']['html_head_link'])) {
+      return;
+    }
+    foreach ($attachments['#attached']['html_head_link'] as $key => $link) {
+      $attributes = $link[0] ?? NULL;
+      if (!is_array($attributes) || empty($attributes['href'])) {
+        continue;
+      }
+      $rel = (string) ($attributes['rel'] ?? '');
+      if ($rel === 'canonical' || $rel === 'shortlink') {
+        $attachments['#attached']['html_head_link'][$key][0]['href'] = $this->readableUrl((string) $attributes['href']);
+      }
+    }
+  }
+
+  /**
+   * Заменяет punycode-домен на читабельный в абсолютной ссылке.
+   */
+  private function readableUrl(string $url): string {
+    if ($url === '') {
+      return $url;
+    }
+    return str_replace(self::PUNYCODE_HOST, self::READABLE_HOST, $url);
   }
 
   /**
@@ -1032,7 +1076,7 @@ class AstroHooks {
 
     $publicUrl = '/user/' . $uid;
     try {
-      $publicUrl = (string) Url::fromRoute('entity.user.canonical', ['user' => $uid], ['absolute' => TRUE])->toString();
+      $publicUrl = $this->readableUrl((string) Url::fromRoute('entity.user.canonical', ['user' => $uid], ['absolute' => TRUE])->toString());
     }
     catch (\Throwable) {
       // Оставляем относительный путь: ссылка всё равно рабочая.

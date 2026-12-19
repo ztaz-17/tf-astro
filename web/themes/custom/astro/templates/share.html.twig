@@ -52,6 +52,9 @@
 {% set share_title_value = share_title_value|render ~ '' %}
 {% set share_text_value = share_text_value|render ~ '' %}
 {% set share_url_value = share_url_value ~ '' %}
+{# Drupal получает punycode-домен в Host; для ссылок и соцсетей показываем
+   читабельный адрес «астровитянка.рф». #}
+{% set share_url_value = share_url_value|replace({'xn--80aafykrepike0n.xn--p1ai': 'астровитянка.рф'}) %}
 
 {% set share_url_encoded = share_url_value|url_encode %}
 {% set share_title_encoded = share_title_value|url_encode %}
